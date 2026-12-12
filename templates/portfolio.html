@@ -1,4 +1,54 @@
 {% extends "base.html" %}
-{% block content %}
 
+{% block title %}Portfolio | Zion Chukwunelo{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/portfolio-page.css') }}">
+
+<section class="portfolio-page">
+    <div class="container">
+        <h1 class="page-title">My Portfolio</h1>
+        <p class="page-intro">This is a selection of all my portfolio work across all programming languages, fields and also my certifications.</p>
+
+        <!-- filter buttons: built from CATEGORIES in portfolio_data.py -->
+        <div class="filters" role="group" aria-label="Filter projects by category">
+            <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">All</button>
+            {% for c in categories %}
+            <button type="button" class="filter-chip" data-filter="{{ c.key }}" aria-pressed="false">{{ c.label }}</button>
+            {% endfor %}
+        </div>
+
+        <!-- read out by screen readers when the filter changes -->
+        <p class="sr-only" id="filter-status" role="status"></p>
+
+        <div class="portfolio-grid">
+            {% for p in projects %}
+            <!-- the whole card is one link, so the whole thing is clickable -->
+            <a href="{{ p.url or '#' }}" class="portfolio-card" data-categories="{{ p.categories|join(' ') }}"
+               {%- if p.url.startswith('http') %} target="_blank" rel="noopener noreferrer"{% endif %}>
+                <div class="portfolio-card-media">
+                    <img src="{{ url_for('static', filename=p.image) }}" alt="{{ p.alt }}"
+                         width="414" height="370" loading="{{ 'eager' if loop.first else 'lazy' }}">
+                </div>
+
+                <div class="portfolio-card-body">
+                    <ul class="portfolio-card-tags">
+                        {% for key in p.categories %}
+                        <li>{{ tag_for[key] }}</li>
+                        {% endfor %}
+                    </ul>
+                    <h2 class="portfolio-card-title">{{ p.title }}</h2>
+                    <p class="portfolio-card-desc">{{ p.description }}</p>
+
+                    <svg class="portfolio-card-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+
+        <p class="portfolio-empty" id="portfolio-empty" hidden>No projects in this category yet.</p>
+    </div>
+</section>
+
+<script src="{{ url_for('static', filename='js/portfolio-filter.js') }}" defer></script>
 {% endblock %}

@@ -1,7 +1,13 @@
 from datetime import datetime
+from dotenv import load_dotenv
 from flask import Flask, render_template
+from contact import register_contact
+from portfolio_data import CATEGORIES, PROJECTS
+
+load_dotenv() 
 
 app = Flask(__name__)
+register_contact(app)
 
 
 # Processes the year and then my name, instead of hardcoding it in base.html
@@ -21,19 +27,14 @@ def home():
 # portfolio route
 @app.route("/portfolio")
 def portfolio():
-    return render_template("portfolio.html")
+    tag_for = {c["key"]: c["tag"] for c in CATEGORIES}
+    return render_template("portfolio.html", projects=PROJECTS, categories=CATEGORIES, tag_for=tag_for)
 
 
 # About route
 @app.route("/about")
 def about():
     return render_template("about.html")
-
-
-# Contact route
-@app.route("/contact")
-def contact():
-    return render_template("contact.html")
 
 
 if __name__ == "__main__":
