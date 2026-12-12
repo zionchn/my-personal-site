@@ -7,8 +7,8 @@
    ========================================================================== */
 
    .contact {
-    --accent: #0b5cff;
-    --accent-ring: rgba(11, 92, 255, 0.18);
+    --accent: var(--text);
+    --accent-ring: rgba(var(--text-rgb), 0.06);
     --field-bg: rgba(var(--text-rgb), 0.04);
     --field-border: rgba(var(--text-rgb), 0.18);
     --field-placeholder: rgba(var(--text-rgb), 0.45);
