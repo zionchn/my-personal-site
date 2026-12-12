@@ -225,20 +225,20 @@
     height: 52px;
     border: 0;
     border-radius: 10px;
-    background: var(--accent);
-    color: #fff;
+    background: var(--text);        /* was var(--accent) */
+    color: var(--bg);               /* was #fff */
     font: inherit;
     font-weight: 500;
     cursor: pointer;
-    transition: filter 0.2s ease, opacity 0.2s ease;
+    transition: opacity 0.2s ease;
   }
   
   .submit:hover:not(:disabled) {
-    filter: brightness(0.94);
+    opacity: 0.85;                  /* same hover as .btn, replaces the brightness filter */
   }
   
   .submit:focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--text);
     outline-offset: 3px;
   }
   
