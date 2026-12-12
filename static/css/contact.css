@@ -1,0 +1,282 @@
+/* ==========================================================================
+   Contact form
+   Styled after the Untitled UI reference: labels above the fields, rounded
+   inputs, a blue focus ring and a full-width blue button.
+   Works in both themes through your --text-rgb variable.
+   Change --accent to recolour the focus ring, toolbar highlight and button.
+   ========================================================================== */
+
+   .contact {
+    --accent: #0b5cff;
+    --accent-ring: rgba(11, 92, 255, 0.18);
+    --field-bg: rgba(var(--text-rgb), 0.04);
+    --field-border: rgba(var(--text-rgb), 0.18);
+    --field-placeholder: rgba(var(--text-rgb), 0.45);
+    --error: #f97066;
+    --success: #47cd89;
+    padding: 140px 0 120px;       /* the nav is absolute, so leave room for it */
+  }
+  
+  :root[data-theme="light"] .contact {
+    --field-bg: #fff;
+    --field-border: rgba(var(--text-rgb), 0.16);
+    --error: #d92d20;
+    --success: #067647;
+  }
+  
+  .contact-inner {
+    max-width: 630px;
+  }
+  
+  .contact-title {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+  
+  .contact-intro {
+    margin: 12px 0 0;
+    font-size: 1.125rem;
+    line-height: 1.4;
+    opacity: 0.7;
+  }
+  
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin-top: 48px;
+  }
+  
+  /* ---------- fields ---------- */
+  
+  .field label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+  
+  .field input {
+    width: 100%;
+    height: 48px;
+    padding: 0 16px;
+    border: 1px solid var(--field-border);
+    border-radius: 10px;
+    background: var(--field-bg);
+    color: inherit;
+    font: inherit;                /* 16px, so iOS doesn't zoom in on focus */
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  
+  .field input::placeholder {
+    color: var(--field-placeholder);
+  }
+  
+  .field input:focus,
+  .editor:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-ring);
+    outline: 2px solid transparent;   /* still visible in forced-colours mode */
+  }
+  
+  .field input[aria-invalid="true"],
+  .editor:has(.editor-body[aria-invalid="true"]) {
+    border-color: var(--error);
+  }
+  
+  .field-error {
+    margin: 6px 0 0;
+    color: var(--error);
+    font-size: 0.875rem;
+  }
+  
+  .field-error:empty {
+    margin: 0;
+  }
+  
+  /* ---------- rich-text editor ---------- */
+  
+  .editor {
+    border: 1px solid var(--field-border);
+    border-radius: 10px;
+    background: var(--field-bg);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  
+  .editor-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+    padding: 6px;
+    border-bottom: 1px solid var(--field-border);
+  }
+  
+  .tb {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    opacity: 0.7;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+  }
+  
+  .tb svg {
+    width: 18px;
+    height: 18px;
+  }
+  
+  .tb:hover,
+  .tb:focus-visible {
+    background: rgba(var(--text-rgb), 0.08);
+    opacity: 1;
+  }
+  
+  .tb[aria-pressed="true"] {
+    background: var(--accent-ring);
+    color: var(--accent);
+    opacity: 1;
+  }
+  
+  .tb-sep {
+    width: 1px;
+    height: 18px;
+    margin: 0 6px;
+    background: var(--field-border);
+  }
+  
+  .editor-body {
+    min-height: 160px;
+    padding: 14px 16px;
+    outline: none;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+  }
+  
+  /* placeholder for a contenteditable */
+  .editor-body:empty::before {
+    content: attr(data-placeholder);
+    color: var(--field-placeholder);
+    pointer-events: none;
+  }
+  
+  .editor-body p,
+  .editor-body div {
+    margin: 0;
+  }
+  
+  .editor-body ul,
+  .editor-body ol {
+    margin: 0;
+    padding-left: 1.4em;
+  }
+  
+  .editor-body a {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+  
+  .editor-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  
+  .editor-meta .field-error {
+    flex: 1;
+  }
+  
+  .char-count {
+    margin-top: 6px;
+    margin-left: auto;
+    font-size: 0.8125rem;
+    opacity: 0.55;
+    white-space: nowrap;
+  }
+  
+  .char-count.is-over {
+    color: var(--error);
+    opacity: 1;
+  }
+  
+  /* ---------- honeypot ---------- */
+  
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  
+  /* ---------- submit ---------- */
+  
+  .submit {
+    height: 52px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    transition: filter 0.2s ease, opacity 0.2s ease;
+  }
+  
+  .submit:hover:not(:disabled) {
+    filter: brightness(0.94);
+  }
+  
+  .submit:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  
+  .submit:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  
+  .form-status {
+    margin: 16px 0 0;
+    text-align: center;
+    font-size: 0.9375rem;
+  }
+  
+  .form-status:empty {
+    margin: 0;
+  }
+  
+  .form-status.is-success { color: var(--success); }
+  .form-status.is-error   { color: var(--error); }
+  
+  /* ---------- mobile and motion ---------- */
+  
+  @media (max-width: 768px) {
+    .contact {
+      padding-top: 120px;
+    }
+  
+    .contact-title {
+      font-size: 1.75rem;
+    }
+  }
+  
+  @media (prefers-reduced-motion: reduce) {
+    .field input,
+    .editor,
+    .tb,
+    .submit {
+      transition: none;
+    }
+  }

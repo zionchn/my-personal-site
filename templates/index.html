@@ -7,7 +7,7 @@
         <p class="hero-role">AI Engineer</p>
         <h1 class="hero-name">Zion Chukwunelo</h1>
         <p class="hero-summary">Applying Python and LLM engineering to build solutions people can actually use.</p>
-        <a href="" class="btn">Contact Me</a>
+        <a href="{{ url_for('contact') }}" class="btn">Contact Me</a>
 
         <a href="" class="scroll-down" aria-label="Scroll down">
             <img src="{{ url_for('static', filename='./assets/icons/arrow down_rounded.svg') }}" alt="">
@@ -23,56 +23,86 @@
         <div class="main-divider-line"></div>
 
         <h2 class="portfolio-heading">What I’ve Built</h2>
-        <p class="portfolio-intro">I’ve built interesting projects around Data Science, LLM Engineering, web development and also general python. 
+        <p class="portfolio-intro">I’ve built interesting projects around Data Science, LLM Engineering, web development and also general python.
             Have a look!</p>
 
-        <!--Portfolio list items are here, probably limiting it to 4-->
-        <div class="portfolio-list">
-            <a href="" class="portfolio-item">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="portfolio-icon">
-                    <path d="M15.5 10 13 7.5 15.5 5"/><path d="M15.861 14A14.5 14.5 0 0112 22a14.48 14.48 0 010-20 10 10 0 109.888 11.5"/>
-                    <path d="M19.5 5 22 7.5 19.5 10"/><path d="M2 12h8.5"/></svg>
-                <div class="portfolio-text">
-                    <h3 class="portfolio-title">My Website</h3>
-                    <p class="portfolio-desc">My official portfolio website.</p>
-                </div>
-                <img src="{{ url_for('static', filename='assets/icons/right arrow.svg') }}" alt="" class="portfolio-arrow">
-            </a>
-            
-            <a href="" class="portfolio-item">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="portfolio-icon">
-                    <line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/>
-                    <line x1="18" x2="18.01" y1="10" y2="10"/>
-                    <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>
-                <div class="portfolio-text">
-                    <h3 class="portfolio-title">Tic-Tac-Toe game</h3>
-                    <p class="portfolio-desc">Built a tic tac toe game you can play locally...</p>
-                </div>
-                <img src="{{ url_for('static', filename='assets/icons/right arrow.svg') }}" alt="" class="portfolio-arrow">
-            </a>
+        <div class="carousel" data-carousel>
+            <div class="carousel-track" role="region" aria-label="Projects">
 
-            <a href="" class="portfolio-item">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="portfolio-icon">
-                    <path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
-                <div class="portfolio-text">
-                    <h3 class="portfolio-title">Synthetic Data Generator</h3>
-                    <p class="portfolio-desc">A tool to generate synthetic datasets for you business needs.</p>
-                </div>
-                <img src="{{ url_for('static', filename='assets/icons/right arrow.svg') }}" alt="" class="portfolio-arrow">
-            </a>
+                <!-- one card per project: copy this block for each one -->
+                <a href="https://github.com/zionchn" class="project-card" target="_blank" rel="noopener noreferrer">
+                    <img class="project-card-img"
+                         src="{{ url_for('static', filename='assets/images/portfolio website.png') }}"
+                         alt="Screenshot of my portfolio website" width="640" height="360">
+                    <div class="project-card-body">
+                        <p class="project-card-category">Frontend</p>
+                        <h3 class="project-card-title">My Portfolio website</h3>
+                        <p class="project-card-desc">Built with python, HTML, CSS and Javascript. This website includes everything I’ve built so far.</p>
+                        <ul class="project-card-tags">
+                            <li>Python</li>
+                            <li>Frontend</li>
+                        </ul>
+                    </div>
+                </a>
 
-            <a href="" class="portfolio-item">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="portfolio-icon"><path d="M12 17v4"/><path d="m14.305 7.53.923-.382"/><path d="m15.228 4.852-.923-.383"/><path d="m16.852 3.228-.383-.924"/><path d="m16.852 8.772-.383.923"/><path d="m19.148 3.228.383-.924"/><path d="m19.53 9.696-.382-.924"/><path d="m20.772 4.852.924-.383"/><path d="m20.772 7.148.924.383"/>
-                    <path d="M22 13v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"/><path d="M8 21h8"/><circle cx="18" cy="6" r="3"/></svg>
-                <div class="portfolio-text">
-                    <h3 class="portfolio-title">GUI App</h3>
-                    <p class="portfolio-desc">Desktop game app</p>
-                </div>
-                <img src="{{ url_for('static', filename='assets/icons/right arrow.svg') }}" alt="" class="portfolio-arrow">
-            </a>
+                <a href="" class="project-card">
+                    <img class="project-card-img"
+                         src="{{ url_for('static', filename='assets/images/synthetic-data-generator.png') }}"
+                         alt="Screenshot of the synthetic data generator" width="640" height="360" loading="lazy">
+                    <div class="project-card-body">
+                        <p class="project-card-category">AI / LLM</p>
+                        <h3 class="project-card-title">Synthetic Data Generator</h3>
+                        <p class="project-card-desc">A tool to generate synthetic datasets for your business needs.</p>
+                        <ul class="project-card-tags">
+                            <li>Python</li>
+                            <li>LLM</li>
+                        </ul>
+                    </div>
+                </a>
+
+                <a href="" class="project-card">
+                    <img class="project-card-img"
+                         src="{{ url_for('static', filename='assets/images/boston house survey.png') }}"
+                         alt="Charts comparing actual and predicted prices" width="640" height="360" loading="lazy">
+                    <div class="project-card-body">
+                        <p class="project-card-category">Data Science</p>
+                        <h3 class="project-card-title">Price Prediction Model</h3>
+                        <p class="project-card-desc">Regression models that predict prices, with plots of how well each one fits.</p>
+                        <ul class="project-card-tags">
+                            <li>Python</li>
+                            <li>Data Science</li>
+                        </ul>
+                    </div>
+                </a>
+
+                <a href="" class="project-card">
+                    <img class="project-card-img"
+                         src="{{ url_for('static', filename='assets/images/boston house survey.png') }}"
+                         alt="Charts comparing actual and predicted prices" width="640" height="360" loading="lazy">
+                    <div class="project-card-body">
+                        <p class="project-card-category">Data Science</p>
+                        <h3 class="project-card-title">Price Prediction Model</h3>
+                        <p class="project-card-desc">Regression models that predict prices, with plots of how well each one fits.</p>
+                        <ul class="project-card-tags">
+                            <li>Python</li>
+                            <li>Data Science</li>
+                        </ul>
+                    </div>
+                </a>
+
+            </div>
+
+            <div class="carousel-nav">
+                <button class="carousel-btn carousel-prev" type="button" aria-label="Previous projects" disabled>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+                <button class="carousel-btn carousel-next" type="button" aria-label="Next projects">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+            </div>
         </div>
 
-        <a href="" class="portfolio-more">See more</a>
+        <a href="{{ url_for('portfolio') }}" class="portfolio-more">See more</a>
     </div>
 </section>
 
@@ -142,7 +172,11 @@
         <div class="main-divider-line"></div>
 
         <h2 class="lets-work-heading">Let’s work together!</h2>
-        <a href="mailto:zionchukwunelo@gmail.com" class="btn">Contact Me</a>
+        <a href="{{ url_for('contact') }}" class="btn">Contact Me</a>
     </div>
 </section>
+
+
+<!--Carousel js-->
+<script src="{{ url_for('static', filename='js/carousel.js') }}" defer></script>
 {% endblock %}

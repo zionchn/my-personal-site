@@ -1,5 +1,84 @@
 {% extends "base.html" %}
+
+{% block title %}Contact | Zion Chukwunelo{% endblock %}
+
 {% block content %}
-<h1>Let's Talk!</h1>
-<p>You can reach out to me via any of these mediums, i'll</p>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/contact.css') }}">
+
+<section class="contact">
+    <div class="container contact-inner">
+        <h1 class="contact-title">Let’s talk</h1>
+        <p class="contact-intro">Tell me about your project or idea and I’ll get back to you by email.</p>
+
+        <form id="contact-form" class="contact-form" data-endpoint="{{ url_for('contact') }}" novalidate>
+            <div class="field">
+                <label for="name">Name</label>
+                <input id="name" name="name" type="text" autocomplete="name" placeholder="Your name" maxlength="100" required>
+                <p class="field-error" id="name-error" role="alert"></p>
+            </div>
+
+            <div class="field">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required>
+                <p class="field-error" id="email-error" role="alert"></p>
+            </div>
+
+            <div class="field">
+                <label id="message-label" for="message">Message</label>
+
+                <div class="editor">
+                    <div class="editor-toolbar" role="toolbar" aria-label="Text formatting" aria-controls="message">
+                        <button type="button" class="tb" data-cmd="bold" aria-pressed="false" aria-label="Bold" title="Bold (Ctrl/Cmd + B)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/></svg>
+                        </button>
+                        <button type="button" class="tb" data-cmd="italic" aria-pressed="false" aria-label="Italic" title="Italic (Ctrl/Cmd + I)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" x2="10" y1="4" y2="4"/><line x1="14" x2="5" y1="20" y2="20"/><line x1="15" x2="9" y1="4" y2="20"/></svg>
+                        </button>
+                        <button type="button" class="tb" data-cmd="underline" aria-pressed="false" aria-label="Underline" title="Underline (Ctrl/Cmd + U)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v6a6 6 0 0 0 12 0V4"/><line x1="4" x2="20" y1="20" y2="20"/></svg>
+                        </button>
+
+                        <span class="tb-sep" aria-hidden="true"></span>
+
+                        <button type="button" class="tb" data-cmd="list" aria-pressed="false" aria-label="Bulleted list" title="Bulleted list">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/></svg>
+                        </button>
+                        <button type="button" class="tb" data-cmd="link" aria-label="Add link" title="Add link">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                        </button>
+
+                        <span class="tb-sep" aria-hidden="true"></span>
+
+                        <button type="button" class="tb" data-cmd="undo" aria-label="Undo" title="Undo (Ctrl/Cmd + Z)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+                        </button>
+                        <button type="button" class="tb" data-cmd="redo" aria-label="Redo" title="Redo (Ctrl/Cmd + Shift + Z)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"/></svg>
+                        </button>
+                    </div>
+
+                    <div id="message" class="editor-body" contenteditable="true" role="textbox"
+                         aria-multiline="true" aria-labelledby="message-label" aria-describedby="message-error"
+                         data-placeholder="Leave me a message…"></div>
+                </div>
+
+                <div class="editor-meta">
+                    <p class="field-error" id="message-error" role="alert"></p>
+                    <span class="char-count" id="message-count">0 / 5000</span>
+                </div>
+            </div>
+
+            <!-- honeypot: hidden from people, bots fill it in -->
+            <div class="hp" aria-hidden="true">
+                <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+            </div>
+
+            <button type="submit" class="submit">Send message</button>
+        </form>
+
+        <p class="form-status" id="form-status" role="status"></p>
+    </div>
+</section>
+
+<script src="{{ url_for('static', filename='js/contact.js') }}" defer></script>
 {% endblock %}

@@ -1,7 +1,11 @@
-:root {
+/* ==========================================================================
+   Theme variables
+   ========================================================================== */
+
+   :root {
     --bg: #171717;
     --text: #f8f8f8;
-    --text-rgb: 248, 248, 248;   /* same colour as --text, for rgba() */
+    --text-rgb: 248, 248, 248;    /* same colour as --text, for rgba() */
     color-scheme: dark;
   }
   
@@ -12,15 +16,19 @@
     color-scheme: light;
   }
   
-
+  /* Icons loaded with <img> can't read CSS variables, so flip them in light mode.
+     Inline <svg> icons use currentColor and must NOT be in this list. */
   :root[data-theme="light"] :is(
     .header-logo,
-    .portfolio-arrow,
     .scroll-down img
   ) {
     filter: invert(1);
   }
   
+  
+  /* ==========================================================================
+     Base
+     ========================================================================== */
   
   *, *::before, *::after {
     box-sizing: border-box;
@@ -49,6 +57,10 @@
     margin-inline: auto;
   }
   
+  
+  /* ==========================================================================
+     Navigation
+     ========================================================================== */
   
   /* floats over the hero, like in Figma */
   nav {
@@ -166,6 +178,9 @@
   .nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
   
   
+  /* ==========================================================================
+     Shared components
+     ========================================================================== */
   
   .btn {
     display: inline-flex;
@@ -226,6 +241,10 @@
     opacity: 0.85;
   }
   
+  
+  /* ==========================================================================
+     Hero
+     ========================================================================== */
   
   .hero {
     position: relative;           /* anchors the scroll-down arrow */
@@ -306,165 +325,221 @@
   }
   
   
-/* Portfolio section */
+  /* ==========================================================================
+     Portfolio: card carousel
+     ========================================================================== */
   
   .portfolio,
   .tech-stacks {
     padding-bottom: 120px;
   }
   
-  .portfolio-list {
-    max-width: 994px;
-    margin: 75px auto 0;
-  }
-  
-  .portfolio-item {
+  .carousel {
+    --gap: 32px;
+    --visible: 3;                                 /* cards on screen at once */
+    --w: min(1112px, 100vw - 48px);
     position: relative;
-    isolation: isolate;           /* keeps the hover glow behind the text */
+    width: var(--w);
+    margin: 112px 0 0;
+    margin-inline: calc((100% - var(--w)) / 2);   /* wider than the 1000px container, still centred */
+  }
+  
+  .carousel-track {
     display: flex;
-    align-items: center;
-    gap: 40px;
-    padding: 28px 64px;
+    gap: var(--gap);
+    padding-block: 6px;                           /* room for the hover lift and focus ring */
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  
+  .carousel-track::-webkit-scrollbar {
+    display: none;
+  }
+  
+  /* card */
+  .project-card {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 calc((100% - (var(--visible) - 1) * var(--gap)) / var(--visible));
+    scroll-snap-align: start;
+    padding: 0 0 28px;                            /* no padding: the image runs to the card edges */
+    border: 1px solid rgba(var(--text-rgb), 0.15);
+    border-radius: 10px;
     color: inherit;
+    text-align: center;
     text-decoration: none;
-    border-bottom: 1px solid rgba(var(--text-rgb), 0.15);   /* sub divider */
+    transition: border-color 0.2s ease, transform 0.2s ease;
   }
   
-  .portfolio-item:last-child {
-    border-bottom: 0;
+  .project-card-img {
+    display: block;
+    width: calc(100% + 2px);                      /* +2px and -1px margins cover the card's 1px border */
+    height: auto;                                 /* otherwise the height="" attribute beats aspect-ratio */
+    margin: -1px -1px 0;
+    aspect-ratio: 16 / 9;
+    border-radius: 10px;                          /* same as the card, so the corners line up */
+    background: rgba(var(--text-rgb), 0.06);      /* placeholder while the image loads */
+    object-fit: cover;
+    object-position: top;
   }
   
-  /* hover glow that fades out at the edges */
-  .portfolio-item::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(
-      to right,
-      rgba(var(--text-rgb), 0) 0%,
-      rgba(var(--text-rgb), 0.05) 25%,
-      rgba(var(--text-rgb), 0.05) 75%,
-      rgba(var(--text-rgb), 0) 100%
-    );
-    opacity: 0;
-    transition: opacity 0.2s ease;
-    pointer-events: none;
+  .project-card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    padding: 28px 24px 0;
   }
   
-  .portfolio-icon {
-    width: 32px;
-    height: 32px;
-    flex-shrink: 0;
-    opacity: 0.7;
-    transition: opacity 0.2s ease;
-  }
-  
-  .portfolio-text {
-    flex: 1;                      /* pushes the arrow to the right edge */
-    min-width: 0;                 /* lets the description truncate */
-  }
-  
-  .portfolio-title {
+  .project-card-category {
     margin: 0;
-    font-size: 1.25rem;
-    font-weight: 600;
+    font-size: 0.75rem;                           /* 12px */
+    letter-spacing: 0.1em;
     opacity: 0.8;
-    transition: opacity 0.2s ease;
   }
   
-  .portfolio-desc {
-    margin: 4px 0 0;
-    font-size: 1.125rem;
-    font-weight: 400;
-    opacity: 0.6;
-    transition: opacity 0.2s ease;
-    white-space: nowrap;          /* long descriptions get cut with an ellipsis */
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .project-card-title {
+    margin: 12px 0 0;
+    font-size: 1.25rem;                           /* 20px */
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
   }
   
-  .portfolio-arrow {
-    width: 15px;
-    height: 15px;
-    flex-shrink: 0;
-    opacity: 0.7;
-    transition: transform 0.2s ease, opacity 0.2s ease;
+  .project-card-desc {
+    margin: 14px 0 0;
+    font-size: 0.8125rem;                         /* 13px */
+    line-height: 1.35;
+    opacity: 0.85;
+    text-wrap: balance;
   }
   
-  /* row highlight: keyboard focus always, mouse hover only on devices that have one */
-  .portfolio-item:focus-visible::before {
-    opacity: 1;
+  .project-card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: auto 0 0;                             /* pins the tags to the bottom so cards line up */
+    padding: 22px 0 0;
+    list-style: none;
   }
   
-  .portfolio-item:focus-visible .portfolio-arrow {
-    transform: translateX(10px);
+  .project-card-tags li {
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: var(--text);
+    color: var(--bg);
+    font-size: 0.75rem;
+    line-height: 1.4;
   }
   
-  .portfolio-item:focus-visible :is(.portfolio-title, .portfolio-desc, .portfolio-icon, .portfolio-arrow) {
-    opacity: 1;
+  .project-card:focus-visible {
+    border-color: rgba(var(--text-rgb), 0.4);
   }
   
   @media (hover: hover) {
-    .portfolio-item:hover::before {
-      opacity: 1;
-    }
-  
-    .portfolio-item:hover .portfolio-arrow {
-      transform: translateX(10px);
-    }
-  
-    .portfolio-item:hover :is(.portfolio-title, .portfolio-desc, .portfolio-icon, .portfolio-arrow) {
-      opacity: 1;
+    .project-card:hover {
+      border-color: rgba(var(--text-rgb), 0.25);
+      transform: translateY(-3px);
     }
   }
   
-  /* "See more" link */
-  .portfolio-more {
-    position: relative;
-    display: block;
-    width: fit-content;
-    margin: 35px auto 0;
-    color: inherit;
-    text-decoration: none;
-    font-size: 1.125rem;
-    opacity: 0.6;
-    transition: opacity 0.2s ease, transform 0.25s ease;
+  /* prev / next buttons: centred under the cards by default */
+  .carousel-nav {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 24px;
   }
   
-  .portfolio-more::before {
-    content: "→";
-    position: absolute;
-    right: -28px;                 /* outside the text, so "See more" stays centred */
-    opacity: 0;
-    transform: translateX(-8px);
-    transition: opacity 0.25s ease, transform 0.25s ease;
+  .carousel[data-fits] .carousel-nav {            /* everything already fits: no buttons */
+    display: none;
   }
   
-  .portfolio-more:focus-visible {
+  .carousel-btn {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    opacity: 0.8;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+  
+  .carousel-btn svg {
+    width: 36px;
+    height: 36px;
+  }
+  
+  .carousel-prev svg {
+    transform: scaleX(-1);
+  }
+  
+  .carousel-btn:hover:not(:disabled),
+  .carousel-btn:focus-visible {
+    opacity: 1;
+  }
+  
+  .carousel-btn:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+  
+  /* wide screens: chevrons sit outside the cards, like the design */
+  @media (min-width: 1440px) {
+    .carousel-nav {
+      margin-top: 0;
+    }
+  
+    .carousel-btn {
+      position: absolute;
+      top: 50%;
+      margin-top: -24px;
+    }
+  
+    .carousel-prev { right: calc(100% + 96px); }
+    .carousel-next { left: calc(100% + 96px); }
+  
+    .carousel-btn:disabled {
+      visibility: hidden;                         /* only "next" shows at the start */
+    }
+  }
+  
+/* "See more" link */
+.portfolio-more {
+  display: block;
+  width: fit-content;
+  margin: 35px auto 0;
+  color: inherit;
+  text-decoration: none;
+  font-size: 1.125rem;
+  opacity: 0.6;
+  transition: opacity 0.2s ease, transform 0.25s ease;
+}
+
+.portfolio-more:focus-visible {
+  opacity: 1;
+  transform: translateY(-2px);
+}
+
+@media (hover: hover) {
+  .portfolio-more:hover {
     opacity: 1;
     transform: translateY(-2px);
   }
-  
-  .portfolio-more:focus-visible::before {
-    opacity: 1;
-    transform: translateX(0);
-  }
-  
-  @media (hover: hover) {
-    .portfolio-more:hover {
-      opacity: 1;
-      transform: translateY(-2px);
-    }
-  
-    .portfolio-more:hover::before {
-      opacity: 1;
-      transform: translateX(0);
-    }
-  }
+}
   
   
-/* Tech stacks section */
+  /* ==========================================================================
+     Tech stacks
+     Desktop: 4 per row, the leftover 2 centred underneath.
+     Mobile (bottom of file): one swipeable row.
+     ========================================================================== */
   
   .tech-stacks-list {
     --cols: 4;
@@ -504,7 +579,9 @@
   }
   
   
-/* Let's work section */
+  /* ==========================================================================
+     Let's work
+     ========================================================================== */
   
   .lets-work {
     padding-bottom: 120px;        /* space between the button and the footer */
@@ -523,7 +600,9 @@
   }
   
   
-/* Footer section */
+  /* ==========================================================================
+     Footer
+     ========================================================================== */
   
   .site-footer {
     padding-bottom: 64px;
@@ -562,7 +641,10 @@
   }
   
   
-/* Adding responsiveness */
+  /* ==========================================================================
+     Responsive
+     Keep these last, and keep the wider breakpoint above the narrower one.
+     ========================================================================== */
   
   /* Tablet */
   @media (max-width: 900px) {
@@ -571,9 +653,9 @@
       margin-top: 120px;
     }
   
-    .portfolio-item {
-      padding-inline: 16px;
-      gap: 16px;
+    /* two project cards at a time */
+    .carousel {
+      --visible: 2;
     }
   
     /* 3 per row, 2 rows, instead of 4 cramped columns */
@@ -641,7 +723,7 @@
       font-size: 1.125rem;
     }
   
-    /* --- portfolio --- */
+    /* --- portfolio: swipeable cards, no buttons --- */
     .portfolio-heading,
     .tech-stacks-heading {
       margin-top: 96px;
@@ -652,16 +734,24 @@
       font-size: 1.125rem;
     }
   
-    .portfolio-list {
-      margin-top: 48px;
+    .carousel {
+      --gap: 16px;
+      width: auto;
+      margin: 48px -24px 0;       /* break out of the container's side space */
     }
   
-    .portfolio-title {
-      font-size: 1.125rem;
+    .carousel-track {
+      padding-inline: 24px;       /* ...then pad back in, so it scrolls edge to edge */
+      scroll-padding-inline: 24px;
+      overscroll-behavior-x: contain;
     }
   
-    .portfolio-desc {
-      font-size: 1rem;
+    .project-card {
+      flex-basis: min(300px, 78%);  /* next card peeks in as a hint */
+    }
+  
+    .carousel-nav {
+      display: none;
     }
   
     /* --- tech stacks: one swipeable row of bordered cards --- */
@@ -717,7 +807,9 @@
   }
   
   
-/* Reduced motion */
+  /* ==========================================================================
+     Reduced motion
+     ========================================================================== */
   
   @media (prefers-reduced-motion: reduce) {
     .scroll-down img {
@@ -725,7 +817,9 @@
     }
   
     .portfolio-more,
-    .portfolio-more::before {
+    .portfolio-more::before,
+    .project-card,
+    .carousel-btn {
       transition: none;
     }
   }
