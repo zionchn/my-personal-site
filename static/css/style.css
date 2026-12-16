@@ -326,7 +326,7 @@
   
   
   /* ==========================================================================
-     Portfolio: card carousel
+     Portfolio: project cards
      ========================================================================== */
   
   .portfolio,
@@ -334,7 +334,7 @@
     padding-bottom: 120px;
   }
   
-  .carousel {
+  .project-cards {
     --gap: 32px;
     --visible: 3;                                 /* cards on screen at once */
     --w: min(1112px, 100vw - 48px);
@@ -344,7 +344,7 @@
     margin-inline: calc((100% - var(--w)) / 2);   /* wider than the 1000px container, still centred */
   }
   
-  .carousel-track {
+  .project-cards-track {
     display: flex;
     gap: var(--gap);
     padding-block: 6px;                           /* room for the hover lift and focus ring */
@@ -353,7 +353,7 @@
     scrollbar-width: none;
   }
   
-  .carousel-track::-webkit-scrollbar {
+  .project-cards-track::-webkit-scrollbar {
     display: none;
   }
   
@@ -442,71 +442,6 @@
     .project-card:hover {
       border-color: rgba(var(--text-rgb), 0.25);
       transform: translateY(-3px);
-    }
-  }
-  
-  /* prev / next buttons: centred under the cards by default */
-  .carousel-nav {
-    display: flex;
-    justify-content: center;
-    gap: 16px;
-    margin-top: 24px;
-  }
-  
-  .carousel[data-fits] .carousel-nav {            /* everything already fits: no buttons */
-    display: none;
-  }
-  
-  .carousel-btn {
-    display: grid;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--text);
-    opacity: 0.8;
-    cursor: pointer;
-    transition: opacity 0.2s ease;
-  }
-  
-  .carousel-btn svg {
-    width: 36px;
-    height: 36px;
-  }
-  
-  .carousel-prev svg {
-    transform: scaleX(-1);
-  }
-  
-  .carousel-btn:hover:not(:disabled),
-  .carousel-btn:focus-visible {
-    opacity: 1;
-  }
-  
-  .carousel-btn:disabled {
-    opacity: 0.3;
-    cursor: default;
-  }
-  
-  /* wide screens: chevrons sit outside the cards, like the design */
-  @media (min-width: 1440px) {
-    .carousel-nav {
-      margin-top: 0;
-    }
-  
-    .carousel-btn {
-      position: absolute;
-      top: 50%;
-      margin-top: -24px;
-    }
-  
-    .carousel-prev { right: calc(100% + 96px); }
-    .carousel-next { left: calc(100% + 96px); }
-  
-    .carousel-btn:disabled {
-      visibility: hidden;                         /* only "next" shows at the start */
     }
   }
   
@@ -654,7 +589,7 @@
     }
   
     /* two project cards at a time */
-    .carousel {
+    .project-cards {
       --visible: 2;
     }
   
@@ -723,7 +658,7 @@
       font-size: 1.125rem;
     }
   
-    /* --- portfolio: swipeable cards, no buttons --- */
+    /* --- portfolio: swipeable cards --- */
     .portfolio-heading,
     .tech-stacks-heading {
       margin-top: 96px;
@@ -734,13 +669,13 @@
       font-size: 1.125rem;
     }
   
-    .carousel {
+    .project-cards {
       --gap: 16px;
       width: auto;
       margin: 48px -24px 0;       /* break out of the container's side space */
     }
   
-    .carousel-track {
+    .project-cards-track {
       padding-inline: 24px;       /* ...then pad back in, so it scrolls edge to edge */
       scroll-padding-inline: 24px;
       overscroll-behavior-x: contain;
@@ -748,10 +683,6 @@
   
     .project-card {
       flex-basis: min(300px, 78%);  /* next card peeks in as a hint */
-    }
-  
-    .carousel-nav {
-      display: none;
     }
   
     /* --- tech stacks: one swipeable row of bordered cards --- */
@@ -818,8 +749,7 @@
   
     .portfolio-more,
     .portfolio-more::before,
-    .project-card,
-    .carousel-btn {
+    .project-card {
       transition: none;
     }
   }
