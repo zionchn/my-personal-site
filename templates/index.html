@@ -7,7 +7,7 @@
         <p class="hero-role">AI Engineer</p>
         <h1 class="hero-name">Zion Chukwunelo</h1>
         <p class="hero-summary">Applying Python and LLM engineering to build solutions people can actually use.</p>
-        <a href="{{ url_for('contact') }}" class="btn">Contact Me</a>
+        <a href="{{ url_for('contact') }}" class="btn" data-magnetic><span data-magnetic-label>Contact Me</span></a>
 
         <a href="" class="scroll-down" aria-label="Scroll down">
             <img src="{{ url_for('static', filename='./assets/icons/arrow down_rounded.svg') }}" alt="">
@@ -149,11 +149,11 @@
         <div class="main-divider-line"></div>
 
         <h2 class="lets-work-heading">Let’s work together!</h2>
-        <a href="{{ url_for('contact') }}" class="btn">Contact Me</a>
+        <a href="{{ url_for('contact') }}" class="btn" data-magnetic><span data-magnetic-label>Contact Me</span></a>
     </div>
 </section>
 
 
-<!--Carousel js-->
-<script src="{{ url_for('static', filename='js/carousel.js') }}" defer></script>
+<!--Magnetic buttons js-->
+<script src="{{ url_for('static', filename='js/magnetic.js') }}" defer></script>
 {% endblock %}
