@@ -1,20 +1,33 @@
 {% extends "base.html" %}
 {% block content %}
 
+<!--Hides the hero's content before it's drawn, so home-hero.js can type it in. Only once per session-->
+<script>
+    (function () {
+        var played = false;
+        try { played = sessionStorage.getItem("homeIntroPlayed") === "yes"; } catch (e) {}
+        if (!played && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+            document.documentElement.classList.add("home-intro");
+        }
+    })();
+</script>
+
 <!--Hero section-->
 <section class="hero">
     <div class="container hero-inner">
-        <p class="hero-role">AI Engineer</p>
+        <p class="hero-role">Applied AI Engineer</p>
         <h1 class="hero-name">Zion Chukwunelo</h1>
-        <p class="hero-summary">Applying Python and LLM engineering to build solutions people can actually use.</p>
+        <p class="hero-summary">Applying Python and AI to build solutions people can actually use.</p>
         <a href="{{ url_for('contact') }}" class="btn" data-magnetic><span data-magnetic-label>Contact Me</span></a>
 
-        <a href="" class="scroll-down" aria-label="Scroll down">
+        <a href="#portfolio" class="scroll-down" aria-label="Scroll down">
             <img src="{{ url_for('static', filename='./assets/icons/arrow down_rounded.svg') }}" alt="">
         </a>
 
     </div>
 </section>
+<script src="{{ url_for('static', filename='js/typing.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/home-hero.js') }}" defer onerror="document.documentElement.classList.remove('home-intro')"></script>
 
 
 <!--portfolio section, links to the main portfolio page-->

@@ -34,6 +34,13 @@
     box-sizing: border-box;
   }
   
+  /* links to a section on the same page glide there instead of jumping */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+  
   body {
     display: flex;                /* keeps the footer at the bottom on short pages */
     flex-direction: column;
@@ -49,6 +56,16 @@
   
   main {
     flex: 1;
+  }
+  
+  /* read out by screen readers, but not shown */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   
   /* 1000px content width = 1440 - 220 - 220 from the Figma layout guide */
@@ -267,6 +284,62 @@
     font-weight: 600;
     letter-spacing: 0.05em;
     opacity: 0.85;
+  }
+  
+  /* intro (home-hero.js): hidden until it's their turn */
+  .home-intro :is(.hero-name, .hero-role, .hero-summary, .hero .btn) {
+    visibility: hidden;
+  }
+  
+  /* "Hi!" and "I'm Zion Chukwunelo" (or "I am" on phones) are laid over the real name while they play */
+  .hero-name.is-intro {
+    position: relative;
+  }
+  
+  .intro-real-name {
+    opacity: 0;                   /* not visibility, so screen readers still get it */
+  }
+  
+  .intro-word,
+  .intro-name {
+    position: absolute;
+    inset: 0;
+    white-space: pre;
+  }
+  
+  .intro-im {
+    position: absolute;
+    right: 100%;
+  }
+  
+  .intro-im,
+  .intro-part {
+    visibility: hidden;           /* typing.js shows each one when it starts */
+  }
+  
+  /* letters and caret (typing.js), shared with the about page */
+  .type-letter {
+    position: relative;
+    opacity: 0;
+  }
+  
+  .type-letter.is-typed {
+    opacity: 1;
+  }
+  
+  .type-letter.has-caret::after {
+    content: "";
+    position: absolute;
+    top: 0.1em;
+    right: -0.06em;
+    width: max(0.05em, 2px);
+    height: 1em;
+    background: currentColor;
+    animation: caret-blink 0.9s steps(1) infinite;
+  }
+  
+  @keyframes caret-blink {
+    50% { opacity: 0; }
   }
   
   .hero-name {

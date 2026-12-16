@@ -1,0 +1,313 @@
+/* ==========================================================================
+   About page
+   Black and white only: colours come from the theme variables in style.css.
+   ========================================================================== */
+
+/* ---------- hero ---------- */
+
+/* the picture is dark, so the hero and the nav on top of it keep the dark colours */
+nav,
+.about-hero {
+  --bg: #141414;
+  --text: #f8f8f8;
+  --text-rgb: 248, 248, 248;
+}
+
+:root[data-theme="light"] nav .logo-link .header-logo {
+  filter: none;                   /* style.css flips the logo in light mode */
+}
+
+.about-hero {
+  --hero-height: max(100svh, 640px);
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: var(--hero-height);
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* fills the hero from the bottom up, at the proportions used in Figma */
+.about-hero-img {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: max(100%, var(--hero-height) * 1441 / 1157);
+  max-width: none;
+  height: auto;
+  aspect-ratio: 1441 / 1157;
+  object-fit: cover;
+  object-position: top;
+  transform: translateX(-50%);
+}
+
+/* black and white, and dimmed so the white text stays readable */
+.about-hero-img,
+.about-hero-pixels {
+  filter: grayscale(1) brightness(0.5);
+}
+
+.about-hero-title {
+  position: relative;
+  margin: 72px 24px 0;
+  font-size: clamp(2.25rem, 6vw, 4rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.about-hero-bio {
+  position: absolute;
+  right: 42px;
+  bottom: 70px;
+  width: 408px;
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.215;
+  opacity: 0.85;
+}
+
+/* ---------- hero intro (about-hero.js) ---------- */
+
+.hero-intro :is(.about-hero-img, .about-hero-title) {
+  visibility: hidden;
+}
+
+.about-hero-bio {
+  transition: opacity 0.8s ease;
+}
+
+.hero-intro .about-hero-bio:not(.is-shown) {
+  opacity: 0;
+}
+
+.about-hero-pixels {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* ---------- details ---------- */
+
+.about-details {
+  padding-block: 80px 120px;
+}
+
+.about-title {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+.about-intro {
+  max-width: 600px;
+  margin: 16px 0 0;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  opacity: 0.75;
+}
+
+.about-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 80px;
+  margin-top: 56px;
+}
+
+.about-heading,
+.skills-heading {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.about-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.about-heading-next {
+  margin-top: 64px;
+}
+
+/* ---------- timeline ---------- */
+
+.timeline {
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline-item {
+  position: relative;
+  padding: 0 0 48px 40px;
+}
+
+.timeline-item:last-child {
+  padding-bottom: 0;
+}
+
+/* line, then the circle on top of it */
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: -4px;
+  left: 11px;
+  width: 2px;
+  background: rgba(var(--text-rgb), 0.15);
+}
+
+.timeline-item:last-child::before {
+  bottom: 0;
+}
+
+.timeline-item::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--text);
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+.timeline-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.timeline-title a {
+  color: inherit;
+  text-decoration-color: rgba(var(--text-rgb), 0.35);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.timeline-title a:hover {
+  text-decoration-color: currentColor;
+}
+
+.timeline-title a:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+
+.timeline-place {
+  margin: 2px 0 0;
+}
+
+.timeline-dates {
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+  opacity: 0.7;
+}
+
+.timeline-desc {
+  margin: 12px 0 0;
+  line-height: 1.5;
+  opacity: 0.75;
+}
+
+.timeline-title + .timeline-desc {
+  margin-top: 6px;
+}
+
+/* ---------- skills ---------- */
+
+.skills {
+  display: grid;
+  gap: 20px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skill-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 0.9375rem;
+}
+
+.skill-level {
+  margin-left: auto;
+}
+
+.skill-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(var(--text-rgb), 0.12);
+}
+
+.skill-bar div {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--text);
+}
+
+/* ---------- interests ---------- */
+
+.interests {
+  margin-top: 40px;
+  padding: 24px;
+  border: 1px solid rgba(var(--text-rgb), 0.15);
+  border-radius: 16px;
+  background: rgba(var(--text-rgb), 0.05);
+}
+
+.interests-heading {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.interests-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 14px 0 0;
+  padding: 0;
+  font-size: 0.875rem;
+  list-style: none;
+  opacity: 0.8;
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 900px) {
+  .about-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 64px;
+  }
+}
+
+@media (max-width: 768px) {
+  .about-hero-title {
+    letter-spacing: 0.03em;
+  }
+
+  .about-hero-bio {
+    right: 24px;
+    bottom: 40px;
+    left: 24px;
+    width: auto;
+    font-size: 1.0625rem;
+    line-height: 1.35;
+  }
+
+  .about-details {
+    padding-block: 64px 96px;
+  }
+}

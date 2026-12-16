@@ -1,0 +1,43 @@
+// Types out the text that's already inside an element. Used by home-hero.js and about-hero.js.
+// Every letter is in place from the start, just invisible, so nothing shifts while typing.
+// Resolves when the last letter is in, with a function that takes the caret away
+window.typeText = async function (el, { speed = 75, linePause = 300, startAfter = 0 } = {}) {
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const original = [...el.childNodes];
+
+  const letters = document.createElement("span");
+  letters.setAttribute("aria-hidden", "true");
+  for (const node of original) {
+    if (node.nodeType !== Node.TEXT_NODE) {
+      letters.append(node.cloneNode(true)); // a <br>
+      continue;
+    }
+    for (const letter of node.textContent) {
+      const span = document.createElement("span");
+      span.className = "type-letter";
+      span.textContent = letter;
+      letters.append(span);
+    }
+  }
+
+  // screen readers get the whole sentence instead of single letters
+  const sentence = document.createElement("span");
+  sentence.className = "sr-only";
+  sentence.textContent = original.map((node) => node.textContent || " ").join("");
+
+  el.replaceChildren(sentence, letters);
+  el.style.visibility = "visible";
+
+  await wait(startAfter);
+  let last = null;
+  for (const span of letters.querySelectorAll(".type-letter")) {
+    const newLine = last && span.previousSibling !== last;
+    // a little uneven, like a person typing
+    await wait(speed * (0.6 + Math.random() * 0.8) + (newLine ? linePause : 0));
+    if (last) last.classList.remove("has-caret");
+    span.classList.add("is-typed", "has-caret");
+    last = span;
+  }
+
+  return () => el.replaceChildren(...original);
+};
