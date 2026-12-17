@@ -4,6 +4,7 @@ const menu = document.getElementById("nav-menu");
 
 function setOpen(open) {
   menu.classList.toggle("is-open", open);
+  document.documentElement.classList.toggle("menu-open", open);   // blurs the page behind
   toggle.setAttribute("aria-expanded", String(open));
   toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
 }
