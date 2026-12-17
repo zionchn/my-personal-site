@@ -3,7 +3,7 @@ from dotenv import load_dotenv
 from flask import Flask, render_template
 from about_data import EXPERIENCE, INTERESTS, SKILLS
 from contact import register_contact
-from portfolio_data import CATEGORIES, PROJECTS
+from portfolio_data import CATEGORIES, FEATURED, PROJECTS
 
 load_dotenv() 
 
@@ -22,7 +22,7 @@ def inject_globals():
 # home route
 @app.route("/")
 def home():
-    return render_template("index.html")
+    return render_template("index.html", featured=FEATURED)
 
 
 # portfolio route

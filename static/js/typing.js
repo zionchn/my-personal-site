@@ -1,4 +1,5 @@
-// Types out the text that's already inside an element. Used by home-hero.js and about-hero.js.
+// Types out the text that's already inside an element. Used by home-hero.js, section-intros.js
+// and about-hero.js.
 // Every letter is in place from the start, just invisible, so nothing shifts while typing.
 // Resolves when the last letter is in, with a function that takes the caret away
 window.typeText = async function (el, { speed = 75, linePause = 300, startAfter = 0 } = {}) {
@@ -12,7 +13,8 @@ window.typeText = async function (el, { speed = 75, linePause = 300, startAfter 
       letters.append(node.cloneNode(true)); // a <br>
       continue;
     }
-    for (const letter of node.textContent) {
+    // line breaks and indents in the HTML count as a single space, like the browser shows them
+    for (const letter of node.textContent.replace(/\s+/g, " ")) {
       const span = document.createElement("span");
       span.className = "type-letter";
       span.textContent = letter;

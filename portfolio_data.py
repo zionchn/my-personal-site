@@ -101,6 +101,21 @@ PROJECTS = [
     },
 ]
 
+# The five pictures on the home page, in the order they're laid out: three on top, two below.
+# title:      has to match a project above, which is where the link comes from
+# dark_image: True makes the arrow in the corner white
+FEATURED = [
+    {"title": "My Portfolio Website",     "image": "assets/images/portfolio-website-home.png"},
+    {"title": "Synthetic Data Generator", "image": "assets/images/synthetic-data-generator.png"},
+    {"title": "Price Prediction Model",   "image": "assets/images/boston house survey.png"},
+    {"title": "Injective Lounge Website", "image": "assets/images/injective lounge.png", "dark_image": True},
+    {"title": "Watermark Placer",         "image": "assets/images/watermark placer.png"},
+]
+
+_URLS = {p["title"]: p["url"] for p in PROJECTS}
+for _featured in FEATURED:
+    _featured["url"] = _URLS[_featured["title"]]
+
 # A typo like "ai-ml " or "aiml" would silently hide a project from its filter, so fail loudly instead.
 _KEYS = {c["key"] for c in CATEGORIES}
 for _project in PROJECTS:

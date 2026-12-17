@@ -248,6 +248,12 @@
     margin: 186px 0 0;            /* 186px below the divider */
   }
   
+  /* not typed in yet (section-intros.js). Opacity, so screen readers still get it */
+  .portfolio-waiting :is(.portfolio-heading, .portfolio-intro):not(.is-typing),
+  .tech-stacks-waiting :is(.tech-stacks-heading, .tech-stacks-intro):not(.is-typing) {
+    opacity: 0;
+  }
+  
   .portfolio-intro,
   .tech-stacks-intro {
     max-width: 800px;
@@ -399,7 +405,7 @@
   
   
   /* ==========================================================================
-     Portfolio: project cards
+     Portfolio: project pictures
      ========================================================================== */
   
   .portfolio,
@@ -407,114 +413,84 @@
     padding-bottom: 120px;
   }
   
-  .project-cards {
-    --gap: 32px;
-    --visible: 3;                                 /* cards on screen at once */
-    --w: min(1112px, 100vw - 48px);
+  /* column widths are the pixel sizes from the 1000px wide Figma layout:
+     528 | 222 | 180 on top, 528 | 444 below (the last one spans the 7px column too) */
+  .project-collage {
+    display: grid;
+    grid-template-columns:
+      minmax(0, 528fr) minmax(0, 28fr) minmax(0, 7fr)
+      minmax(0, 222fr) minmax(0, 35fr) minmax(0, 180fr);
+    grid-template-rows: 276fr 35fr 276fr;
+    aspect-ratio: 1000 / 587;
+    margin-top: 101px;
+  }
+  
+  .portfolio {
+    overflow-x: clip;             /* pictures can drift past the edge on phones (project-tiles.js) */
+  }
+  
+  .project-tile {
     position: relative;
-    width: var(--w);
-    margin: 112px 0 0;
-    margin-inline: calc((100% - var(--w)) / 2);   /* wider than the 1000px container, still centred */
-  }
-  
-  .project-cards-track {
-    display: flex;
-    gap: var(--gap);
-    padding-block: 6px;                           /* room for the hover lift and focus ring */
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
-  
-  .project-cards-track::-webkit-scrollbar {
-    display: none;
-  }
-  
-  /* card */
-  .project-card {
-    display: flex;
-    flex-direction: column;
-    flex: 0 0 calc((100% - (var(--visible) - 1) * var(--gap)) / var(--visible));
-    scroll-snap-align: start;
-    padding: 0 0 28px;                            /* no padding: the image runs to the card edges */
-    border: 1px solid rgba(var(--text-rgb), 0.15);
-    border-radius: 10px;
-    color: inherit;
-    text-align: center;
-    text-decoration: none;
-    transition: border-color 0.2s ease, transform 0.2s ease;
-  }
-  
-  .project-card-img {
-    display: block;
-    width: calc(100% + 2px);                      /* +2px and -1px margins cover the card's 1px border */
-    height: auto;                                 /* otherwise the height="" attribute beats aspect-ratio */
-    margin: -1px -1px 0;
-    aspect-ratio: 16 / 9;
-    border-radius: 10px;                          /* same as the card, so the corners line up */
+    grid-column: 1;
+    overflow: hidden;                             /* the zoom stays inside the frame */
+    border-radius: 7px;
     background: rgba(var(--text-rgb), 0.06);      /* placeholder while the image loads */
+  }
+  
+  .project-tile:nth-child(2) { grid-area: 1 / 4; }
+  .project-tile:nth-child(3) { grid-area: 1 / 6; }
+  .project-tile:nth-child(4) { grid-area: 3 / 1; }
+  .project-tile:nth-child(5) { grid-area: 3 / 3 / auto / -1; }
+  
+  .project-tile-img {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     object-fit: cover;
+    transition: transform 0.5s cubic-bezier(0.2, 0, 0.2, 1);
+  }
+  
+  /* keeps the light strip at the top of this picture behind its arrow */
+  .project-tile:nth-child(5) .project-tile-img {
     object-position: top;
   }
   
-  .project-card-body {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    align-items: center;
-    padding: 28px 24px 0;
+  /* thin outline: the two small pictures in Figma, and all of them in light mode,
+     where a white screenshot would blend into the page */
+  .project-tile:is(:nth-child(2), :nth-child(3))::after,
+  :root[data-theme="light"] .project-tile::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgba(var(--text-rgb), 0.17);
+    border-radius: inherit;
   }
   
-  .project-card-category {
-    margin: 0;
-    font-size: 0.75rem;                           /* 12px */
-    letter-spacing: 0.1em;
-    opacity: 0.8;
+  .project-tile-arrow {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    transform: rotate(-135deg);                   /* the icon points down, this makes it ↗ */
   }
   
-  .project-card-title {
-    margin: 12px 0 0;
-    font-size: 1.25rem;                           /* 20px */
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    line-height: 1.2;
+  .project-tile-dark .project-tile-arrow {
+    filter: invert(1);
   }
   
-  .project-card-desc {
-    margin: 14px 0 0;
-    font-size: 0.8125rem;                         /* 13px */
-    line-height: 1.35;
-    opacity: 0.85;
-    text-wrap: balance;
+  .project-tile:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 3px;
   }
   
-  .project-card-tags {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-    margin: auto 0 0;                             /* pins the tags to the bottom so cards line up */
-    padding: 22px 0 0;
-    list-style: none;
-  }
-  
-  .project-card-tags li {
-    padding: 4px 14px;
-    border-radius: 999px;
-    background: var(--text);
-    color: var(--bg);
-    font-size: 0.75rem;
-    line-height: 1.4;
-  }
-  
-  .project-card:focus-visible {
-    border-color: rgba(var(--text-rgb), 0.4);
+  .project-tile:focus-visible .project-tile-img {
+    transform: scale(1.08);
   }
   
   @media (hover: hover) {
-    .project-card:hover {
-      border-color: rgba(var(--text-rgb), 0.25);
-      transform: translateY(-3px);
+    .project-tile:hover .project-tile-img {
+      transform: scale(1.08);
     }
   }
   
@@ -522,10 +498,11 @@
 .portfolio-more {
   display: block;
   width: fit-content;
-  margin: 35px auto 0;
+  margin: 80px auto 0;
   color: inherit;
   text-decoration: none;
-  font-size: 1.125rem;
+  font-size: 1.25rem;
+  font-weight: 600;
   opacity: 0.6;
   transition: opacity 0.2s ease, transform 0.25s ease;
 }
@@ -661,11 +638,6 @@
       margin-top: 120px;
     }
   
-    /* two project cards at a time */
-    .project-cards {
-      --visible: 2;
-    }
-  
     /* 3 per row, 2 rows, instead of 4 cramped columns */
     .tech-stacks-list {
       --cols: 3;
@@ -731,7 +703,7 @@
       font-size: 1.125rem;
     }
   
-    /* --- portfolio: swipeable cards --- */
+    /* --- portfolio: one column, with the two small pictures side by side --- */
     .portfolio-heading,
     .tech-stacks-heading {
       margin-top: 96px;
@@ -742,20 +714,41 @@
       font-size: 1.125rem;
     }
   
-    .project-cards {
-      --gap: 16px;
-      width: auto;
-      margin: 48px -24px 0;       /* break out of the container's side space */
+    .project-collage {
+      grid-template-columns: minmax(0, 222fr) minmax(0, 180fr);
+      grid-template-rows: none;
+      gap: 12px;
+      aspect-ratio: auto;
+      margin-top: 48px;
     }
   
-    .project-cards-track {
-      padding-inline: 24px;       /* ...then pad back in, so it scrolls edge to edge */
-      scroll-padding-inline: 24px;
-      overscroll-behavior-x: contain;
+    .project-tile:nth-child(n) {
+      grid-area: auto / 1 / auto / -1;
+      aspect-ratio: 528 / 276;
     }
   
-    .project-card {
-      flex-basis: min(300px, 78%);  /* next card peeks in as a hint */
+    .project-tile:nth-child(2) {
+      grid-area: 2 / 1;
+      aspect-ratio: 222 / 276;
+    }
+  
+    .project-tile:nth-child(3) {
+      grid-area: 2 / 2;
+      aspect-ratio: auto;
+    }
+  
+    /* only the first three on phones */
+    .project-tile:nth-child(n + 4) {
+      display: none;
+    }
+  
+    .project-tile-arrow {
+      top: 12px;
+      right: 12px;
+    }
+  
+    .portfolio-more {
+      margin-top: 48px;
     }
   
     /* --- tech stacks: one swipeable row of bordered cards --- */
@@ -822,7 +815,7 @@
   
     .portfolio-more,
     .portfolio-more::before,
-    .project-card {
+    .project-tile-img {
       transition: none;
     }
   }

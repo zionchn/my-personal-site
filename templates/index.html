@@ -1,14 +1,18 @@
 {% extends "base.html" %}
 {% block content %}
 
-<!--Hides the hero's content before it's drawn, so home-hero.js can type it in. Only once per session-->
+<!--Hides the text that home-hero.js and section-intros.js type in, before it's drawn. Each plays once per session-->
 <script>
     (function () {
-        var played = false;
-        try { played = sessionStorage.getItem("homeIntroPlayed") === "yes"; } catch (e) {}
-        if (!played && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
-            document.documentElement.classList.add("home-intro");
+        if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+        function hideUnlessPlayed(key, className) {
+            var played = false;
+            try { played = sessionStorage.getItem(key) === "yes"; } catch (e) {}
+            if (!played) document.documentElement.classList.add(className);
         }
+        hideUnlessPlayed("homeIntroPlayed", "home-intro");
+        hideUnlessPlayed("portfolioIntroPlayed", "portfolio-waiting");
+        hideUnlessPlayed("techStacksIntroPlayed", "tech-stacks-waiting");
     })();
 </script>
 
@@ -28,6 +32,8 @@
 </section>
 <script src="{{ url_for('static', filename='js/typing.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/home-hero.js') }}" defer onerror="document.documentElement.classList.remove('home-intro')"></script>
+<script src="{{ url_for('static', filename='js/section-intros.js') }}" defer onerror="document.documentElement.classList.remove('portfolio-waiting', 'tech-stacks-waiting')"></script>
+<script src="{{ url_for('static', filename='js/project-tiles.js') }}" defer></script>
 
 
 <!--portfolio section, links to the main portfolio page-->
@@ -39,57 +45,14 @@
         <p class="portfolio-intro">I’ve built interesting projects around Data Science, LLM Engineering, web development and also general python.
             Have a look!</p>
 
-        <div class="project-cards">
-            <div class="project-cards-track" role="region" aria-label="Projects">
-
-                <!-- one card per project: copy this block for each one -->
-                <a href="https://github.com/zionchn" class="project-card" target="_blank" rel="noopener noreferrer">
-                    <img class="project-card-img"
-                         src="{{ url_for('static', filename='assets/images/portfolio website.png') }}"
-                         alt="Screenshot of my portfolio website" width="640" height="360">
-                    <div class="project-card-body">
-                        <p class="project-card-category">Frontend</p>
-                        <h3 class="project-card-title">My Portfolio website</h3>
-                        <p class="project-card-desc">Built with python, HTML, CSS and Javascript. This website includes everything I’ve built so far.</p>
-                        <ul class="project-card-tags">
-                            <li>Python</li>
-                            <li>Frontend</li>
-                        </ul>
-                    </div>
-                </a>
-
-                <a href="" class="project-card">
-                    <img class="project-card-img"
-                         src="{{ url_for('static', filename='assets/images/synthetic-data-generator.png') }}"
-                         alt="Screenshot of the synthetic data generator" width="640" height="360" loading="lazy">
-                    <div class="project-card-body">
-                        <p class="project-card-category">AI / LLM</p>
-                        <h3 class="project-card-title">Synthetic Data Generator</h3>
-                        <p class="project-card-desc">A tool to generate synthetic datasets for your business needs.</p>
-                        <ul class="project-card-tags">
-                            <li>Python</li>
-                            <li>LLM</li>
-                        </ul>
-                    </div>
-                </a>
-
-                <a href="" class="project-card">
-                    <img class="project-card-img"
-                         src="{{ url_for('static', filename='assets/images/boston house survey.png') }}"
-                         alt="Charts comparing actual and predicted prices" width="640" height="360" loading="lazy">
-                    <div class="project-card-body">
-                        <p class="project-card-category">Data Science</p>
-                        <h3 class="project-card-title">Price Prediction Model</h3>
-                        <p class="project-card-desc">Regression models that predict prices, with plots of how well each one fits.</p>
-                        <ul class="project-card-tags">
-                            <li>Python</li>
-                            <li>Data Science</li>
-                        </ul>
-                    </div>
-                </a>
-
-            </div>
-
+        <!--the pictures and links are in FEATURED, in portfolio_data.py-->
+        <div class="project-collage">
+            {% for p in featured %}
+            <a href="{{ p.url }}" class="project-tile{% if p.dark_image %} project-tile-dark{% endif %}" aria-label="{{ p.title }}" target="_blank" rel="noopener noreferrer">
+                <img class="project-tile-img" src="{{ url_for('static', filename=p.image) }}" alt="" loading="lazy">
+                <img class="project-tile-arrow" src="{{ url_for('static', filename='assets/icons/arrow-down-dark.svg') }}" alt="" width="24" height="24">
+            </a>
+            {% endfor %}
         </div>
 
         <a href="{{ url_for('portfolio') }}" class="portfolio-more">See more</a>
