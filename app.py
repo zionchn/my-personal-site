@@ -1,7 +1,7 @@
 from datetime import datetime
 from dotenv import load_dotenv
 from flask import Flask, render_template
-from about_data import EXPERIENCE, INTERESTS, SKILLS
+from about_data import EDUCATION, EXPERIENCE, INTERESTS, SKILLS
 from contact import register_contact
 from portfolio_data import CATEGORIES, FEATURED, PROJECTS
 
@@ -36,7 +36,7 @@ def portfolio():
 @app.route("/about")
 def about():
     certifications = [p for p in PROJECTS if "certifications" in p["categories"]]
-    return render_template("about.html", certifications=certifications, experience=EXPERIENCE,
+    return render_template("about.html", certifications=certifications, education=EDUCATION, experience=EXPERIENCE,
                            skills=SKILLS, interests=INTERESTS)
 
 

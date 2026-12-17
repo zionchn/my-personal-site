@@ -1,29 +1,32 @@
 """Content for the about page.
 
-PLACEHOLDERS: the jobs, skill levels and interests below are sample content.
-Replace them with your own before publishing. Education comes from the
-certifications in portfolio_data.py.
+The skill levels for AI / LLM through Database are still sample numbers. The
+certifications under Education come from portfolio_data.py and are listed
+after the degrees below.
 """
 
 # newest first
 EXPERIENCE = [
     {
-        "title": "Job title",
-        "company": "Company name",
-        "dates": "Year – Present",
-        "description": "What you work on here, and one result you’re proud of.",
+        "title": "Moderator",
+        "company": "Injective",
+        "dates": "2024 – Present",
+        "description": "I work closely with the Injective team to help users with their questions and solve technical issues.",
     },
     {
-        "title": "Job title",
-        "company": "Company name",
-        "dates": "Year – Year",
-        "description": "What you built in this role and who it was for.",
+        "title": "Ambassador Lead",
+        "company": "Injective",
+        "dates": "2024 – Present",
+        "description": "I work closely with the Community team to manage the Injective ambassador program, which has over 100 members.",
     },
+]
+
+# shown above the certifications under Education
+EDUCATION = [
     {
-        "title": "Job title",
-        "company": "Company name",
-        "dates": "Year – Year",
-        "description": "Where you started, and what you learned from it.",
+        "title": "BSc Computer Science",
+        "school": "National Open University of Nigeria",
+        "dates": "Final year",
     },
 ]
 
@@ -41,8 +44,8 @@ SKILLS = [
      "icon": '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M9 21V9"/>'},
     {"name": "Database", "level": 70,
      "icon": '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0"/>'},
-    {"name": "Git and deployment", "level": 75,
+    {"name": "Git and deployment", "level": 90,
      "icon": '<path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>'},
 ]
 
-INTERESTS = ["Interest one", "Interest two", "Interest three", "Interest four"]
+INTERESTS = ["Football", "Anime", "Gaming", "Learning"]

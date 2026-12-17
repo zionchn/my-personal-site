@@ -9,27 +9,22 @@
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/about.css') }}">
 
-<!--Hides the picture, title and bio before they're drawn, so about-hero.js can animate them in-->
+<!--Hides what about-intro.js animates in, before it's drawn. Plays once per session-->
 <script>
-    if (window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
-        document.documentElement.classList.add("hero-intro");
-    }
+    (function () {
+        if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+        var played = false;
+        try { played = sessionStorage.getItem("aboutIntroPlayed") === "yes"; } catch (e) {}
+        if (!played) document.documentElement.classList.add("about-waiting");
+    })();
 </script>
-
-<!--Hero: stays dark in both themes because of the picture-->
-<section class="about-hero">
-    <img class="about-hero-img" src="{{ url_for('static', filename='assets/images/pfp.jpeg') }}" alt="" width="736" height="736">
-    <h1 class="about-hero-title">Hi, I’m<br>Zion Chukwunelo</h1>
-    <p class="about-hero-bio">An AI engineer who enjoys turning ideas into products people can actually use. I work mostly with Python, building everything from small desktop apps and websites to data projects and LLM-powered tools.</p>
-</section>
 <script src="{{ url_for('static', filename='js/typing.js') }}" defer></script>
-<script src="{{ url_for('static', filename='js/about-hero.js') }}" defer onerror="document.documentElement.classList.remove('hero-intro')"></script>
-
+<script src="{{ url_for('static', filename='js/about-intro.js') }}" defer onerror="document.documentElement.classList.remove('about-waiting')"></script>
 
 <!--Experience, education and skills: the content is in about_data.py-->
 <section class="about-details">
     <div class="container">
-        <h2 class="about-title">More Than Just Code</h2>
+        <h1 class="about-title">More Than Just Code</h1>
         <p class="about-intro">I’m a problem solver at heart. I like taking a messy idea, breaking it into pieces and shipping something simple that works.</p>
 
         <div class="about-columns">
@@ -48,6 +43,13 @@
 
                 <h3 class="about-heading about-heading-next">{{ icon('<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>', 24) }}Education</h3>
                 <ul class="timeline">
+                    {% for e in education %}
+                    <li class="timeline-item">
+                        <h4 class="timeline-title">{{ e.title }}</h4>
+                        <p class="timeline-place">{{ e.school }}</p>
+                        <p class="timeline-dates">{{ e.dates }}</p>
+                    </li>
+                    {% endfor %}
                     {% for c in certifications %}
                     <li class="timeline-item">
                         <h4 class="timeline-title"><a href="{{ c.url }}" target="_blank" rel="noopener noreferrer">{{ c.title }}</a></h4>
@@ -72,7 +74,7 @@
                     <h3 class="interests-heading">Interests</h3>
                     <ul class="interests-list">
                         {% for i in interests %}
-                        <li>#{{ i }}</li>
+                        <li>{{ i }}</li>
                         {% endfor %}
                     </ul>
                 </div>

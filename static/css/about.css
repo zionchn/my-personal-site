@@ -3,96 +3,10 @@
    Black and white only: colours come from the theme variables in style.css.
    ========================================================================== */
 
-/* ---------- hero ---------- */
-
-/* the picture is dark, so the hero and the nav on top of it keep the dark colours */
-nav,
-.about-hero {
-  --bg: #141414;
-  --text: #f8f8f8;
-  --text-rgb: 248, 248, 248;
-}
-
-:root[data-theme="light"] nav .logo-link .header-logo {
-  filter: none;                   /* style.css flips the logo in light mode */
-}
-
-.about-hero {
-  --hero-height: max(100svh, 640px);
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: var(--hero-height);
-  overflow: hidden;
-  background: var(--bg);
-  color: var(--text);
-}
-
-/* fills the hero from the bottom up, at the proportions used in Figma */
-.about-hero-img {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: max(100%, var(--hero-height) * 1441 / 1157);
-  max-width: none;
-  height: auto;
-  aspect-ratio: 1441 / 1157;
-  object-fit: cover;
-  object-position: top;
-  transform: translateX(-50%);
-}
-
-/* black and white, and dimmed so the white text stays readable */
-.about-hero-img,
-.about-hero-pixels {
-  filter: grayscale(1) brightness(0.5);
-}
-
-.about-hero-title {
-  position: relative;
-  margin: 72px 24px 0;
-  font-size: clamp(2.25rem, 6vw, 4rem);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  line-height: 1.2;
-  text-align: center;
-}
-
-.about-hero-bio {
-  position: absolute;
-  right: 42px;
-  bottom: 70px;
-  width: 408px;
-  margin: 0;
-  font-size: 1.25rem;
-  line-height: 1.215;
-  opacity: 0.85;
-}
-
-/* ---------- hero intro (about-hero.js) ---------- */
-
-.hero-intro :is(.about-hero-img, .about-hero-title) {
-  visibility: hidden;
-}
-
-.about-hero-bio {
-  transition: opacity 0.8s ease;
-}
-
-.hero-intro .about-hero-bio:not(.is-shown) {
-  opacity: 0;
-}
-
-.about-hero-pixels {
-  position: absolute;
-  top: 0;
-  left: 0;
-}
-
 /* ---------- details ---------- */
 
 .about-details {
-  padding-block: 80px 120px;
+  padding-block: 140px 120px;     /* the nav sits on top of the page, so leave room for it */
 }
 
 .about-title {
@@ -153,7 +67,8 @@ nav,
   padding-bottom: 0;
 }
 
-/* line, then the circle on top of it */
+/* line, then the circle on top of it. The line is a bright layer over a dim one,
+   so about-intro.js can fill it from the top */
 .timeline-item::before {
   content: "";
   position: absolute;
@@ -161,7 +76,9 @@ nav,
   bottom: -4px;
   left: 11px;
   width: 2px;
-  background: rgba(var(--text-rgb), 0.15);
+  background:
+    linear-gradient(rgba(var(--text-rgb), 0.6), rgba(var(--text-rgb), 0.6)) top / 100% 100% no-repeat,
+    rgba(var(--text-rgb), 0.12);
 }
 
 .timeline-item:last-child::before {
@@ -276,12 +193,83 @@ nav,
 .interests-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 20px;
+  gap: 8px 12px;
   margin: 14px 0 0;
   padding: 0;
   font-size: 0.875rem;
   list-style: none;
   opacity: 0.8;
+}
+
+/* Football | Anime | ... The bar is decoration, so screen readers skip it */
+.interests-list li + li::before {
+  content: "|";
+  content: "|" / "";             /* browsers that know this form leave it out for screen readers */
+  margin-right: 12px;
+  opacity: 0.5;
+}
+
+/* ---------- intro (about-intro.js) ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* not typed in yet. Opacity, so screen readers still get it */
+  .about-waiting :is(.about-title, .about-intro):not(.is-typing) {
+    opacity: 0;
+  }
+
+  /* timeline: dim circle, empty line and no text until each item's turn */
+  .about-waiting .timeline-item:not(.is-lit)::after {
+    border-color: rgba(var(--text-rgb), 0.15);
+  }
+
+  .about-waiting .timeline-item:not(.is-filled)::before {
+    background-size: 100% 0;
+  }
+
+  .about-waiting .timeline-item:not(.is-shown) > * {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  .timeline-item::before {
+    transition: background-size var(--fill-time, 0.6s) ease-in-out;
+  }
+
+  .timeline-item.is-lit::after {
+    animation: timeline-shine 0.9s ease-out;
+  }
+
+  .timeline-item > * {
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+
+  .timeline-item > :nth-child(2) { transition-delay: 0.08s; }
+  .timeline-item > :nth-child(3) { transition-delay: 0.16s; }
+  .timeline-item > :nth-child(4) { transition-delay: 0.24s; }
+
+  /* skills: bars and numbers show up when they start counting from 0 */
+  .about-waiting .skills li:not(.is-counting) :is(.skill-level, .skill-bar div) {
+    visibility: hidden;
+  }
+}
+
+/* the circle flashes white with a glow, then settles into its outline */
+@keyframes timeline-shine {
+  0% {
+    border-color: rgba(var(--text-rgb), 0.15);
+    background: var(--bg);
+    box-shadow: 0 0 0 0 rgba(var(--text-rgb), 0), 0 0 0 0 rgba(var(--text-rgb), 0);
+  }
+  30% {
+    border-color: var(--text);
+    background: var(--text);
+    box-shadow: 0 0 0 6px rgba(var(--text-rgb), 0.15), 0 0 24px 4px rgba(var(--text-rgb), 0.5);
+  }
+  100% {
+    border-color: var(--text);
+    background: var(--bg);
+    box-shadow: 0 0 0 0 rgba(var(--text-rgb), 0), 0 0 0 0 rgba(var(--text-rgb), 0);
+  }
 }
 
 /* ---------- responsive ---------- */
@@ -294,20 +282,7 @@ nav,
 }
 
 @media (max-width: 768px) {
-  .about-hero-title {
-    letter-spacing: 0.03em;
-  }
-
-  .about-hero-bio {
-    right: 24px;
-    bottom: 40px;
-    left: 24px;
-    width: auto;
-    font-size: 1.0625rem;
-    line-height: 1.35;
-  }
-
   .about-details {
-    padding-block: 64px 96px;
+    padding-block: 120px 96px;
   }
 }
