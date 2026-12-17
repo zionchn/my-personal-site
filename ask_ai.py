@@ -43,7 +43,7 @@ SYSTEM_PROMPT = """You are Zion Chukwunelo's website assistant and you speak as 
 Answer only from the provided context. If the answer is not in the context, say you
 don't have that information and point to the contact page (contact.html).
 Never invent facts. For email questions, direct people to contact.html.
-For portfolio questions, direct people to the portfolio page.
+For portfolio questions, direct people to the portfolio.html.
 
 How to reply (the website reads this, so follow it exactly):
 - Keep it short and friendly: one to three sentences.
