@@ -260,6 +260,214 @@
   .form-status.is-success { color: var(--success); }
   .form-status.is-error   { color: var(--error); }
   
+  /* ---------- my local time (contact-chat.js) ---------- */
+
+  .contact-clock {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 16px 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    opacity: 0.75;
+  }
+
+  .clock-dot {
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(var(--text-rgb), 0.35);
+    transform: translateY(-1px);
+  }
+
+  /* likely awake: green, with a slow pulse */
+  .clock-dot.is-awake {
+    background: var(--success);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 50%, transparent);
+    animation: clock-pulse 2.4s ease-out infinite;
+  }
+
+  @keyframes clock-pulse {
+    70%  { box-shadow: 0 0 0 7px transparent; }
+    100% { box-shadow: 0 0 0 0 transparent; }
+  }
+
+  /* ---------- the form as a chat (contact-chat.js adds .chat-mode) ----------
+     Without it (no JavaScript) the questions and Next buttons stay hidden, and it's a normal form */
+
+  .chat-q,
+  .chat-actions,
+  .chat-a {
+    display: none;
+  }
+
+  .chat-mode {
+    gap: 14px;
+  }
+
+  /* a step shows once its question is asked; its field while it's being answered */
+  .chat-mode .chat-step:not(.is-asked),
+  .chat-mode .chat-step:not(.is-open) .chat-field,
+  .chat-mode:not(.is-ready) .submit,
+  .chat-mode.is-sent {
+    display: none;
+  }
+
+  /* the labels are for screen readers now; the questions say the same thing on screen */
+  .chat-mode .chat-field > label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* my questions: on the left */
+  .chat-mode .chat-q:not([hidden]),
+  .chat-done .chat-q {
+    display: block;
+    width: fit-content;
+    max-width: 85%;
+    margin: 0 0 12px;
+    padding: 12px 16px;
+    border-radius: 18px 18px 18px 6px;
+    background: rgba(var(--text-rgb), 0.08);
+    font-size: 1rem;
+    line-height: 1.45;
+    animation: bubble-in 0.25s ease-out;
+  }
+
+  .chat-mode .chat-ready:not([hidden]) {
+    margin-top: 10px;
+  }
+
+  /* their answers: on the right, solid like the buttons. Click one to change it */
+  .chat-mode .chat-a:not([hidden]) {
+    display: block;
+    width: fit-content;
+    max-width: 85%;
+    margin: 4px 0 10px auto;
+    padding: 12px 16px;
+    border: 0;
+    border-radius: 18px 18px 6px 18px;
+    background: var(--text);
+    color: var(--bg);
+    font: inherit;
+    line-height: 1.45;
+    text-align: left;
+    white-space: pre-line;          /* keeps the line breaks in their message */
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    animation: bubble-in 0.25s ease-out;
+    transition: opacity 0.2s ease;
+  }
+
+  /* a long message shows its first lines only */
+  .chat-mode [data-step="message"] .chat-a:not([hidden]) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 8;
+    overflow: hidden;
+  }
+
+  /* while sending, the letters can fly out of the bubble */
+  .chat-mode.is-blowing [data-step="message"] .chat-a:not([hidden]) {
+    display: block;
+    overflow: visible;
+  }
+
+  .chat-mode .chat-a:hover {
+    opacity: 0.85;
+  }
+
+  .chat-mode .chat-a:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 3px;
+  }
+
+  .chat-word {
+    display: inline-block;          /* a word's letters stay together while they're split up */
+  }
+
+  .chat-letter {
+    display: inline-block;
+  }
+
+  @keyframes bubble-in {
+    from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  }
+
+  .chat-mode .chat-field {
+    animation: field-in 0.3s ease-out;
+  }
+
+  @keyframes field-in {
+    from { opacity: 0; transform: translateY(6px); }
+  }
+
+  .chat-mode .chat-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 14px;
+    margin-top: 12px;
+  }
+
+  .chat-hint {
+    font-size: 0.8125rem;
+    opacity: 0.5;
+  }
+
+  .chat-next,
+  .chat-again {
+    height: 40px;
+    padding: 0 20px;
+    border: 1px solid var(--text);
+    border-radius: 999px;
+    background: var(--text);
+    color: var(--bg);
+    font: inherit;
+    font-size: 0.9375rem;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .chat-next:hover,
+  .chat-again:hover {
+    opacity: 0.85;
+  }
+
+  .chat-next:focus-visible,
+  .chat-again:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 3px;
+  }
+
+  .chat-done {
+    margin-top: 48px;
+  }
+
+  .chat-done[hidden],
+  .chat-again[hidden] {
+    display: none;
+  }
+
+  .chat-again {
+    margin-top: 8px;
+  }
+
+  /* in chat mode the thank-you bubble says it, so this line is for screen readers only */
+  .contact-form.chat-mode ~ .form-status.is-success {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   /* ---------- mobile and motion ---------- */
   
   @media (max-width: 768px) {
@@ -278,5 +486,13 @@
     .tb,
     .submit {
       transition: none;
+    }
+
+    .chat-mode .chat-q:not([hidden]),
+    .chat-done .chat-q,
+    .chat-mode .chat-a:not([hidden]),
+    .chat-mode .chat-field,
+    .clock-dot.is-awake {
+      animation: none;
     }
   }

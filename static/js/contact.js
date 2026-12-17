@@ -180,6 +180,8 @@
       ["name", "email", "message"].forEach(clearError);
       const fields = ["name", "email", "message"].filter((f) => errors[f]);
       fields.forEach((f) => setError(f, errors[f]));
+      // contact-chat.js listens for this, to reopen the answer that needs fixing
+      if (fields.length) form.dispatchEvent(new CustomEvent("contact:errors", { detail: { fields } }));
       if (fields.length) document.getElementById(fields[0]).focus();
       return fields.length > 0;
     }
@@ -210,6 +212,10 @@
         const data = await response.json().catch(() => ({}));
   
         if (response.ok && data.ok) {
+          // contact-chat.js listens for this, to play the "sent" animation
+          form.dispatchEvent(new CustomEvent("contact:sent", {
+            detail: { name: nameInput.value.trim(), email: emailInput.value.trim() },
+          }));
           form.reset();
           editor.innerHTML = "";
           updateCount();
