@@ -1,5 +1,5 @@
 .portfolio-page {
-    padding: 140px 0 120px;                       /* the nav is absolute, so leave room for it */
+    padding: 140px 0 120px;                       /* the nav sits on top of the page, so leave room for it */
   }
   
   /* intro (portfolio-page.js): hidden until typed or thrown in. Opacity, so screen readers still get it */
