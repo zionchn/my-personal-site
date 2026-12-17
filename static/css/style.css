@@ -179,10 +179,73 @@
     opacity: 1;
   }
   
-  /* dark mode shows the sun, light mode shows the moon */
-  .theme-toggle .icon-moon { display: none; }
-  :root[data-theme="light"] .theme-toggle .icon-sun  { display: none; }
-  :root[data-theme="light"] .theme-toggle .icon-moon { display: block; }
+  /* theme icon: a sun in dark mode that morphs into a moon in light mode. The sun's rays
+     pull in while its body grows and a round "bite" slides over it to leave a crescent */
+  .theme-icon {
+    overflow: visible;
+    rotate: 90deg;                /* the sun looks the same turned, so this only shows as a spin */
+    transition: rotate 0.5s cubic-bezier(0.5, 1.4, 0.5, 1);
+  }
+
+  .theme-icon-body,
+  .theme-icon-bite,
+  .theme-icon-rays {
+    transform-box: view-box;
+    transform-origin: 12px 12px;
+  }
+
+  /* dark: the sun */
+  .theme-icon-body {
+    scale: 0.5;
+    transition: scale 0.4s cubic-bezier(0.5, 1.4, 0.5, 1);
+  }
+
+  .theme-icon-bite {
+    translate: 10px -10px;        /* parked off the corner */
+    transition: translate 0.3s ease-in;
+  }
+
+  .theme-icon-rays {
+    transition: opacity 0.3s ease 0.15s, scale 0.4s cubic-bezier(0.5, 1.4, 0.5, 1) 0.15s;
+  }
+
+  /* light: the moon */
+  :root[data-theme="light"] .theme-icon {
+    rotate: 0deg;
+  }
+
+  :root[data-theme="light"] .theme-icon-body {
+    scale: 1;
+    transition-delay: 0.1s;
+  }
+
+  :root[data-theme="light"] .theme-icon-bite {
+    translate: 0 0;
+    transition: translate 0.35s ease-out 0.15s;
+  }
+
+  :root[data-theme="light"] .theme-icon-rays {
+    opacity: 0;
+    scale: 0.4;
+    transition: opacity 0.15s ease, scale 0.25s ease;
+  }
+
+  /* switching themes: the new one spreads out from the toggle as a circle (theme.js drives it),
+     so the browser's usual crossfade is switched off */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .theme-icon,
+    .theme-icon-body,
+    .theme-icon-bite,
+    .theme-icon-rays {
+      transition: none;
+    }
+  }
   
   /* hamburger button: hidden on desktop, shown in the mobile block at the bottom */
   .nav-toggle {
