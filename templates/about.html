@@ -2,16 +2,13 @@
 
 {% block title %}About | Zion Chukwunelo{% endblock %}
 
-{% macro icon(shapes, size) -%}
-<svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ shapes|safe }}</svg>
-{%- endmacro %}
-
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/about.css') }}">
 
-<!--Hides what about-intro.js animates in, before it's drawn. Plays once per session-->
+<!--Hides the heading and intro before about-intro.js types them in. Plays once per session-->
 <script>
     (function () {
+        document.documentElement.classList.add("about-js"); // shows the "Ask me" chat, which needs JavaScript
         if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
         var played = false;
         try { played = sessionStorage.getItem("aboutIntroPlayed") === "yes"; } catch (e) {}
@@ -20,66 +17,40 @@
 </script>
 <script src="{{ url_for('static', filename='js/typing.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/about-intro.js') }}" defer onerror="document.documentElement.classList.remove('about-waiting')"></script>
+<script src="{{ url_for('static', filename='js/about-ask.js') }}" defer></script>
 
-<!--Experience, education and skills: the content is in about_data.py-->
+<!--My heading and intro, then the "Ask me" chat. Its answers come from about_data.py (ASK)
+    and, for typed questions, the AI in ask_ai.py-->
 <section class="about-details">
-    <div class="container">
-        <h1 class="about-title">I Build Solutions</h1>
+    <div class="container about-inner">
+        <h1 class="about-title">Hey, I’m Zion!</h1>
         <p class="about-intro">I’m a problem solver at heart. I like taking crazy ideas, breaking them into pieces and shipping something that can be used.</p>
 
-        <div class="about-columns">
-            <div>
-                <h2 class="about-heading">{{ icon('<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>', 24) }}Experience</h2>
-                <ol class="timeline">
-                    {% for job in experience %}
-                    <li class="timeline-item">
-                        <h3 class="timeline-title">{{ job.title }}</h3>
-                        <p class="timeline-place">{{ job.company }}</p>
-                        <p class="timeline-dates">{{ job.dates }}</p>
-                        <p class="timeline-desc">{{ job.description }}</p>
-                    </li>
-                    {% endfor %}
-                </ol>
-
-                <h2 class="about-heading about-heading-next">{{ icon('<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>', 24) }}Education</h2>
-                <ul class="timeline">
-                    {% for e in education %}
-                    <li class="timeline-item">
-                        <h3 class="timeline-title">{{ e.title }}</h3>
-                        <p class="timeline-place">{{ e.school }}</p>
-                        <p class="timeline-dates">{{ e.dates }}</p>
-                    </li>
-                    {% endfor %}
-                    {% for c in certifications %}
-                    <li class="timeline-item">
-                        <h3 class="timeline-title"><a href="{{ c.url }}" target="_blank" rel="noopener noreferrer">{{ c.title }}</a></h3>
-                        <p class="timeline-desc">{{ c.description }}</p>
-                    </li>
-                    {% endfor %}
-                </ul>
+        <!--"Ask me" chat: a box to type in, suggested questions under it, then the answers.
+            about-ask.js answers each question in a bubble. Needs JavaScript-->
+        <div class="ask" id="ask">
+            <form class="ask-form" autocomplete="off" data-endpoint="{{ url_for('about_ask') }}">
+                <span class="ask-mark" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.94 14.06 4 20M14.5 3.5l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2zM19 13l.6 1.4 1.4.6-1.4.6L19 17l-.6-1.4L17 15l1.4-.6z"/></svg>
+                </span>
+                <label class="sr-only" for="ask-input">Ask me anything</label>
+                <input class="ask-input" id="ask-input" type="text" maxlength="200" placeholder="Ask me anything…" enterkeyhint="send">
+                <button class="ask-send" type="submit" aria-label="Send">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+                </button>
+            </form>
+            <div class="ask-chips" role="group" aria-label="Suggested questions">
+                {% for a in ask %}{% if a.question %}
+                <button type="button" class="ask-chip" data-topic="{{ loop.index0 }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span>{{ a.question }}</span></button>
+                {% endif %}{% endfor %}
             </div>
-
-            <div>
-                <h2 class="skills-heading">Technical Skills</h2>
-                <ul class="skills">
-                    {% for s in skills %}
-                    <li>
-                        <p class="skill-label">{{ icon(s.icon, 20) }}<span>{{ s.name }}</span><span class="skill-level">{{ s.level }}%</span></p>
-                        <div class="skill-bar" aria-hidden="true"><div style="width: {{ s.level }}%"></div></div>
-                    </li>
-                    {% endfor %}
-                </ul>
-
-                <div class="interests">
-                    <h2 class="interests-heading">Interests</h2>
-                    <ul class="interests-list">
-                        {% for i in interests %}
-                        <li>{{ i }}</li>
-                        {% endfor %}
-                    </ul>
-                </div>
-            </div>
+            <!--the conversation, under the box: newest question and answer on top-->
+            <div class="ask-thread" aria-live="polite"></div>
+            <script type="application/json" id="ask-data">{{ {"topics": ask, "fallback": ask_fallback}|tojson }}</script>
         </div>
+        <noscript>
+            <p class="about-nojs">Turn on JavaScript to chat with me, or <a href="{{ url_for('contact') }}">say hi on my contact page</a>.</p>
+        </noscript>
     </div>
 </section>
 {% endblock %}

@@ -1,51 +1,69 @@
-"""Content for the about page.
-
-The skill levels for AI / LLM through Database are still sample numbers. The
-certifications under Education come from portfolio_data.py and are listed
-after the degrees below.
+"""Content for the about page: the "Ask me" chat's tap-to-ask questions, small talk and
+keyword answers. Typed questions are answered by the AI (ask_ai.py) from
+Knowledge-base/about.md; these keyword answers are used when the AI can't answer.
 """
 
-# newest first
-EXPERIENCE = [
-    {
-        "title": "Moderator",
-        "company": "Injective",
-        "dates": "2024 – Present",
-        "description": "I work closely with the Injective team to help users with their questions and solve technical issues.",
-    },
-    {
-        "title": "Ambassador Lead",
-        "company": "Injective",
-        "dates": "2024 – Present",
-        "description": "I work closely with the Community team to manage the Injective ambassador program, which has over 100 members.",
-    },
+# the "Ask me" chat under the intro (about-ask.js). Visitors tap a question or type their own.
+# question: shown as a chip to tap. Leave it out for answers that only come up when typed
+# keywords: words or phrases in a typed question that point to this answer. The answer with the
+#           most matches wins, and longer phrases count for more
+# link:     a button under the answer, as (text, page)
+# small_talk: only answers when nothing else matches, so "how are you finding your degree?"
+#             gets the education answer, not "I am doing okay"
+ASK = [
+    {"question": "Where do you work?",
+     "answer": "I’m a Moderator and the Ambassador Lead at Injective. I help users solve technical issues "
+               "and run an ambassador program of over 100 people.",
+     "keywords": ["work", "working", "job", "jobs", "experience", "career", "role", "company", "employed",
+                  "injective", "moderator", "moderate", "ambassador", "community", "lead"]},
+    {"question": "What are you studying?",
+     "answer": "Computer Science at the National Open University of Nigeria. I’m in my final year, "
+               "and I’ve picked up a few certificates along the way.",
+     "keywords": ["study", "studying", "studies", "student", "school", "university", "uni", "college",
+                  "degree", "bsc", "education", "educated", "graduate", "noun", "computer science",
+                  "certificate", "certificates", "certification", "certifications", "course", "courses",
+                  "bootcamp", "qualifications"]},
+    {"question": "What are you good at?",
+     "answer": "Python and AI are my strongest. I build LLM-powered tools, backends and data projects.",
+     "keywords": ["good at", "skill", "skills", "strength", "strengths", "best at", "python", "ai", "llm",
+                  "llms", "machine learning", "ml", "data", "data science", "backend", "frontend",
+                  "database", "git", "stack", "tech", "tools", "languages", "language", "code", "coding",
+                  "program", "programming", "build", "develop", "developer", "engineer", "langchain",
+                  "openai", "claude", "ollama", "html", "css"]},
+    {"question": "What do you do for fun?",
+     "answer": "Football, anime and gaming. And learning new things, which is how most of my projects start.",
+     "keywords": ["fun", "hobby", "hobbies", "free time", "spare time", "interests", "interested",
+                  "enjoy", "football", "soccer", "anime", "manga", "gaming", "games", "game", "play",
+                  "learning", "outside of", "weekend", "weekends", "relax"]},
+    {"question": "Can we work together?",
+     "answer": "I’d love that. Tell me what you’re working on.",
+     "keywords": ["work together", "work with", "hire", "hiring", "hired", "freelance", "freelancer",
+                  "collaborate", "collab", "available", "availability", "contact", "reach", "email",
+                  "message", "talk", "project for", "build for", "open to", "rates", "price", "cost"],
+     "link": ("Say hi →", "contact")},
+
+    # only when typed
+    {"answer": "I’m Zion Chukwunelo, an Applied AI Engineer based in Abuja, Nigeria. I build AI tools, "
+               "web apps and data projects, mostly in Python.",
+     "keywords": ["who are you", "who is", "yourself", "your name", "about you", "where are you",
+                  "where do you live", "based", "location", "from", "abuja", "nigeria", "age", "old"]},
+    {"answer": "I am doing okay, thanks for asking. Ask me anything, or tap one of the questions above.",
+     "keywords": ["how are you", "how are u", "how r u", "how you doing", "hows it going", "how is it going",
+                  "hows everything", "how is everything", "how are things", "hows life", "how is life",
+                  "hows your day", "how is your day", "how have you been", "how do you do", "you okay",
+                  "you ok", "are you well", "you alright", "how are you feeling", "hope youre well",
+                  "hope you are well", "hope youre good", "hope you are good"],
+     "small_talk": True},
+    {"answer": "Hey! Ask me anything, or tap one of the questions above.",
+     "keywords": ["hi", "hello", "hey", "heya", "yo", "sup", "hiya", "good morning", "good afternoon",
+                  "good evening", "whats up"],
+     "small_talk": True},
+    {"answer": "Anytime! Anything else you want to know?",
+     "keywords": ["thanks", "thank", "thx", "cool", "nice", "awesome", "great", "ok", "okay"],
+     "small_talk": True},
 ]
 
-# shown above the certifications under Education
-EDUCATION = [
-    {
-        "title": "BSc Computer Science",
-        "school": "National Open University of Nigeria",
-        "dates": "Final year",
-    },
-]
-
-# level: 0 to 100, sets the number and the length of the bar
-# icon:  the shapes inside a 24x24 Lucide icon (https://lucide.dev)
-SKILLS = [
-    {"name": "AI / LLM", "level": 85,
-     "icon": '<rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/>'
-             '<path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/>'},
-    {"name": "Python / Backend", "level": 90,
-     "icon": '<path d="m4 17 6-6-6-6M12 19h8"/>'},
-    {"name": "Data Science", "level": 80,
-     "icon": '<path d="M3 3v16a2 2 0 0 0 2 2h16M18 17V9M13 17V5M8 17v-3"/>'},
-    {"name": "Frontend", "level": 75,
-     "icon": '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M9 21V9"/>'},
-    {"name": "Database", "level": 70,
-     "icon": '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0"/>'},
-    {"name": "Git and deployment", "level": 90,
-     "icon": '<path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>'},
-]
-
-INTERESTS = ["Football", "Anime", "Gaming", "Learning"]
+# when nothing matches what they typed
+ASK_FALLBACK = ("I don’t have an answer for that one yet. Try one of the questions above, "
+                "or ask me directly.")
+ASK_FALLBACK_LINK = ("Say hi →", "contact")
