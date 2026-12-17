@@ -249,20 +249,12 @@
   }
   
   /* not typed in yet (section-intros.js). Opacity, so screen readers still get it */
-  .portfolio-waiting :is(.portfolio-heading, .portfolio-intro):not(.is-typing),
-  .tech-stacks-waiting :is(.tech-stacks-heading, .tech-stacks-intro):not(.is-typing) {
+  .portfolio-waiting .portfolio-heading:not(.is-typing),
+  .tech-stacks-waiting .tech-stacks-heading:not(.is-typing),
+  .lets-work-waiting .lets-work-heading:not(.is-typing) {
     opacity: 0;
   }
   
-  .portfolio-intro,
-  .tech-stacks-intro {
-    max-width: 800px;
-    margin: 35px auto 0;
-    text-align: center;
-    font-size: 1.25rem;
-    font-weight: 400;
-    opacity: 0.85;
-  }
   
   
   /* ==========================================================================
@@ -503,49 +495,90 @@
   
   
   /* ==========================================================================
-     Tech stacks
-     Desktop: 4 per row, the leftover 2 centred underneath.
-     Mobile (bottom of file): one swipeable row.
+     Tools: a rolling row of logos
      ========================================================================== */
   
-  .tech-stacks-list {
-    --cols: 4;
-    --gap: 32px;
-    --row-gap: 120px;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;      /* centres the shorter last row */
-    gap: var(--row-gap) var(--gap);
+  /* one long row; it moves left by exactly one copy of the list, then starts over */
+  .tools-marquee {
     margin-top: 120px;
+    overflow: hidden;
+    /* the logos fade in and out at the edges */
+    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
   }
-  
-  .tech-stack-item {
-    flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
-    text-align: center;
+
+  .tools-track {
+    display: flex;
+    width: max-content;
+    animation: tools-roll 40s linear infinite;
   }
-  
-  .tech-stack-icon {
-    display: block;
-    width: 32px;
-    height: 32px;
-    margin-inline: auto;
+
+  .tools-marquee:hover .tools-track {
+    animation-play-state: paused;
   }
-  
-  .tech-stack-title {
-    margin: 20px 0 12px;
-    font-size: 1.125rem;
-    font-weight: 600;
+
+  @keyframes tools-roll {
+    to { transform: translateX(-50%); }
   }
-  
-  .tech-stack-desc {
+
+  .tools-list {
+    display: flex;
+    gap: 72px;
     margin: 0;
-    font-size: 0.875rem;
-    font-weight: 400;
-    opacity: 0.8;
-    text-wrap: balance;           /* keeps the lines even, like in Figma */
+    padding: 0 36px;              /* half the gap on each side, so the join between copies is even */
+    list-style: none;
   }
-  
-  
+
+  .tool {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    opacity: 0.8;
+    transition: opacity 0.2s ease;
+  }
+
+  .tool:hover {
+    opacity: 1;
+  }
+
+  /* the logo file is used as a stencil, so it takes the text colour and follows the theme */
+  .tool-logo {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    background: currentColor;
+    mask: var(--logo) center / contain no-repeat;
+  }
+
+  .tool-name {
+    font-size: 1.25rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* less motion: no rolling, the logos just wrap onto lines, centred */
+  @media (prefers-reduced-motion: reduce) {
+    .tools-marquee {
+      mask-image: none;
+    }
+
+    .tools-track {
+      width: auto;
+      animation: none;
+    }
+
+    .tools-list {
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 32px 48px;
+      padding-inline: 24px;
+    }
+
+    .tools-list[aria-hidden] {
+      display: none;
+    }
+  }
+
+
   /* ==========================================================================
      Let's work
      ========================================================================== */
@@ -619,12 +652,6 @@
     .tech-stacks-heading {
       margin-top: 120px;
     }
-  
-    /* 3 per row, 2 rows, instead of 4 cramped columns */
-    .tech-stacks-list {
-      --cols: 3;
-      --row-gap: 72px;
-    }
   }
   
   /* Mobile */
@@ -691,11 +718,6 @@
       margin-top: 96px;
     }
   
-    .portfolio-intro,
-    .tech-stacks-intro {
-      font-size: 1.125rem;
-    }
-  
     .project-collage {
       grid-template-columns: minmax(0, 222fr) minmax(0, 180fr);
       grid-template-rows: none;
@@ -733,33 +755,25 @@
       margin-top: 48px;
     }
   
-    /* --- tech stacks: one swipeable row of bordered cards --- */
-    .tech-stacks-list {
-      flex-wrap: nowrap;
-      justify-content: flex-start;
-      gap: 16px;
+    /* --- tools: smaller logos, closer together --- */
+    .tools-marquee {
       margin-top: 72px;
-      margin-inline: -24px;       /* break out of the container's 24px side space... */
-      padding-inline: 24px;       /* ...then pad back in, so the scroll runs edge to edge */
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scroll-padding-inline: 24px;
-      overscroll-behavior-x: contain;
-      scrollbar-width: none;
     }
-  
-    .tech-stacks-list::-webkit-scrollbar {
-      display: none;
+
+    .tools-list {
+      gap: 44px;
+      padding-inline: 22px;
     }
-  
-    .tech-stack-item {
-      flex: 0 0 min(260px, 75%);  /* next card peeks in as a hint that it scrolls */
-      padding: 28px 20px;
-      border: 1px solid rgba(var(--text-rgb), 0.1);
-      border-radius: 16px;
-      scroll-snap-align: start;
+
+    .tool-logo {
+      width: 32px;
+      height: 32px;
     }
-  
+
+    .tool-name {
+      font-size: 1.0625rem;
+    }
+
     /* --- let's work --- */
     .lets-work-heading {
       margin-top: 72px;

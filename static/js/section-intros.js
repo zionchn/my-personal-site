@@ -1,5 +1,5 @@
-// Home page: types a section's heading and the paragraph under it, once the visitor scrolls to them.
-// index.html adds "portfolio-waiting" and "tech-stacks-waiting" to <html> to hide them until then,
+// Home page: types a section's heading and the paragraph under it (if it has one), once the visitor scrolls to them.
+// index.html adds "portfolio-waiting", "tech-stacks-waiting" and "lets-work-waiting" to <html> to hide them until then,
 // and leaves them off for visitors who asked for less motion or already saw them this session
 (function () {
   const HEADING_SPEED = 65;   // average time per letter, in ms
@@ -23,10 +23,11 @@
     const waiting = `${name}-waiting`;
     const heading = document.querySelector(`.${name}-heading`);
     const paragraph = document.querySelector(`.${name}-intro`);
-    if (!heading || !paragraph || !root.classList.contains(waiting)) return;
+    if (!heading || !root.classList.contains(waiting)) return;
 
     async function play() {
       try { sessionStorage.setItem(playedKey, "yes"); } catch (e) {}
+      if (!paragraph) return typeLine(heading, HEADING_SPEED, CARET_LINGER);
       await typeLine(heading, HEADING_SPEED, PAUSE);
       await typeLine(paragraph, PARAGRAPH_SPEED, CARET_LINGER);
     }
@@ -43,4 +44,5 @@
 
   setUp("portfolio", "portfolioIntroPlayed");
   setUp("tech-stacks", "techStacksIntroPlayed");
+  setUp("lets-work", "letsWorkIntroPlayed");
 })();

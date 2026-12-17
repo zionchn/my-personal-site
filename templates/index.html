@@ -13,6 +13,7 @@
         hideUnlessPlayed("homeIntroPlayed", "home-intro");
         hideUnlessPlayed("portfolioIntroPlayed", "portfolio-waiting");
         hideUnlessPlayed("techStacksIntroPlayed", "tech-stacks-waiting");
+        hideUnlessPlayed("letsWorkIntroPlayed", "lets-work-waiting");
     })();
 </script>
 
@@ -32,7 +33,7 @@
 </section>
 <script src="{{ url_for('static', filename='js/typing.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/home-hero.js') }}" defer onerror="document.documentElement.classList.remove('home-intro')"></script>
-<script src="{{ url_for('static', filename='js/section-intros.js') }}" defer onerror="document.documentElement.classList.remove('portfolio-waiting', 'tech-stacks-waiting')"></script>
+<script src="{{ url_for('static', filename='js/section-intros.js') }}" defer onerror="document.documentElement.classList.remove('portfolio-waiting', 'tech-stacks-waiting', 'lets-work-waiting')"></script>
 <script src="{{ url_for('static', filename='js/project-tiles.js') }}" defer></script>
 
 
@@ -41,9 +42,7 @@
     <div class="container portfolio-inner">
         <div class="main-divider-line"></div>
 
-        <h2 class="portfolio-heading">What I’ve Built</h2>
-        <p class="portfolio-intro">I’ve built interesting projects around Data Science, LLM Engineering, web development and also general python.
-            Have a look!</p>
+        <h2 class="portfolio-heading">Portfolio Highlight</h2>
 
         <!--the pictures and links are in FEATURED, in portfolio_data.py-->
         <div class="project-collage">
@@ -60,66 +59,37 @@
 </section>
 
 
-<!--Tech stacks section-->
+<!--Tools section: a row of logos that keeps scrolling. Logos are from Simple Icons (simpleicons.org)-->
+{% set tools = [
+    ("HTML", "html"), ("CSS", "css"), ("Python", "python"), ("LangChain", "langchain"),
+    ("Claude", "claude"), ("OpenAI", "openai"), ("Ollama", "ollama"), ("Git", "git"), ("GitHub", "github"),
+] %}
 <section class="tech-stacks" id="tech-stacks">
     <div class="container tech-stacks-inner">
         <div class="main-divider-line"></div>
 
-        <h2 class="tech-stacks-heading">My Preferred Tech Stacks</h2>
-        <p class="tech-stacks-intro">I have learnt how to build solutions with a decent number of tech stacks. I will keep on updating and adding more in the future.</p>
+        <h2 class="tech-stacks-heading">Technical Skills</h2>
+    </div>
 
-        <div class="tech-stacks-list">
-            <div class="tech-stack-item">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tech-stack-icon">
-                    <path d="M10 8h.01"/><path d="M16 17h6"/><path d="M19 14v6"/>
-                    <path d="M22 11V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h9"/><path d="M6 8h.01"/></svg>
-                <h3 class="tech-stack-title">Frontend</h3>
-                <p class="tech-stack-desc">Building clean static sites and simple UIs with HTML and CSS.</p>
-            </div>
-
-            <div class="tech-stack-item">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tech-stack-icon">
-                    <rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/>
-                    <line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></svg>
-                <h3 class="tech-stack-title">Backend</h3>
-                <p class="tech-stack-desc">Building APIs, web apps, backends for AI projects with Python.</p>
-            </div>
-
-            <div class="tech-stack-item">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tech-stack-icon">
-                    <path d="M12 20v2"/><path d="M12 2v2"/><path d="M16 9v6"/><path d="M17 20v2"/><path d="M17 2v2"/><path d="M2 12h2"/><path d="M2 17h2"/><path d="M2 7h2"/><path d="M20 12h2"/><path d="M20 17h2"/><path d="M20 7h2"/><path d="M7 20v2"/><path d="M7 2v2"/>
-                    <path d="M8 13h4"/><path d="M8 15v-4a2 2 0 014 0v4"/><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
-                <h3 class="tech-stack-title">AI / LLM</h3>
-                <p class="tech-stack-desc">Building chatbots, RAG systems, agents, AI tools with both frontier &amp; open-source models, LangChain.</p>
-            </div>
-
-            <div class="tech-stack-item">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tech-stack-icon">
-                    <path d="M18 19a5 5 0 0 1-5-5v8"/><path d="M9 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v5"/>
-                    <circle cx="13" cy="12" r="2"/><circle cx="20" cy="19" r="2"/></svg>
-                <h3 class="tech-stack-title">Version Control</h3>
-                <p class="tech-stack-desc">Version control, project hosting and collaboration with Git + Github.</p>
-            </div>
-
-            <div class="tech-stack-item">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tech-stack-icon">
-                    <path d="M11 13a3 3 0 1 1 2.83-4H14a2 2 0 0 1 0 4z"/><path d="M12 17v4"/><path d="M8 21h8"/><rect x="2" y="3" width="20" height="14" rx="2"/></svg>
-                <h3 class="tech-stack-title">Deployment</h3>
-                <p class="tech-stack-desc">Hosting site and apps with Vercel, Netlify, Render, or GitHub Pages.</p>
-            </div>
-
-            <div class="tech-stack-item">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tech-stack-icon"><path d="m14.305 19.53.923-.382"/><path d="m15.228 16.852-.923-.383"/><path d="m16.852 15.228-.383-.923"/><path d="m16.852 20.772-.383.924"/><path d="m19.148 15.228.383-.923"/><path d="m19.53 21.696-.382-.924"/><path d="m20.772 16.852.924-.383"/><path d="m20.772 19.148.924.383"/><path d="M21 10.5V5"/><path d="M3 12a9 3 0 0 0 7.599 2.963"/>
-                    <path d="M3 5v14a9 3 0 0 0 8.148 2.987"/><circle cx="18" cy="18" r="3"/><ellipse cx="12" cy="5" rx="9" ry="3"/></svg>
-                <h3 class="tech-stack-title">Database</h3>
-                <p class="tech-stack-desc">Storing project data with SQLite, PostgreSQL, or simple JSON/files.</p>
-            </div>
+    <!--the list is there twice so the row can loop without a gap; screen readers only get the first-->
+    <div class="tools-marquee">
+        <div class="tools-track">
+            {% for copy in range(2) %}
+            <ul class="tools-list"{% if copy %} aria-hidden="true"{% endif %}>
+                {% for name, file in tools %}
+                <li class="tool">
+                    <span class="tool-logo" style="--logo: url('{{ url_for('static', filename='assets/icons/tools/' ~ file ~ '.svg') }}')"></span>
+                    <span class="tool-name">{{ name }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% endfor %}
         </div>
     </div>
 </section>
 
 
-<!--Tech stacks section-->
+<!--Let's work section-->
 <section class="lets-work" id="lets-work">
     <div class="container lets-work-inner">
         <div class="main-divider-line"></div>
