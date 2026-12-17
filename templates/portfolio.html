@@ -5,6 +5,16 @@
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/portfolio-page.css') }}">
 
+<!--Hides what portfolio-page.js types and throws in, before it's drawn. Plays once per session-->
+<script>
+    (function () {
+        if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+        var played = false;
+        try { played = sessionStorage.getItem("portfolioPageIntroPlayed") === "yes"; } catch (e) {}
+        if (!played) document.documentElement.classList.add("portfolio-page-intro");
+    })();
+</script>
+
 <section class="portfolio-page">
     <div class="container">
         <h1 class="page-title">My Portfolio</h1>
@@ -51,4 +61,6 @@
 </section>
 
 <script src="{{ url_for('static', filename='js/portfolio-filter.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/typing.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/portfolio-page.js') }}" defer onerror="document.documentElement.classList.remove('portfolio-page-intro')"></script>
 {% endblock %}

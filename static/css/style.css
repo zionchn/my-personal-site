@@ -494,30 +494,12 @@
     }
   }
   
-/* "See more" link */
+/* "See more" button: the shared .btn pill, centred under the collage */
 .portfolio-more {
-  display: block;
-  width: fit-content;
+  display: flex;
   margin: 80px auto 0;
-  color: inherit;
-  text-decoration: none;
-  font-size: 1.25rem;
-  font-weight: 600;
-  opacity: 0.6;
-  transition: opacity 0.2s ease, transform 0.25s ease;
 }
 
-.portfolio-more:focus-visible {
-  opacity: 1;
-  transform: translateY(-2px);
-}
-
-@media (hover: hover) {
-  .portfolio-more:hover {
-    opacity: 1;
-    transform: translateY(-2px);
-  }
-}
   
   
   /* ==========================================================================

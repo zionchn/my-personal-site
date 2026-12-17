@@ -2,6 +2,17 @@
     padding: 140px 0 120px;                       /* the nav is absolute, so leave room for it */
   }
   
+  /* intro (portfolio-page.js): hidden until typed or thrown in. Opacity, so screen readers still get it */
+  .portfolio-page-intro :is(.page-title, .page-intro):not(.is-typing),
+  .portfolio-page-intro :is(.filter-chip, .portfolio-card):not(.is-thrown) {
+    opacity: 0;
+  }
+
+  /* things thrown from below the screen would otherwise make the page taller for a moment */
+  .portfolio-page-intro .portfolio-page {
+    overflow: clip;
+  }
+
   .page-title {
     margin: 0;
     font-size: 2rem;
