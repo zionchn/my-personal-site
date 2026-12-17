@@ -1,3 +1,4 @@
+const nav = document.querySelector("nav");
 const toggle = document.getElementById("nav-toggle");
 const menu = document.getElementById("nav-menu");
 
@@ -18,3 +19,10 @@ document.addEventListener("click", (e) => { if (!e.target.closest("nav")) setOpe
 window.matchMedia("(min-width: 769px)").addEventListener("change", (e) => {
   if (e.matches) setOpen(false);
 });
+
+// the nav stays at the top of the screen; it gets its background once the page is scrolled
+function markScrolled() {
+  nav.classList.toggle("is-scrolled", window.scrollY > 8);
+}
+window.addEventListener("scroll", markScrolled, { passive: true });
+markScrolled();

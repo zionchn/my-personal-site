@@ -34,6 +34,11 @@
     box-sizing: border-box;
   }
   
+  /* links to a section on the same page stop below the nav, which stays at the top */
+  html {
+    scroll-padding-top: 80px;
+  }
+
   /* links to a section on the same page glide there instead of jumping */
   @media (prefers-reduced-motion: no-preference) {
     html {
@@ -79,13 +84,25 @@
      Navigation
      ========================================================================== */
   
-  /* floats over the hero, like in Figma */
+  /* floats over the hero, like in Figma, and stays at the top of the screen.
+     See-through at the very top of the page; once you scroll (nav.js adds .is-scrolled)
+     it gets a frosted background so the page doesn't clash with it */
   nav {
-    position: absolute;
+    position: fixed;
     top: 0;
     left: 0;
     width: 100%;
     z-index: 10;
+    border-bottom: 1px solid transparent;
+    transition: background-color 0.3s ease, border-color 0.3s ease,
+                backdrop-filter 0.3s ease, -webkit-backdrop-filter 0.3s ease;
+  }
+
+  nav.is-scrolled {
+    background-color: color-mix(in srgb, var(--bg) 80%, transparent);
+    border-bottom-color: rgba(var(--text-rgb), 0.08);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
   }
   
   .nav-inner {
@@ -93,6 +110,11 @@
     align-items: center;
     gap: 2rem;
     padding-block: 24px;
+    transition: padding-block 0.3s ease;
+  }
+
+  nav.is-scrolled .nav-inner {
+    padding-block: 14px;          /* a little slimmer once you scroll */
   }
   
   .logo-link {
