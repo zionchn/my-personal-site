@@ -18,7 +18,6 @@ from pathlib import Path
 
 from flask import jsonify, request, url_for
 from langchain_anthropic import ChatAnthropic
-from langchain_core.documents import Document
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.vectorstores import InMemoryVectorStore
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
@@ -108,8 +107,11 @@ def _chat_models():
     global _models
     if _models is None:
         _models = [
-            ("claude", ChatAnthropic(model=CLAUDE_MODEL, max_tokens=1024, output_config={"effort": "low"},
-                                     default_request_timeout=TIMEOUT, max_retries=1)),
+            # model_name / max_tokens_to_sample / timeout / stop are ChatAnthropic's own names for these
+            # settings; using them (rather than model=, max_tokens=…) keeps the type checker happy
+            ("claude", ChatAnthropic(model_name=CLAUDE_MODEL, max_tokens_to_sample=1024,
+                                     output_config={"effort": "low"}, timeout=TIMEOUT, stop=None,
+                                     max_retries=1)),
             ("openai", ChatOpenAI(model=OPENAI_MODEL, reasoning_effort="low", max_completion_tokens=1024,
                                   timeout=TIMEOUT, max_retries=1)),
         ]
