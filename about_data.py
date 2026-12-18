@@ -4,19 +4,21 @@ Knowledge-base/about.md; these keyword answers are used when the AI can't answer
 """
 
 # the "Ask me" chat under the intro (about-ask.js). Visitors tap a question or type their own.
-# question: shown as a chip to tap. Leave it out for answers that only come up when typed
+# question: rotates through the box's placeholder, and is shown as a chip to tap.
+#           Leave it out for answers that only come up when typed
+# chip:     False keeps the question in the placeholder but leaves out its chip
 # keywords: words or phrases in a typed question that point to this answer. The answer with the
 #           most matches wins, and longer phrases count for more
 # link:     a button under the answer, as (text, page)
 # small_talk: only answers when nothing else matches, so "how are you finding your degree?"
 #             gets the education answer, not "I am doing okay"
 ASK = [
-    {"question": "Where do you work?",
+    {"question": "Where do you work?", "chip": False,
      "answer": "I’m a Moderator and the Ambassador Lead at Injective. I help users solve technical issues "
                "and run an ambassador program of over 100 people.",
      "keywords": ["work", "working", "job", "jobs", "experience", "career", "role", "company", "employed",
                   "injective", "moderator", "moderate", "ambassador", "community", "lead"]},
-    {"question": "What are you studying?",
+    {"question": "What are you studying?", "chip": False,
      "answer": "Computer Science at the National Open University of Nigeria. I’m in my final year, "
                "and I’ve picked up a few certificates along the way.",
      "keywords": ["study", "studying", "studies", "student", "school", "university", "uni", "college",
@@ -30,7 +32,7 @@ ASK = [
                   "database", "git", "stack", "tech", "tools", "languages", "language", "code", "coding",
                   "program", "programming", "build", "develop", "developer", "engineer", "langchain",
                   "openai", "claude", "ollama", "html", "css"]},
-    {"question": "What do you do for fun?",
+    {"question": "What do you do for fun?", "chip": False,
      "answer": "Football, anime and gaming. And learning new things, which is how most of my projects start.",
      "keywords": ["fun", "hobby", "hobbies", "free time", "spare time", "interests", "interested",
                   "enjoy", "football", "soccer", "anime", "manga", "gaming", "games", "game", "play",

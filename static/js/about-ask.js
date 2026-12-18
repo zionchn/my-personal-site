@@ -179,6 +179,60 @@
     respond(question, reply);
   });
 
+  // ---------- the placeholder ----------
+
+  // "Ask me anything…" types in, waits, deletes itself, then each question does the same, round and round.
+  // It stops while the box has focus (the text goes back to "Ask me anything…") and starts again on blur
+  const HINT_TYPE = 55;      // per letter, in ms
+  const HINT_DELETE = 28;
+  const HINT_HOLD = 2300;    // how long a whole line stays up
+  const HINT_GAP = 350;      // empty box between lines
+  const HINT_BLINK = 530;    // caret on/off while a line is held
+  const CARET = "|";         // a placeholder can't be styled, so the caret is just a character on the end
+  const firstHint = input.placeholder;
+  const hints = [firstHint, ...topics.filter((t) => t.question).map((t) => `Ask: ${t.question}`)];
+  let hintRun = 0;           // bumped to stop the current loop
+
+  async function cycleHints() {
+    const run = ++hintRun;
+    const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const stopped = () => run !== hintRun;
+    for (let i = 0; ; i = (i + 1) % hints.length) {
+      const text = hints[i];
+      for (let n = 1; n <= text.length; n++) {
+        if (stopped()) return;
+        input.placeholder = text.slice(0, n) + CARET;
+        await pause(HINT_TYPE * (0.6 + Math.random() * 0.8));
+      }
+      // the caret blinks while the whole line is up
+      for (let held = 0, on = true; held < HINT_HOLD; held += HINT_BLINK, on = !on) {
+        if (stopped()) return;
+        input.placeholder = text + (on ? CARET : "");
+        await pause(Math.min(HINT_BLINK, HINT_HOLD - held));
+      }
+      for (let n = text.length - 1; n >= 0; n--) {
+        if (stopped()) return;
+        input.placeholder = text.slice(0, n) + CARET;
+        await pause(HINT_DELETE);
+      }
+      if (stopped()) return;
+      input.placeholder = "";
+      await pause(HINT_GAP);
+    }
+  }
+
+  function stopHints() {
+    hintRun++;
+    input.placeholder = firstHint;
+  }
+
+  if (!calm) {
+    input.addEventListener("focus", stopHints);
+    input.addEventListener("blur", () => {
+      if (!input.value) cycleHints();
+    });
+  }
+
   // ---------- showing it ----------
 
   function show() {
@@ -187,6 +241,7 @@
       chip.style.animationDelay = calm ? "" : `${250 + i * CHIP_GAP}ms`;
     });
     ask.classList.add("is-shown");
+    if (!calm && document.activeElement !== input) cycleHints();
   }
 
   // first visit: about-intro.js says when the intro is typed. Otherwise, or if it never says, show it now

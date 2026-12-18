@@ -77,8 +77,7 @@
   
   .field input:focus,
   .editor:focus-within {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 4px var(--accent-ring);
+    border-color: rgba(var(--text-rgb), 0.35);   /* soft focus border, no glow */
     outline: 2px solid transparent;   /* still visible in forced-colours mode */
   }
   

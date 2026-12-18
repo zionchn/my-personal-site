@@ -14,7 +14,7 @@ I am an Applied AI Engineer. My toolkit includes Python, LangChain, Claude, Open
 
 ### How I write code
 
-I can write code manually, and I can also write code with AI. I am comfortable doing either. I also like to learn how things work behind the scenes, not just how to use them.
+I practice AI-assisted development, not vibe coding. I use AI coding tools such as Claude Code to speed up my workflow, and I can also write code manually whenever needed. I'm comfortable with both approaches. What matters most to me is that I understand the technologies I use, follow good software development lifecycle (SDLC) practices, and deliver high-quality results. I also like to learn how things work under the hood, not just how to use them.
 
 ### My background in the crypto community
 

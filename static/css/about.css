@@ -221,8 +221,8 @@
 /* the small round mark on the left of the box */
 .ask-mark {
   position: absolute;
-  top: 8px;
-  left: 8px;
+  top: 12px;
+  left: 12px;
   display: grid;
   place-items: center;
   width: 36px;
@@ -234,14 +234,19 @@
 
 .ask-input {
   width: 100%;
-  height: 52px;
-  padding: 0 56px 0 54px;
+  height: 60px;                   /* the mark and send button are 12px from the top, so they stay centred */
+  padding: 0 60px 0 58px;
   border: 1px solid rgba(var(--text-rgb), 0.16);
   border-radius: 999px;
-  background: rgba(var(--text-rgb), 0.04);
+  background: color-mix(in srgb, var(--bg), #000 25%);   /* a little darker than the page */
   color: inherit;
   font: inherit;                  /* 16px, so iOS doesn't zoom in on focus */
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* light mode needs much less black to look "slightly darker" */
+:root[data-theme="light"] .ask-input {
+  background: color-mix(in srgb, var(--bg), #000 4%);
 }
 
 .ask-input::placeholder {
@@ -249,15 +254,14 @@
 }
 
 .ask-input:focus {
-  border-color: var(--text);
-  box-shadow: 0 0 0 4px rgba(var(--text-rgb), 0.06);
+  border-color: rgba(var(--text-rgb), 0.35);   /* soft focus border, no glow */
   outline: 2px solid transparent;   /* still visible in forced-colours mode */
 }
 
 .ask-send {
   position: absolute;
-  top: 8px;
-  right: 8px;
+  top: 12px;
+  right: 12px;
   display: grid;
   place-items: center;
   width: 36px;
