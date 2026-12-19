@@ -10,7 +10,8 @@
   --assistant-border: rgba(var(--text-rgb), 0.12);
   position: fixed;
   right: var(--assistant-gap);
-  bottom: var(--assistant-gap);
+  /* --assistant-lift: how far assistant.js pushes it up so it doesn't sit on the footer's links */
+  bottom: calc(var(--assistant-gap) + var(--assistant-lift, 0px));
   z-index: 8;                      /* under the nav (10) and the blur behind the open menu (9) */
   display: flex;
   flex-direction: column;
@@ -24,14 +25,6 @@
   display: none;
 }
 
-/* the footer gets room at the bottom so the button never sits on its links. Only needed when the
-   screen is narrow enough for the links to reach the button's corner (the content is at most 1000px
-   wide); on wider screens the footer keeps its usual spacing */
-@media (max-width: 1240px) {
-  .site-footer {
-    padding-bottom: 112px;
-  }
-}
 
 /* ---------- the round button ---------- */
 
@@ -596,6 +589,50 @@
   outline-offset: 3px;
 }
 
+/* the mic, next to send: asks by voice (ask-shared.js shows it where the browser can do it).
+   While it listens it turns red with a soft pulse, like a recording light */
+.assistant-mic {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  opacity: 0.6;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+.assistant-mic[hidden] {
+  display: none;
+}
+
+.assistant-mic:hover {
+  background: rgba(var(--text-rgb), 0.08);
+  opacity: 1;
+}
+
+.assistant-mic:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.assistant-mic[aria-pressed="true"] {
+  background: #ef4444;
+  color: #fff;
+  opacity: 1;
+  animation: assistant-listening 1.4s ease-out infinite;
+}
+
+@keyframes assistant-listening {
+  from { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+  to { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+}
+
 /* the strip of hints under the question */
 .assistant-hints {
   display: flex;
@@ -620,6 +657,10 @@
 /* ---------- motion and mobile ---------- */
 
 @media (prefers-reduced-motion: reduce) {
+  .assistant-mic[aria-pressed="true"] {
+    animation: none;
+  }
+
   .assistant-launcher,
   .assistant-bubble,
   .assistant-dots span {

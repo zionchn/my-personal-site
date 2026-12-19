@@ -100,7 +100,7 @@
       a.textContent = link.text;
       p.append(a);
     }
-    if (from === "me") p.append(Ask.copyTools(text, "assistant"));
+    if (from === "me") p.append(Ask.answerTools(text, "assistant"));
     thread.append(p);
     scrollDown();
     return p;
@@ -180,6 +180,17 @@
     for (const chip of chips.querySelectorAll(".assistant-chip")) chip.hidden = false;
     body.scrollTop = 0;
     input.focus({ preventScroll: true });
+  });
+
+  // the mic in the box (ask-shared.js). The typing placeholder pauses while it listens
+  Ask.voiceInput({
+    form,
+    input,
+    button: form.querySelector(".assistant-mic"),
+    onListening: (on) => {
+      if (!on && root.classList.contains("is-open") && !calm) hints.start();
+      else hints.stop();
+    },
   });
 
   // ---------- the orb ----------
@@ -308,6 +319,36 @@
       }
       remember(CHIMED_KEY);
     } catch (e) {}
+  }
+
+  // ---------- out of the footer's way ----------
+
+  // when the footer scrolls into view, the robot gets pushed up with it, so it always sits above the
+  // footer's line (on every screen size, even where the links end before the robot's corner)
+  const FOOTER_GAP = 16;      // between the robot and the footer's text, in px
+  const footer = document.querySelector(".site-footer .footer-inner");
+  let lift = 0;
+  let liftFrame = 0;
+
+  function updateLift() {
+    liftFrame = 0;
+    const box = footer.getBoundingClientRect();
+    const robot = launcher.getBoundingClientRect();
+    const robotBottom = robot.bottom + lift;            // where it'd be without any lift
+    const next = Math.max(0, Math.ceil(robotBottom - box.top + FOOTER_GAP));
+    if (next === lift) return;
+    lift = next;
+    root.style.setProperty("--assistant-lift", `${lift}px`);
+  }
+
+  function queueLift() {
+    if (!liftFrame) liftFrame = requestAnimationFrame(updateLift);
+  }
+
+  if (footer) {
+    window.addEventListener("scroll", queueLift, { passive: true });
+    window.addEventListener("resize", queueLift);
+    queueLift();
   }
 
   // ---------- start ----------

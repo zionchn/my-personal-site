@@ -83,7 +83,7 @@
       link.textContent = reply.link.text;
       answer.append(link);
     }
-    answer.append(Ask.copyTools(reply.answer, "ask"));
+    answer.append(Ask.answerTools(reply.answer, "ask"));
 
     setBusy(false);
     // if the chip that had focus is gone, keep keyboard users in the chat
@@ -123,6 +123,16 @@
       if (!input.value) cycleHints();
     });
   }
+
+  // ---------- voice ----------
+
+  // the mic in the box (ask-shared.js). The typing placeholder pauses while it listens
+  Ask.voiceInput({
+    form,
+    input,
+    button: form.querySelector(".ask-mic"),
+    onListening: () => stopHints(),
+  });
 
   // ---------- showing it ----------
 

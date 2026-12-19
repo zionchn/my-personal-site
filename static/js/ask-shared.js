@@ -64,7 +64,7 @@ window.Ask = (function () {
       });
       const data = await response.json();
       if (!response.ok || !data.ok || typeof data.answer !== "string") throw new Error("no answer");
-      return { answer: data.answer, link: data.link };
+      return { match, addText, askAI, reply, typingHints, answerTools, voiceInput };
     } finally {
       clearTimeout(timer);
     }
@@ -125,7 +125,7 @@ window.Ask = (function () {
       input.placeholder = firstHint;
     }
 
-    return { start, stop };
+    return { match, addText, askAI, reply, typingHints, answerTools, voiceInput };
   }
 
   // the little dark toolbar on my answers: copy the answer. prefix is the chat's class prefix
@@ -133,7 +133,7 @@ window.Ask = (function () {
   const COPY_ICON = '<svg class="is-idle" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>'
     + '<svg class="is-done" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 
-  function copyTools(text, prefix) {
+  function answerTools(text, prefix) {
     const bar = document.createElement("span");
     bar.className = `${prefix}-tools`;
     const copy = document.createElement("button");
@@ -157,5 +157,64 @@ window.Ask = (function () {
     return bar;
   }
 
-  return { match, addText, askAI, reply, typingHints, copyTools };
+  // ---------- asking by voice ----------
+  // Uses the browser's own speech recognition, so there's nothing to set up and nothing to pay for.
+  // Needs Chrome, Edge or Safari (Firefox can't), so the mic only shows where it works
+
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  // tap the mic, speak, and the words fill the box as they're heard. When they stop talking, the
+  // question is sent (form.requestSubmit). Tap the mic again to stop early.
+  // onListening(true/false) lets each chat pause its typing placeholder meanwhile
+  function voiceInput({ form, input, button, onListening }) {
+    if (!Recognition || !button) return;
+    button.hidden = false;
+    let listening = null;     // the recognition running right now
+
+    function finish() {
+      listening = null;
+      button.setAttribute("aria-pressed", "false");
+      button.setAttribute("aria-label", "Ask with your voice");
+      form.classList.remove("is-listening");
+      onListening?.(false);
+    }
+
+    button.addEventListener("click", () => {
+      if (listening) return listening.stop();
+      const heard = new Recognition();
+      heard.lang = navigator.language?.startsWith("en") ? navigator.language : "en-GB";
+      heard.interimResults = true;
+      heard.continuous = false;   // stops by itself once they stop talking
+      let text = "";
+      let blocked = false;
+
+      heard.onresult = (event) => {
+        text = [...event.results].map((r) => r[0].transcript).join("").trim();
+        input.value = text.slice(0, Number(input.maxLength) > 0 ? input.maxLength : 200);
+      };
+      heard.onerror = (event) => {
+        blocked = event.error === "not-allowed" || event.error === "service-not-allowed";
+      };
+      heard.onend = () => {
+        finish();
+        if (blocked) input.placeholder = "Mic blocked. Allow it in your browser to ask by voice";
+        if (input.value.trim()) form.requestSubmit();
+      };
+
+      try {
+        heard.start();
+      } catch (e) {
+        return;
+      }
+      listening = heard;
+      input.value = "";
+      button.setAttribute("aria-pressed", "true");
+      button.setAttribute("aria-label", "Stop listening");
+      form.classList.add("is-listening");
+      onListening?.(true);
+      input.placeholder = "Listening…";
+    });
+  }
+
+  return { match, addText, askAI, reply, typingHints, answerTools, voiceInput };
 })();

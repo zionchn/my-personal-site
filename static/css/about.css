@@ -363,6 +363,50 @@
   outline-offset: 3px;
 }
 
+/* the mic, next to send: asks by voice (ask-shared.js shows it where the browser can do it).
+   While it listens it turns red with a soft pulse, like a recording light */
+.ask-mic {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  opacity: 0.6;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+.ask-mic[hidden] {
+  display: none;
+}
+
+.ask-mic:hover {
+  background: rgba(var(--text-rgb), 0.08);
+  opacity: 1;
+}
+
+.ask-mic:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.ask-mic[aria-pressed="true"] {
+  background: #ef4444;
+  color: #fff;
+  opacity: 1;
+  animation: ask-listening 1.4s ease-out infinite;
+}
+
+@keyframes ask-listening {
+  from { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+  to { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+}
+
 /* the strip of hints under the question */
 .ask-hints {
   display: flex;
@@ -400,6 +444,10 @@
 /* ---------- motion and mobile ---------- */
 
 @media (prefers-reduced-motion: reduce) {
+  .ask-mic[aria-pressed="true"] {
+    animation: none;
+  }
+
   .ask-bubble,
   .ask-chip,
   .ask-form,
