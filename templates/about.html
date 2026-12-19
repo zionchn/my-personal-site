@@ -31,14 +31,21 @@
             about-ask.js answers each question in a bubble. Needs JavaScript-->
         <div class="ask" id="ask">
             <form class="ask-form" autocomplete="off" data-endpoint="{{ url_for('about_ask') }}">
-                <span class="ask-mark" aria-hidden="true">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.94 14.06 4 20M14.5 3.5l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2zM19 13l.6 1.4 1.4.6-1.4.6L19 17l-.6-1.4L17 15l1.4-.6z"/></svg>
-                </span>
-                <label class="sr-only" for="ask-input">Ask me anything</label>
-                <input class="ask-input" id="ask-input" type="text" maxlength="200" placeholder="Ask me anything…" enterkeyhint="send">
-                <button class="ask-send" type="submit" aria-label="Send">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
-                </button>
+                <div class="ask-compose">
+                    <span class="ask-mark" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.94 14.06 4 20M14.5 3.5l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2zM19 13l.6 1.4 1.4.6-1.4.6L19 17l-.6-1.4L17 15l1.4-.6z"/></svg>
+                    </span>
+                    <label class="sr-only" for="ask-input">Ask me anything</label>
+                    <input class="ask-input" id="ask-input" type="text" maxlength="200" placeholder="Ask me anything…" enterkeyhint="send">
+                    <button class="ask-send" type="submit" aria-label="Send">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+                    </button>
+                </div>
+                <!--a strip of hints under the question, like the corner assistant-->
+                <div class="ask-hints" aria-hidden="true">
+                    <span>Answers from my bio · AI can slip up</span>
+                    <span><kbd>Enter</kbd> to send</span>
+                </div>
             </form>
             <div class="ask-chips" role="group" aria-label="Suggested questions">
                 {% for a in ask %}{% if a.question and a.chip is not false %}

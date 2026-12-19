@@ -44,9 +44,12 @@
 }
 
 /* ---------- "Ask me" chat (about-ask.js) ----------
-   Same bubbles as the contact page: mine on the left, the visitor's on the right */
+   Same look as the corner assistant (assistant.css): bordered message boxes, mine on the left,
+   the visitor's on the right */
 
 .ask {
+  --ask-border: rgba(var(--text-rgb), 0.12);
+  --ask-fill: rgba(var(--text-rgb), 0.05);   /* the visitor's messages, chips, the hints strip */
   display: none;
   margin-top: 32px;
 }
@@ -88,22 +91,25 @@
   opacity: 0.55;
 }
 
+/* every message is a bordered box (same look as the corner assistant): mine on the page's colour,
+   the visitor's on the right, a shade darker */
 .ask-bubble {
+  position: relative;
   width: fit-content;
   max-width: 85%;
   margin: 0;
-  padding: 12px 16px;
-  border-radius: 18px 18px 18px 6px;
-  background: rgba(var(--text-rgb), 0.08);
-  line-height: 1.45;
+  padding: 13px 18px;
+  border: 1px solid var(--ask-border);
+  border-radius: 14px;
+  background: var(--bg);
+  line-height: 1.55;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
   animation: bubble-in 0.25s ease-out;
 }
 
 .ask-from-them {
   margin-left: auto;
-  border-radius: 18px 18px 6px 18px;
-  background: var(--text);
-  color: var(--bg);
+  background: var(--ask-fill);
 }
 
 /* links inside my answers, like my GitHub */
@@ -114,21 +120,37 @@
   overflow-wrap: anywhere;
 }
 
-/* the button some answers end with, like "Say hi →" */
+/* the link some answers end with ("Say hi →"): a dark card, like a file attached to the message */
 .ask-link {
-  display: inline-block;
-  margin-top: 10px;
-  padding: 8px 16px;
-  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px -7px -7px;
+  padding: 11px 14px;
+  border-radius: 10px;
   background: var(--text);
   color: var(--bg);
   font-size: 0.9375rem;
+  font-weight: 500;
   text-decoration: none;
-  transition: opacity 0.2s ease;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.ask-link::before {   /* a page icon */
+  content: "";
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5M9 13h6M9 17h4'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5M9 13h6M9 17h4'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0.8;
 }
 
 .ask-link:hover {
-  opacity: 0.85;
+  transform: translateY(-1px);
+  opacity: 0.92;
 }
 
 .ask-link:focus-visible {
@@ -136,16 +158,72 @@
   outline-offset: 3px;
 }
 
-/* "…" while I'm "typing" an answer */
+/* a small dark toolbar on my answers (copy). Shows on hover, or when it has focus */
+.ask-tools {
+  position: absolute;
+  right: 12px;
+  bottom: -14px;
+  display: flex;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.ask-bubble:hover .ask-tools,
+.ask-tools:focus-within {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.ask-tool {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.ask-tool:hover {
+  background: color-mix(in srgb, var(--bg) 22%, transparent);
+}
+
+.ask-tool:focus-visible {
+  outline: 2px solid var(--bg);
+  outline-offset: -2px;
+}
+
+.ask-tool .is-done,
+.ask-tool.is-copied .is-idle {
+  display: none;
+}
+
+.ask-tool.is-copied .is-done {
+  display: block;
+}
+
+/* "…" while I'm "typing": a small box of its own */
 .ask-dots {
   display: flex;
-  gap: 5px;
-  padding: 16px 18px;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 10px;
 }
 
 .ask-dots span {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: currentColor;
   opacity: 0.35;
@@ -159,12 +237,12 @@
   30% { opacity: 1; transform: translateY(-3px); }
 }
 
-/* suggested questions: a quiet list under the box, each with a speech-bubble icon */
+/* suggested questions: soft boxes under the box, each with a speech-bubble icon */
 .ask-chips {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-top: 14px;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
 }
 
 .ask-chips:not(:has(.ask-chip)) {
@@ -174,30 +252,29 @@
 .ask-chip {
   display: flex;
   align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 40px;
-  padding: 8px 16px;
-  border: 0;
+  gap: 8px;
+  padding: 8px 14px 8px 12px;
+  border: 1px solid var(--ask-border);
   border-radius: 10px;
-  background: transparent;
+  background: var(--ask-fill);
   color: inherit;
   font: inherit;
   font-size: 0.9375rem;
   text-align: left;
-  opacity: 0.65;
   cursor: pointer;
   animation: bubble-in 0.25s ease-out backwards;
-  transition: background-color 0.2s ease, opacity 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
 .ask-chip svg {
   flex-shrink: 0;
+  opacity: 0.55;
 }
 
 .ask-chip:hover {
-  background: rgba(var(--text-rgb), 0.05);
-  opacity: 1;
+  border-color: rgba(var(--text-rgb), 0.3);
+  background: rgba(var(--text-rgb), 0.08);
+  transform: translateY(-1px);
 }
 
 .ask-chip:focus-visible {
@@ -212,76 +289,99 @@
   pointer-events: none;
 }
 
-/* "Or type your own question…" with a round send button inside, on the right */
+/* the box: a card with the question on top and a strip of hints under it */
 .ask-form {
-  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(var(--text-rgb), 0.14);
+  border-radius: 18px;
+  background: var(--bg);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
   animation: bubble-in 0.25s ease-out backwards;
+  transition: border-color 0.15s ease;
 }
 
-/* the small round mark on the left of the box */
+.ask-form:focus-within {
+  border-color: rgba(var(--text-rgb), 0.32);   /* soft focus border, no glow */
+}
+
+.ask-compose {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px 10px 12px;
+}
+
+/* the small mark on the left of the box */
 .ask-mark {
-  position: absolute;
-  top: 12px;
-  left: 12px;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: rgba(var(--text-rgb), 0.1);
-  pointer-events: none;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border: 1px solid var(--ask-border);
+  border-radius: 12px;
+  background: var(--ask-fill);
 }
 
 .ask-input {
-  width: 100%;
-  height: 60px;                   /* the mark and send button are 12px from the top, so they stay centred */
-  padding: 0 60px 0 58px;
-  border: 1px solid rgba(var(--text-rgb), 0.16);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--bg), #000 25%);   /* a little darker than the page */
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: inherit;
   font: inherit;                  /* 16px, so iOS doesn't zoom in on focus */
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-/* light mode needs much less black to look "slightly darker" */
-:root[data-theme="light"] .ask-input {
-  background: color-mix(in srgb, var(--bg), #000 4%);
+  outline: 2px solid transparent; /* the card's border shows focus; still visible in forced-colours mode */
 }
 
 .ask-input::placeholder {
   color: rgba(var(--text-rgb), 0.45);
 }
 
-.ask-input:focus {
-  border-color: rgba(var(--text-rgb), 0.35);   /* soft focus border, no glow */
-  outline: 2px solid transparent;   /* still visible in forced-colours mode */
-}
-
 .ask-send {
-  position: absolute;
-  top: 12px;
-  right: 12px;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: 12px;
   background: var(--text);
   color: var(--bg);
   cursor: pointer;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
 .ask-send:hover {
-  opacity: 0.85;
+  transform: translateY(-1px);
 }
 
 .ask-send:focus-visible {
   outline: 2px solid var(--text);
   outline-offset: 3px;
+}
+
+/* the strip of hints under the question */
+.ask-hints {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 16px;
+  border-top: 1px solid var(--ask-border);
+  background: var(--ask-fill);
+  font-size: 0.8125rem;
+  color: rgba(var(--text-rgb), 0.55);
+  white-space: nowrap;
+}
+
+.ask-hints kbd {
+  padding: 1px 5px;
+  border: 1px solid var(--ask-border);
+  border-radius: 4px;
+  background: var(--bg);
+  font: inherit;
 }
 
 @keyframes bubble-in {
@@ -305,6 +405,28 @@
   .ask-form,
   .ask-dots span {
     animation: none;
+  }
+
+  .ask-tools,
+  .ask-chip:hover,
+  .ask-link:hover,
+  .ask-send:hover {
+    transform: none;
+  }
+}
+
+/* touch screens have no hover, so the copy toolbar only shows once it has focus */
+@media (hover: none) {
+  .ask-bubble:hover .ask-tools {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* phones have no Enter key hint to give */
+@media (max-width: 480px) {
+  .ask-hints span:last-child {
+    display: none;
   }
 }
 

@@ -24,9 +24,13 @@
   display: none;
 }
 
-/* the footer gets room at the bottom so the button never sits on its links */
-.site-footer {
-  padding-bottom: 112px;
+/* the footer gets room at the bottom so the button never sits on its links. Only needed when the
+   screen is narrow enough for the links to reach the button's corner (the content is at most 1000px
+   wide); on wider screens the footer keeps its usual spacing */
+@media (max-width: 1240px) {
+  .site-footer {
+    padding-bottom: 112px;
+  }
 }
 
 /* ---------- the round button ---------- */

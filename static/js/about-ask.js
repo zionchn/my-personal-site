@@ -81,8 +81,9 @@
       link.className = "ask-link";
       link.href = reply.link.href;
       link.textContent = reply.link.text;
-      answer.append(document.createElement("br"), link);
+      answer.append(link);
     }
+    answer.append(Ask.copyTools(reply.answer, "ask"));
 
     setBusy(false);
     // if the chip that had focus is gone, keep keyboard users in the chat

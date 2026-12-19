@@ -100,38 +100,10 @@
       a.textContent = link.text;
       p.append(a);
     }
-    if (from === "me") p.append(tools(text));
+    if (from === "me") p.append(Ask.copyTools(text, "assistant"));
     thread.append(p);
     scrollDown();
     return p;
-  }
-
-  // the little dark toolbar on my answers: copy the answer
-  const COPY_ICON = '<svg class="is-idle" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>'
-    + '<svg class="is-done" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
-
-  function tools(text) {
-    const bar = document.createElement("span");
-    bar.className = "assistant-tools";
-    const copy = document.createElement("button");
-    copy.type = "button";
-    copy.className = "assistant-tool";
-    copy.setAttribute("aria-label", "Copy answer");
-    copy.title = "Copy";
-    copy.innerHTML = COPY_ICON;
-    copy.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(text);
-        copy.classList.add("is-copied");
-        copy.setAttribute("aria-label", "Copied");
-        setTimeout(() => {
-          copy.classList.remove("is-copied");
-          copy.setAttribute("aria-label", "Copy answer");
-        }, 1500);
-      } catch (e) {}
-    });
-    bar.append(copy);
-    return bar;
   }
 
   function dots() {
