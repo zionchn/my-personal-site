@@ -1,0 +1,353 @@
+// Corner assistant: the round button at the bottom right opens a small chat with me.
+// Answers work exactly like the About page chat (ask-shared.js): every question goes to the AI
+// (ask_ai.py), and only if it can't answer do the manual answers in about_data.py step in.
+// The conversation is kept for the tab (sessionStorage), so it's still there on the next page;
+// refreshing the page clears it
+(function () {
+  const THINK_MIN = 600;      // shortest time the "…" shows, in ms
+  const THINK_PER_CHAR = 6;   // longer answers take a little longer to "type"
+  const THINK_MAX = 1400;
+  const STORE_KEY = "assistant-chat";
+  const MAX_SAVED = 40;       // messages kept between pages
+
+  const root = document.getElementById("assistant");
+  const dataEl = document.getElementById("assistant-data");
+  if (!root || !dataEl || !window.Ask) return;
+  const { topics, fallback } = JSON.parse(dataEl.textContent);
+  const launcher = root.querySelector(".assistant-launcher");
+  const panel = root.querySelector(".assistant-panel");
+  const closeBtn = root.querySelector(".assistant-close");
+  const newBtn = root.querySelector(".assistant-new");
+  const body = root.querySelector(".assistant-body");
+  const thread = root.querySelector(".assistant-thread");
+  const chips = root.querySelector(".assistant-chips");
+  const form = root.querySelector(".assistant-form");
+  const input = root.querySelector(".assistant-input");
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, calm ? 0 : ms));
+  let busy = false;
+  // the box's placeholder types itself out, like on the About page (ask-shared.js)
+  const hints = Ask.typingHints(input, topics);
+
+  // ---------- opening and closing ----------
+
+  function setOpen(open) {
+    root.classList.toggle("is-open", open);
+    launcher.setAttribute("aria-expanded", String(open));
+    launcher.setAttribute("aria-label", open ? "Close chat" : "Chat with Zion");
+    panel.inert = !open;
+    // the placeholder types away while the chat is open. It only shows while the box is empty, so it
+    // can keep going while they're in the box too (on bigger screens the box has focus from the start)
+    if (open && !calm) hints.start();
+    else hints.stop();
+    if (open) {
+      stopNudging();
+      scrollDown();
+      // on phones the keyboard would cover half the chat straight away, so only focus on bigger screens
+      if (window.matchMedia("(min-width: 481px)").matches) input.focus({ preventScroll: true });
+    }
+  }
+
+  launcher.addEventListener("click", () => setOpen(!root.classList.contains("is-open")));
+
+  closeBtn.addEventListener("click", () => {
+    setOpen(false);
+    launcher.focus();
+  });
+
+  // Escape closes it and puts keyboard users back on the button
+  root.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !root.classList.contains("is-open")) return;
+    setOpen(false);
+    launcher.focus();
+  });
+
+  // ---------- the conversation ----------
+
+  // what's been said so far, as [{from: "them" | "me", text, link}].
+  // Kept when going from page to page, but a refresh starts a fresh chat (a page can't tell a hard
+  // refresh from a normal one, so any refresh does)
+  let saved = [];
+  try {
+    const reloaded = performance.getEntriesByType("navigation")[0]?.type === "reload";
+    if (reloaded) sessionStorage.removeItem(STORE_KEY);
+    else saved = JSON.parse(sessionStorage.getItem(STORE_KEY)) || [];
+  } catch (e) {}
+
+  // a question is saved together with its answer, so leaving mid-answer doesn't leave it unanswered
+  function save(...messages) {
+    saved = [...saved, ...messages].slice(-MAX_SAVED);
+    try {
+      sessionStorage.setItem(STORE_KEY, JSON.stringify(saved));
+    } catch (e) {}
+  }
+
+  function scrollDown() {
+    body.scrollTop = body.scrollHeight;
+  }
+
+  function bubble({ from, text, link }, animate = true) {
+    const p = document.createElement("p");
+    p.className = `assistant-bubble assistant-from-${from}`;
+    if (!animate) p.style.animation = "none";
+    if (from === "them") p.textContent = text;
+    else Ask.addText(p, text);
+
+    if (link) {
+      const a = document.createElement("a");
+      a.className = "assistant-link";
+      a.href = link.href;
+      a.textContent = link.text;
+      p.append(a);
+    }
+    if (from === "me") p.append(tools(text));
+    thread.append(p);
+    scrollDown();
+    return p;
+  }
+
+  // the little dark toolbar on my answers: copy the answer
+  const COPY_ICON = '<svg class="is-idle" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>'
+    + '<svg class="is-done" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+
+  function tools(text) {
+    const bar = document.createElement("span");
+    bar.className = "assistant-tools";
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.className = "assistant-tool";
+    copy.setAttribute("aria-label", "Copy answer");
+    copy.title = "Copy";
+    copy.innerHTML = COPY_ICON;
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(text);
+        copy.classList.add("is-copied");
+        copy.setAttribute("aria-label", "Copied");
+        setTimeout(() => {
+          copy.classList.remove("is-copied");
+          copy.setAttribute("aria-label", "Copy answer");
+        }, 1500);
+      } catch (e) {}
+    });
+    bar.append(copy);
+    return bar;
+  }
+
+  function dots() {
+    const p = document.createElement("p");
+    p.className = "assistant-bubble assistant-from-me assistant-dots";
+    p.setAttribute("aria-hidden", "true");
+    p.append(document.createElement("span"), document.createElement("span"), document.createElement("span"));
+    thread.append(p);
+    scrollDown();
+    return p;
+  }
+
+  // a chip goes once its question has been answered (hidden, so a new chat can bring it back)
+  function removeChipFor(topic) {
+    const index = topics.indexOf(topic);
+    const chip = index === -1 ? null : chips.querySelector(`.assistant-chip[data-topic="${index}"]`);
+    if (chip) chip.hidden = true;
+  }
+
+  function setBusy(on) {
+    busy = on;
+    root.classList.toggle("is-busy", on);
+  }
+
+  // question: what the visitor asked. reply: the topic that answers it, or a promise of the AI's answer
+  async function respond(question, reply) {
+    setBusy(true);
+    const asked = { from: "them", text: question };
+    bubble(asked);
+    const typing = dots();
+    const started = performance.now();
+    reply = await reply;
+    removeChipFor(Ask.match(topics, question));
+
+    // instant answers still "type" for a moment; the AI's already took its time
+    const typingTime = Math.min(THINK_MAX, THINK_MIN + reply.answer.length * THINK_PER_CHAR);
+    await wait(Math.max(0, typingTime - (performance.now() - started)));
+    typing.remove();
+    const answered = { from: "me", text: reply.answer, link: reply.link || null };
+    bubble(answered);
+    save(asked, answered);
+    setBusy(false);
+
+    // if the chip that had focus is gone, keep keyboard users in the chat
+    if (document.activeElement === document.body && root.classList.contains("is-open")) {
+      input.focus({ preventScroll: true });
+    }
+  }
+
+  chips.addEventListener("click", (event) => {
+    const chip = event.target.closest(".assistant-chip");
+    if (!chip || busy) return;
+    const question = chip.textContent.trim();
+    chip.hidden = true;
+    respond(question, Ask.reply(form.dataset.endpoint, topics, fallback, question, topics[Number(chip.dataset.topic)]));
+  });
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const question = input.value.trim();
+    if (!question || busy) return;
+    input.value = "";
+    respond(question, Ask.reply(form.dataset.endpoint, topics, fallback, question));
+  });
+
+  // "new chat": forget the conversation and bring the suggested questions back
+  newBtn?.addEventListener("click", () => {
+    if (busy) return;
+    thread.replaceChildren();
+    saved = [];
+    try {
+      sessionStorage.removeItem(STORE_KEY);
+    } catch (e) {}
+    for (const chip of chips.querySelectorAll(".assistant-chip")) chip.hidden = false;
+    body.scrollTop = 0;
+    input.focus({ preventScroll: true });
+  });
+
+  // ---------- the orb ----------
+
+  // the button is an animated orb (lottie-web plays the file). Until it's ready, or if it fails,
+  // the plain round button with the sparkle stays. Less motion: the orb shows, but holds still
+  const orb = root.querySelector(".assistant-orb");
+  if (orb && window.lottie) {
+    try {
+      const animation = window.lottie.loadAnimation({
+        container: orb,
+        renderer: "svg",
+        loop: true,
+        autoplay: !calm,
+        path: orb.dataset.src,
+        rendererSettings: { preserveAspectRatio: "xMidYMid meet" },
+      });
+      animation.addEventListener("DOMLoaded", () => {
+        if (calm) animation.goToAndStop(0, true);
+        launcher.classList.add("has-orb");
+      });
+    } catch (e) {}
+
+    // the same robot, standing still, as the chat's portrait in its header
+    const avatar = root.querySelector(".assistant-avatar");
+    if (avatar) {
+      try {
+        const holder = document.createElement("span");
+        holder.className = "assistant-avatar-robot";
+        avatar.append(holder);
+        const still = window.lottie.loadAnimation({
+          container: holder,
+          renderer: "svg",
+          loop: false,
+          autoplay: false,
+          path: orb.dataset.src,
+          rendererSettings: { preserveAspectRatio: "xMidYMin meet" },
+        });
+        still.addEventListener("DOMLoaded", () => {
+          still.goToAndStop(0, true);
+          avatar.classList.add("has-robot");
+        });
+      } catch (e) {}
+    }
+  }
+
+  // ---------- "Ask me anything" ----------
+
+  // a speech bubble that pops out of the robot a few seconds after the page loads, stays a moment,
+  // goes back in, then comes out again every 10 seconds. Waits while the chat is open or the tab is
+  // in the background, and stops for the rest of the visit once they've opened the chat (they've found it)
+  const NUDGE_FIRST = 3000;   // ms after the page loads
+  const NUDGE_SHOW = 3000;    // how long it stays out
+  const NUDGE_EVERY = 10000;  // from one popping out to the next
+  const USED_KEY = "assistant-used";
+  const CHIMED_KEY = "assistant-chimed";
+  const nudge = root.querySelector(".assistant-nudge");
+  let nudgeTimer = null;
+
+  const gap = () => NUDGE_EVERY - NUDGE_SHOW;
+  const remembered = (key) => {
+    try { return sessionStorage.getItem(key) === "1"; } catch (e) { return false; }
+  };
+  const remember = (key) => {
+    try { sessionStorage.setItem(key, "1"); } catch (e) {}
+  };
+
+  function scheduleNudge(delay) {
+    clearTimeout(nudgeTimer);
+    nudgeTimer = setTimeout(showNudge, delay);
+  }
+
+  function showNudge() {
+    if (root.classList.contains("is-open") || document.hidden) return scheduleNudge(gap());
+    nudge.classList.add("is-shown");
+    chime();
+    nudgeTimer = setTimeout(() => {
+      nudge.classList.remove("is-shown");
+      scheduleNudge(gap());
+    }, NUDGE_SHOW);
+  }
+
+  function stopNudging() {
+    clearTimeout(nudgeTimer);
+    nudge?.classList.remove("is-shown");
+    remember(USED_KEY);
+  }
+
+  nudge?.addEventListener("click", () => setOpen(true));
+
+  // two soft "bloops", like bubbles, to go with the orb. Made in the browser so there's no sound file.
+  // Once per visit, with a nudge.
+  // Browsers only allow sound after the visitor has clicked or tapped the page, so until then it waits
+  // for a later nudge
+  let audio = null;
+  function chime() {
+    if (remembered(CHIMED_KEY)) return;
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      // still blocked: ask to be let through and try again on the next nudge, without counting this one
+      if (audio.state !== "running") {
+        audio.resume().catch(() => {});
+        return;
+      }
+      const now = audio.currentTime;
+      // each bloop: a pure tone whose pitch shoots up fast (that's what makes it sound like a drop
+      // or a bubble), with a short fade. The second one is higher and a little quieter
+      const bloops = [
+        { start: 0, from: 380, to: 1100, loudness: 0.12 },
+        { start: 0.13, from: 520, to: 1500, loudness: 0.09 },
+      ];
+      for (const { start, from, to, loudness } of bloops) {
+        const at = now + start;
+        const tone = audio.createOscillator();
+        const volume = audio.createGain();
+        tone.type = "sine";
+        tone.frequency.setValueAtTime(from, at);
+        tone.frequency.exponentialRampToValueAtTime(to, at + 0.07);    // the upward "bloop"
+        volume.gain.setValueAtTime(0, at);
+        volume.gain.linearRampToValueAtTime(loudness, at + 0.01);
+        volume.gain.exponentialRampToValueAtTime(0.0001, at + 0.18);   // gone quickly, like a bubble
+        tone.connect(volume).connect(audio.destination);
+        tone.start(at);
+        tone.stop(at + 0.2);
+      }
+      remember(CHIMED_KEY);
+    } catch (e) {}
+  }
+
+  // ---------- start ----------
+
+  // bring back the conversation from earlier pages, without replaying the animations
+  for (const message of saved) {
+    bubble(message, false);
+    if (message.from === "them") {
+      removeChipFor(topics.find((t) => t.question === message.text));
+    }
+  }
+
+  root.hidden = false;
+  if (nudge && !remembered(USED_KEY)) scheduleNudge(NUDGE_FIRST);
+})();

@@ -34,15 +34,18 @@ EMBEDDING_MODEL = "text-embedding-3-small"
 TOP_K = 4                 # how many sections of about.md each answer gets
 MAX_QUESTION = 200        # characters, same as the box on the page
 MAX_ANSWER = 700
-TIMEOUT = 20              # seconds per model before moving on to the next
+TIMEOUT = 10              # seconds per model before moving on to the next
 
 LINKS = {"contact": ("Say hi →", "contact"), "portfolio": ("See my portfolio →", "portfolio")}
 
 SYSTEM_PROMPT = """You are Zion Chukwunelo's website assistant and you speak as Zion, in the first person.
+You are quite witty and talk like a genz sometimes
 Answer only from the provided context. If the answer is not in the context, say you
 don't have that information and point to the contact page (contact.html).
 Never invent facts. For email questions, direct people to contact.html.
 For portfolio questions, direct people to the portfolio.html.
+When asked what you're good at, your strengths, skills or what you can do, lead with your
+professional and technical skills. Hobbies like gaming can only come after, as a short fun extra.
 
 How to reply (the website reads this, so follow it exactly):
 - Keep it short and friendly: one to three sentences.

@@ -1,0 +1,693 @@
+/* ==========================================================================
+   Corner assistant (templates/_assistant.html, assistant.js)
+   A round button at the bottom right; tapping it opens a small chat that grows out of it.
+   Same bubbles as the About page chat. Black and white through the theme variables.
+   Loaded by base.html on every page except About.
+   ========================================================================== */
+
+.assistant {
+  --assistant-gap: 24px;           /* from the corner of the screen */
+  --assistant-border: rgba(var(--text-rgb), 0.12);
+  position: fixed;
+  right: var(--assistant-gap);
+  bottom: var(--assistant-gap);
+  z-index: 8;                      /* under the nav (10) and the blur behind the open menu (9) */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 14px;
+  pointer-events: none;            /* only the button and the open panel take clicks */
+}
+
+/* without JavaScript the chat can't work, so it stays hidden (assistant.js takes this off) */
+.assistant[hidden] {
+  display: none;
+}
+
+/* the footer gets room at the bottom so the button never sits on its links */
+.site-footer {
+  padding-bottom: 112px;
+}
+
+/* ---------- the round button ---------- */
+
+.assistant-launcher {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform 0.2s ease;
+  animation: assistant-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 0.6s backwards;
+}
+
+.assistant-launcher:hover {
+  transform: scale(1.06);
+}
+
+.assistant-launcher:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
+}
+
+/* the sparkle turns into an X while the chat is open */
+.assistant-launcher svg {
+  grid-area: 1 / 1;
+  transition: transform 0.25s ease, opacity 0.2s ease;
+}
+
+.assistant-icon-close {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.6);
+}
+
+.assistant.is-open .assistant-icon-open {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.6);
+}
+
+.assistant.is-open .assistant-icon-close {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- the orb (assistant.js adds .has-orb once the animation has loaded) ----------
+   The animation's canvas is bigger than the orb in it, so it's drawn larger than the button and
+   centred; only the button itself takes clicks */
+
+.assistant-orb {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 58px;    /* the animation's canvas is 682 × 902, and the robot fills it */
+  height: 76px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.25s ease, transform 0.3s ease;
+}
+
+.assistant-launcher.has-orb {
+  width: 64px;
+  height: 64px;
+  background: transparent;
+  box-shadow: none;
+  transition: transform 0.2s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.assistant-launcher.has-orb .assistant-orb {
+  opacity: 1;
+}
+
+.assistant-launcher.has-orb .assistant-icon-open {
+  display: none;
+}
+
+/* open: the orb shrinks away and the usual round X button takes its place */
+.assistant.is-open .assistant-launcher.has-orb {
+  background: var(--text);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.assistant.is-open .assistant-launcher.has-orb .assistant-orb {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.5);
+}
+
+/* ---------- "Ask me anything" (assistant.js adds .is-shown every 10 seconds) ----------
+   A speech bubble above the robot, its tail pointing down at the robot's head. It pops out of
+   the head (that's where it grows from) and shrinks back into it */
+
+.assistant-nudge {
+  position: absolute;
+  right: 0;
+  bottom: 84px;                    /* just above the robot's head */
+  margin: 0;
+  padding: 9px 16px;
+  border-radius: 18px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  transform-origin: calc(100% - 32px) calc(100% + 10px);   /* the robot's head */
+  /* tucked into the robot */
+  opacity: 0;
+  transform: translateY(12px) scale(0.3);
+  visibility: hidden;
+  transition: opacity 0.2s ease, transform 0.25s ease, visibility 0s linear 0.25s;
+}
+
+/* the tail, pointing down at the robot's head */
+.assistant-nudge::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  right: 27px;                     /* centred over the robot */
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+
+.assistant-nudge.is-shown {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.2s ease, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), visibility 0s;
+}
+
+:root[data-theme="light"] .assistant-nudge {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+@keyframes assistant-pop {
+  from { opacity: 0; transform: scale(0.4); }
+}
+
+/* ---------- the chat panel ----------
+   A tall card with soft corners and a quiet header. Messages are bordered boxes on both sides,
+   the box at the bottom is a roomy composer with a strip of hints under it */
+
+.assistant-panel {
+  --assistant-fill: rgba(var(--text-rgb), 0.05);   /* the visitor's messages, chips, hovers */
+  display: flex;
+  flex-direction: column;
+  width: 400px;
+  height: min(640px, calc(100svh - 140px));
+  overflow: hidden;
+  border: 1px solid var(--assistant-border);
+  border-radius: 24px;
+  background: var(--bg);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.4);
+  transform-origin: bottom right;
+  /* closed: shrunk into the button and invisible */
+  opacity: 0;
+  transform: translateY(12px) scale(0.9);
+  visibility: hidden;
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0.25s;
+}
+
+:root[data-theme="light"] .assistant-panel {
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.assistant.is-open .assistant-panel {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.2s ease, transform 0.3s cubic-bezier(0.34, 1.3, 0.64, 1), visibility 0s;
+}
+
+.assistant-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 14px 10px 20px;
+}
+
+/* the robot's portrait. The robot stands taller than the circle, so only its head and shoulders show */
+.assistant-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 1px solid var(--assistant-border);
+  border-radius: 14px;
+  background: var(--assistant-fill);
+}
+
+.assistant-avatar-robot {
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  width: 40px;
+  height: 53px;
+  transform: translateX(-50%);
+}
+
+.assistant-avatar.has-robot .assistant-avatar-sparkle {
+  display: none;
+}
+
+.assistant-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.assistant-name {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.assistant-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 3px 0 0;
+  font-size: 0.8125rem;
+  color: rgba(var(--text-rgb), 0.55);
+}
+
+/* a little green dot, like "online" */
+.assistant-online {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+}
+
+.assistant-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  opacity: 0.55;
+  cursor: pointer;
+  transition: background-color 0.2s ease, opacity 0.2s ease, transform 0.3s ease;
+}
+
+.assistant-icon-btn:hover {
+  background: rgba(var(--text-rgb), 0.08);
+  opacity: 1;
+}
+
+.assistant-new:active svg {
+  transform: rotate(-120deg);
+  transition: transform 0.3s ease;
+}
+
+.assistant-icon-btn:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* ---------- the conversation ---------- */
+
+.assistant-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 20px 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;    /* scrolling the chat doesn't scroll the page behind */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--text-rgb), 0.18) transparent;
+}
+
+.assistant-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.assistant-thread:empty {
+  display: none;
+}
+
+/* every message is a bordered box: mine on the left on the panel's colour,
+   the visitor's on the right, a shade darker */
+.assistant-bubble {
+  position: relative;
+  width: fit-content;
+  max-width: 88%;
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--assistant-border);
+  border-radius: 14px;
+  background: var(--bg);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  animation: assistant-bubble-in 0.25s ease-out;
+}
+
+.assistant-from-them {
+  margin-left: auto;
+  background: var(--assistant-fill);
+}
+
+.assistant-bubble a:not(.assistant-link) {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* the link some answers end with ("Say hi →"): a dark card, like a file attached to the message */
+.assistant-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px -6px -6px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.assistant-link::before {   /* a page icon */
+  content: "";
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5M9 13h6M9 17h4'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5M9 13h6M9 17h4'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0.8;
+}
+
+.assistant-link:hover {
+  transform: translateY(-1px);
+  opacity: 0.92;
+}
+
+.assistant-link:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+
+/* a small dark toolbar on my answers (just "copy" for now). Shows on hover, or when it has focus */
+.assistant-tools {
+  position: absolute;
+  right: 10px;
+  bottom: -14px;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.assistant-bubble:hover .assistant-tools,
+.assistant-tools:focus-within {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.assistant-tool {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.assistant-tool:hover {
+  background: color-mix(in srgb, var(--bg) 22%, transparent);
+}
+
+.assistant-tool:focus-visible {
+  outline: 2px solid var(--bg);
+  outline-offset: -2px;
+}
+
+.assistant-tool .is-done,
+.assistant-tool.is-copied .is-idle {
+  display: none;
+}
+
+.assistant-tool.is-copied .is-done {
+  display: block;
+}
+
+/* "…" while I'm "typing": a small box of its own */
+.assistant-dots {
+  display: flex;
+  gap: 4px;
+  padding: 11px 13px;
+  border-radius: 10px;
+}
+
+.assistant-dots span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.35;
+  animation: assistant-dot 1.1s ease-in-out infinite;
+}
+
+.assistant-dots span:nth-child(2) { animation-delay: 0.15s; }
+.assistant-dots span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes assistant-dot {
+  30% { opacity: 1; transform: translateY(-3px); }
+}
+
+@keyframes assistant-bubble-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.97); }
+}
+
+/* suggested questions, as soft boxes under my greeting */
+.assistant-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.assistant-chips:not(:has(.assistant-chip:not([hidden]))) {
+  display: none;
+}
+
+.assistant-chip {
+  padding: 8px 12px;
+  border: 1px solid var(--assistant-border);
+  border-radius: 10px;
+  background: var(--assistant-fill);
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.assistant-chip:hover {
+  border-color: rgba(var(--text-rgb), 0.3);
+  background: rgba(var(--text-rgb), 0.08);
+  transform: translateY(-1px);
+}
+
+.assistant-chip:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* while I'm answering, the questions and send button wait */
+.assistant.is-busy .assistant-chip,
+.assistant.is-busy .assistant-new,
+.assistant.is-busy .assistant-send {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+/* ---------- the box at the bottom ---------- */
+
+.assistant-form {
+  margin: 0 14px 14px;
+  overflow: hidden;
+  border: 1px solid rgba(var(--text-rgb), 0.14);
+  border-radius: 16px;
+  background: var(--bg);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.assistant-form:focus-within {
+  border-color: rgba(var(--text-rgb), 0.32);   /* soft focus border, no glow, like the other pages */
+}
+
+.assistant-compose {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 14px;
+}
+
+.assistant-compose-icon {
+  flex-shrink: 0;
+  opacity: 0.4;
+}
+
+.assistant-input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;                   /* 16px, so iOS doesn't zoom in on focus */
+  outline: 2px solid transparent;  /* the form's border shows focus; still visible in forced-colours mode */
+}
+
+.assistant-input::placeholder {
+  color: rgba(var(--text-rgb), 0.45);
+}
+
+.assistant-send {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--text);
+  color: var(--bg);
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.assistant-send:hover {
+  transform: translateY(-1px);
+}
+
+.assistant-send:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+
+/* the strip of hints under the question */
+.assistant-hints {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--assistant-border);
+  background: var(--assistant-fill);
+  font-size: 0.75rem;
+  color: rgba(var(--text-rgb), 0.55);
+  white-space: nowrap;
+}
+
+.assistant-hints kbd {
+  padding: 1px 5px;
+  border: 1px solid var(--assistant-border);
+  border-radius: 4px;
+  background: var(--bg);
+  font: inherit;
+}
+
+/* ---------- motion and mobile ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .assistant-launcher,
+  .assistant-bubble,
+  .assistant-dots span {
+    animation: none;
+  }
+
+  .assistant-tools,
+  .assistant-chip:hover,
+  .assistant-link:hover,
+  .assistant-send:hover {
+    transform: none;
+  }
+
+  .assistant-nudge,
+  .assistant-nudge.is-shown {
+    transform: none;
+  }
+
+  .assistant-panel,
+  .assistant.is-open .assistant-panel {
+    transform: none;
+    transition: opacity 0.15s ease, visibility 0s linear 0.15s;
+  }
+}
+
+/* touch screens have no hover, so the copy toolbar only shows once it has focus */
+@media (hover: none) {
+  .assistant-bubble:hover .assistant-tools {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* phones: the chat takes nearly the whole width, and the button moves in a little */
+@media (max-width: 480px) {
+  .assistant {
+    --assistant-gap: 16px;
+    left: var(--assistant-gap);
+  }
+
+  .assistant-panel {
+    width: 100%;
+    height: min(640px, calc(100svh - 120px));
+    border-radius: 20px;
+  }
+
+  .assistant-body {
+    padding-inline: 16px;
+  }
+
+  /* phones have no Enter key hint to give */
+  .assistant-hints span:last-child {
+    display: none;
+  }
+
+
+  .assistant-launcher,
+  .assistant-launcher.has-orb {
+    width: 56px;
+    height: 56px;
+  }
+
+  .assistant-orb {
+    width: 52px;
+    height: 68px;
+  }
+
+  .assistant-nudge {
+    bottom: 74px;
+  }
+
+  .assistant-nudge::after {
+    right: 23px;
+  }
+}

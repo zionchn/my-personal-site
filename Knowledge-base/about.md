@@ -137,6 +137,10 @@ I was born in 2004.
 
 I'm an Applied AI Engineer. I work with Python, LangChain, Claude, OpenAI and Ollama.
 
+### What are you good at? What are your strengths?
+
+Professionally, I'm strongest at Applied AI engineering with Python: building LLM-powered tools and RAG systems with LangChain, Claude, OpenAI and Ollama, and shipping them on the web with HTML and CSS, using Git and GitHub. I'm also good at community leadership: I'm the Ambassador Lead at Injective, managing an ambassador program of over 100 members, and I moderate there too. Fun fact: outside of work, I'm a PUBG pro and pretty good at CODM and Genshin Impact as well.
+
 ### What is your tech stack?
 
 My technical skills are Python, LangChain, Claude, OpenAI, Ollama, Git, GitHub, HTML and CSS.

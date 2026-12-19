@@ -12,6 +12,7 @@
 
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='./assets/images/favicon.svg') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% if show_assistant %}<link rel="stylesheet" href="{{ url_for('static', filename='css/assistant.css') }}">{% endif %}
 
     <!--Sets saved theme before page loads, no black flash will be seen by peeps with white mode-->
     <script>
@@ -70,7 +71,15 @@
         </div>
     </footer>
 
+    <!--corner assistant: every page except About, which has the full chat-->
+    {% if show_assistant %}{% include "_assistant.html" %}{% endif %}
+
     <script src="{{ url_for('static', filename='js/theme.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/nav.js') }}" defer></script>
+    {% if show_assistant %}
+    <script src="{{ url_for('static', filename='js/vendor/lottie_svg.min.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/ask-shared.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/assistant.js') }}" defer></script>
+    {% endif %}
 </body>
 </html>

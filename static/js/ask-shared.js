@@ -1,0 +1,132 @@
+// What the About page chat (about-ask.js) and the corner assistant (assistant.js) have in common:
+// matching a typed question to the keyword answers in about_data.py, turning links in an answer
+// into real links, and asking the AI (POST /about/ask, see ask_ai.py).
+window.Ask = (function () {
+  const AI_TIMEOUT = 45000;   // give up on the AI and use the keywords after this long
+
+  // lower case, "what's" → "whats", everything else that isn't a letter or number → a space
+  function normalise(text) {
+    return ` ${text.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, " ").trim()} `;
+  }
+
+  // the topic with the most keyword matches. Whole words only, so "hi" doesn't match "this",
+  // and a phrase counts once per word in it. A tie goes to the one listed first.
+  // Small talk ("how are you", "hi", "thanks") only answers when no real topic matches
+  function match(topics, text) {
+    const words = normalise(text);
+    const best = (smallTalk) => {
+      let winner = null;
+      let winnerScore = 0;
+      for (const topic of topics) {
+        if (Boolean(topic.small_talk) !== smallTalk) continue;
+        let score = 0;
+        for (const keyword of topic.keywords || []) {
+          const phrase = normalise(keyword);
+          if (words.includes(phrase)) score += phrase.trim().split(" ").length;
+        }
+        if (score > winnerScore) {
+          winner = topic;
+          winnerScore = score;
+        }
+      }
+      return winner;
+    };
+    return best(false) || best(true);
+  }
+
+  // answers can mention links (GitHub, LinkedIn…): those become real links, the rest stays plain text
+  function addText(el, text) {
+    for (const part of text.split(/(https:\/\/[^\s<>"')]+)/)) {
+      if (!part.startsWith("https://")) {
+        el.append(part);
+        continue;
+      }
+      const url = part.replace(/[.,!?;:]+$/, ""); // a full stop after a link isn't part of it
+      const a = document.createElement("a");
+      a.href = url;
+      a.textContent = url.replace(/^https:\/\/(www\.)?/, "");
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      el.append(a, part.slice(url.length));
+    }
+  }
+
+  // resolves with {answer, link} like the topics in ASK, or rejects so the keywords can answer
+  async function askAI(endpoint, question) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), AI_TIMEOUT);
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question }),
+        signal: controller.signal,
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok || typeof data.answer !== "string") throw new Error("no answer");
+      return { answer: data.answer, link: data.link };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  // the whole decision for a question: every question goes to the AI first. Only if it fails do
+  // the manual answers step in: the chip's own topic (if a chip was tapped), then the keywords,
+  // then the "don't know" answer
+  function reply(endpoint, topics, fallback, question, topic) {
+    return askAI(endpoint, question).catch(() => topic || match(topics, question) || fallback);
+  }
+
+  // the input's placeholder as a typewriter: "Ask me anything…" types in, waits with a blinking caret,
+  // deletes itself, then each suggested question does the same, round and round.
+  // start() begins (or restarts) the loop, stop() ends it and puts "Ask me anything…" back
+  const HINT_TYPE = 55;      // per letter, in ms
+  const HINT_DELETE = 28;
+  const HINT_HOLD = 2300;    // how long a whole line stays up
+  const HINT_GAP = 350;      // empty box between lines
+  const HINT_BLINK = 530;    // caret on/off while a line is held
+  const CARET = "|";         // a placeholder can't be styled, so the caret is just a character on the end
+
+  function typingHints(input, topics) {
+    const firstHint = input.placeholder;
+    const hints = [firstHint, ...topics.filter((t) => t.question && !t.small_talk).map((t) => `Ask: ${t.question}`)];
+    let run = 0;             // bumped to stop the current loop
+
+    async function start() {
+      const mine = ++run;
+      const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      const stopped = () => mine !== run;
+      for (let i = 0; ; i = (i + 1) % hints.length) {
+        const text = hints[i];
+        for (let n = 1; n <= text.length; n++) {
+          if (stopped()) return;
+          input.placeholder = text.slice(0, n) + CARET;
+          await pause(HINT_TYPE * (0.6 + Math.random() * 0.8));
+        }
+        // the caret blinks while the whole line is up
+        for (let held = 0, on = true; held < HINT_HOLD; held += HINT_BLINK, on = !on) {
+          if (stopped()) return;
+          input.placeholder = text + (on ? CARET : "");
+          await pause(Math.min(HINT_BLINK, HINT_HOLD - held));
+        }
+        for (let n = text.length - 1; n >= 0; n--) {
+          if (stopped()) return;
+          input.placeholder = text.slice(0, n) + CARET;
+          await pause(HINT_DELETE);
+        }
+        if (stopped()) return;
+        input.placeholder = "";
+        await pause(HINT_GAP);
+      }
+    }
+
+    function stop() {
+      run++;
+      input.placeholder = firstHint;
+    }
+
+    return { start, stop };
+  }
+
+  return { match, addText, askAI, reply, typingHints };
+})();
