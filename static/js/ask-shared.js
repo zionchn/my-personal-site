@@ -64,7 +64,7 @@ window.Ask = (function () {
       });
       const data = await response.json();
       if (!response.ok || !data.ok || typeof data.answer !== "string") throw new Error("no answer");
-      return { match, addText, askAI, reply, typingHints, answerTools, voiceInput };
+      return { answer: data.answer, link: data.link };
     } finally {
       clearTimeout(timer);
     }
@@ -125,7 +125,7 @@ window.Ask = (function () {
       input.placeholder = firstHint;
     }
 
-    return { match, addText, askAI, reply, typingHints, answerTools, voiceInput };
+    return { start, stop };
   }
 
   // the little dark toolbar on my answers: copy the answer. prefix is the chat's class prefix

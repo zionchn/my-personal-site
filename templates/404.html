@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Page not found | Zion Chukwunelo{% endblock %}
+{% block description %}This page doesn't exist.{% endblock %}
+
+{% block content %}
+<!--shown for any address that doesn't exist (app.py: not_found)-->
+<section class="not-found">
+    <div class="container not-found-inner">
+        <p class="not-found-code">404</p>
+        <h1 class="not-found-title">This page wandered off</h1>
+        <p class="not-found-text">The link might be old, or there might be a typo in the address.</p>
+        <a href="{{ url_for('home') }}" class="btn"><span>Back to home</span></a>
+    </div>
+</section>
+{% endblock %}

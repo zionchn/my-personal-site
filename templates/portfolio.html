@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
 {% block title %}Portfolio | Zion Chukwunelo{% endblock %}
+{% block description %}Projects and certifications by Zion Chukwunelo across AI, data science and full-stack work.{% endblock %}
 
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/portfolio-page.css') }}">
@@ -18,7 +19,7 @@
 <section class="portfolio-page">
     <div class="container">
         <h1 class="page-title">My Portfolio</h1>
-        <p class="page-intro">This is a selection of all my portfolio work across all programming languages, fields and also my certifications.</p>
+        <p class="page-intro">Projects and certifications across AI, data science and full-stack work.</p>
 
         <!-- filter buttons: built from CATEGORIES in portfolio_data.py -->
         <div class="filters" role="group" aria-label="Filter projects by category">

@@ -3,14 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %} Zion Chukwunelo {% endblock %}</title>
+    <title>{% block title %}Zion Chukwunelo | Applied AI Engineer{% endblock %}</title>
+    <meta name="description" content="{% block description %}Zion Chukwunelo is an Applied AI Engineer in Abuja, Nigeria, building AI tools with Python, LangChain, Claude and OpenAI.{% endblock %}">
+
+    <!-- link previews (LinkedIn, X, WhatsApp, Slack…): the same title and description, with a picture -->
+    {% if request.endpoint %}<link rel="canonical" href="{{ absolute(request.endpoint) }}">
+    <meta property="og:url" content="{{ absolute(request.endpoint) }}">{% endif %}
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Zion Chukwunelo">
+    <meta property="og:title" content="{{ self.title() }}">
+    <meta property="og:description" content="{{ self.description() }}">
+    <meta property="og:image" content="{{ absolute('static', filename='assets/images/link-rename.png') }}">
+    <meta property="og:image:width" content="3024">
+    <meta property="og:image:height" content="1714">
+    <meta property="og:image:alt" content="Zion Chukwunelo's portfolio website">
+    <meta name="twitter:card" content="summary_large_image">
 
     <!-- Font stuff for cabin font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='./assets/images/favicon.svg') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='assets/images/favicon.svg') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     {% if show_assistant %}<link rel="stylesheet" href="{{ url_for('static', filename='css/assistant.css') }}">{% endif %}
 
@@ -26,7 +40,7 @@
 <body>
     <nav>
         <div class="container nav-inner">
-            <a href="{{ url_for('home') }}" class="logo-link"><img src="{{ url_for('static', filename='assets/images/logo.svg') }}" alt="logo" class="header-logo"></a>
+            <a href="{{ url_for('home') }}" class="logo-link"><img src="{{ url_for('static', filename='assets/images/logo.svg') }}" alt="Zion Chukwunelo, home" class="header-logo"></a>
             <div class="nav-menu" id="nav-menu">
                 <a href="{{ url_for('portfolio') }}" class="nav-links">Portfolio</a>
                 <a href="{{ url_for('about') }}" class="nav-links">About</a>
@@ -63,7 +77,7 @@
         <div class="container footer-inner">
             <p class="footer-copy">&copy; {{ current_year }} {{ site_owner }}.</p>
             <div class="footer-links">
-                <a href="https://github.com/zionchn" target="_blank" rel="noopener noreferrer">Github</a>
+                <a href="https://github.com/zionchn" target="_blank" rel="noopener noreferrer">GitHub</a>
                 <a href="https://www.linkedin.com/in/zion-chn/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
                 <a href="https://x.com/Zion_C_" target="_blank" rel="noopener noreferrer">Twitter / X</a>
                 <a href="https://t.me/zion_chn" target="_blank" rel="noopener noreferrer">Telegram</a>
@@ -77,7 +91,6 @@
     <script src="{{ url_for('static', filename='js/theme.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/nav.js') }}" defer></script>
     {% if show_assistant %}
-    <script src="{{ url_for('static', filename='js/vendor/lottie_svg.min.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/ask-shared.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/assistant.js') }}" defer></script>
     {% endif %}

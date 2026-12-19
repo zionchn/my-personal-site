@@ -1,7 +1,7 @@
 <!--Corner assistant: a round button at the bottom right that opens a small chat with me.
     Same answers as the About page chat (ask_ai.py for typed questions, about_data.py for the rest).
     Included by base.html on every page except About, which has the full chat. Needs JavaScript-->
-<div class="assistant" id="assistant" hidden>
+<div class="assistant" id="assistant" data-lottie="{{ url_for('static', filename='js/vendor/lottie_svg.min.js') }}" hidden>
     <section class="assistant-panel" id="assistant-panel" role="dialog" aria-label="Chat with Zion" inert>
         <header class="assistant-head">
             <!--the same robot as the button, standing still (assistant.js); the sparkle until it loads-->
@@ -51,7 +51,7 @@
         </form>
     </section>
 
-    <!--"Ask me anything" pops out of the robot every 10 seconds (assistant.js). Hidden from screen readers,
+    <!--"Ask me anything" pops out of the robot every 10 seconds, a few times per visit (assistant.js). Hidden from screen readers,
         which already get the button's label; clicking it opens the chat too-->
     <p class="assistant-nudge" aria-hidden="true">Ask me anything</p>
 

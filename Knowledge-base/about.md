@@ -54,19 +54,37 @@ I use Git and GitHub to manage my code and to collaborate. I have completed a Gi
 
 ## Projects
 
-### Where to find my projects
+### What projects have I built? Where can you find them?
 
-I showcase my projects on my portfolio page, so please visit my portfolio page to see what I have built. My code is public on my GitHub profile: https://github.com/zionchn.
+My projects include my portfolio website (with its AI assistant), a Synthetic Data Generator, a house Price Prediction Model, an analysis of deaths involving police in the US, a Watermark Placer desktop app, a Tic Tac Toe game, and the Injective Lounge website. You can see all of them on my portfolio page, and my code is public on my GitHub profile: https://github.com/zionchn.
 
-<!--
-Add a ### section for each project below, using the same format so each one is retrieved as its own chunk:
+### Project: My portfolio website
 
-### <Project name>
-<What it is and the problem it solves in 1 to 2 sentences.>
-Tech used: <stack>.
-Link: <URL>
-My role: <what I did>.
--->
+I built my portfolio website with HTML, CSS, JavaScript and Python. It shows information about me and my work, and it has an AI assistant that answers questions about me: a RAG system built with LangChain that answers with Claude, with OpenAI as the fallback. Code: https://github.com/zionchn/my-personal-site
+
+### Project: Synthetic Data Generator
+
+I built a Python tool that anyone can use to generate synthetic data for a company of their choice. It gives you the data in both .csv and .xlsx formats. Code: https://github.com/zionchn/llm-engineering-projects/tree/main/synthetic-data-generator
+
+### Project: Price Prediction Model
+
+A data science project: regression models that predict house prices, with plots of how well each model fits. Built with Python. Code: https://github.com/zionchn/data-science-projects/tree/main/predict-house-prices
+
+### Project: Deaths Involving Police in the US
+
+A data science project: an exploratory analysis of 10,430 fatal police shooting records from The Washington Post's Fatal Force database, combined with U.S. Census population and socioeconomic data. Built with Python. Code: https://github.com/zionchn/data-science-projects/tree/main/deaths-involving-police-in-US
+
+### Project: Watermark Placer
+
+A Python desktop application that adds custom watermarks, both text and image, to photos you upload. Code: https://github.com/zionchn/watermark_placer
+
+### Project: Tic Tac Toe
+
+A Python tic-tac-toe game with a clean UI and three difficulty levels: Easy, Medium and Impossible. Code: https://github.com/zionchn/Tic-Tac-Toe-game
+
+### Project: Injective Lounge website
+
+I built the official website for Injective Lounge. Code: https://github.com/zionchn/Injective-lounge
 
 ## Education & Certifications
 
@@ -200,6 +218,10 @@ Please visit my portfolio page to see my work. My code is also on GitHub: https:
 # Ingestion notes (not part of the knowledge base)
 
 This section is for you, the owner, and is not meant to be retrieved. The snippet below drops it automatically because its top-level heading is "Ingestion notes". You can also delete this whole section.
+
+## Adding a project
+
+Add a `### Project: <name>` section under "## Projects" above, one per project, so each is retrieved as its own chunk: what it is and the problem it solves in one or two sentences, the tech used, the link, and your role. Don't put a template with `###` lines in an HTML comment up there: the splitter doesn't skip comments, so it would become a real section the chatbot can quote.
 
 ## Python and LangChain example
 

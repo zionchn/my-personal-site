@@ -19,7 +19,7 @@ CATEGORIES = [
 PROJECTS = [
     {
         "title": "My Portfolio Website",
-        "description": "Developed my portfolio website using HTML, CSS, Javascript and Python. "
+        "description": "Developed my portfolio website using HTML, CSS, JavaScript and Python. "
                        "The purpose of this website is to display relevant information about myself.",
         "url": "https://github.com/zionchn/my-personal-site",
         "image": "assets/images/portfolio-website.webp",
@@ -53,7 +53,7 @@ PROJECTS = [
     },
     {
         "title": "Tic Tac Toe",
-        "description": "A tic-tac-toe game with a clean UI and functionality. It has 3 difficulty levels: Easy, Medium and impossible.",
+        "description": "A tic-tac-toe game with a clean UI and functionality. It has 3 difficulty levels: Easy, Medium and Impossible.",
         "url": "https://github.com/zionchn/Tic-Tac-Toe-game",
         "image": "assets/images/tic-tac-toe.webp",
         "alt": "Picture of the tic tac toe game",
@@ -84,9 +84,9 @@ PROJECTS = [
         "categories": ["certifications"],
     },
     {
-        "title": "The Git & Github Bootcamp",
-        "description": "Certificate of Completion for the Git & Github Bootcamp.",
-        "url": "http://ude.my/UC-1e3c3c42-e2b0-4c05-9712-1a37f41903a4",
+        "title": "The Git & GitHub Bootcamp",
+        "description": "Certificate of Completion for the Git & GitHub Bootcamp.",
+        "url": "https://ude.my/UC-1e3c3c42-e2b0-4c05-9712-1a37f41903a4",
         "image": "assets/images/github.webp",
         "alt": "git and github certificate of completion",
         "categories": ["certifications"],

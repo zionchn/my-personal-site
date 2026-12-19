@@ -994,3 +994,39 @@
       transition: none;
     }
   }
+
+  /* ==========================================================================
+     404 page (templates/404.html)
+     ========================================================================== */
+
+  .not-found {
+    display: grid;
+    place-items: center;
+    min-height: 70svh;
+    padding-block: 140px 80px;
+    text-align: center;
+  }
+
+  .not-found-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .not-found-code {
+    margin: 0;
+    font-size: clamp(4.5rem, 14vw, 8rem);
+    font-weight: 700;
+    line-height: 1;
+    opacity: 0.12;
+  }
+
+  .not-found-title {
+    margin: 8px 0 0;
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+  }
+
+  .not-found-text {
+    margin: 12px 0 32px;
+    opacity: 0.7;
+  }

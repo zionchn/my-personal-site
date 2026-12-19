@@ -195,10 +195,31 @@
 
   // ---------- the orb ----------
 
-  // the button is an animated orb (lottie-web plays the file). Until it's ready, or if it fails,
-  // the plain round button with the sparkle stays. Less motion: the orb shows, but holds still
+  // the button is an animated robot (lottie-web plays the file). Until it's ready, or if it fails,
+  // the plain round button with the sparkle stays. Less motion: the robot shows, but holds still.
+  // lottie-web is about 240 KB, so it isn't in the page: it's fetched once the page has loaded and the
+  // browser has a quiet moment, so it never slows the page itself down
   const orb = root.querySelector(".assistant-orb");
-  if (orb && window.lottie) {
+
+  function loadLottie() {
+    if (window.lottie) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = root.dataset.lottie;
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.append(script);
+    });
+  }
+
+  function whenIdle(run) {
+    const go = () => (window.requestIdleCallback ? requestIdleCallback(run, { timeout: 2000 }) : setTimeout(run, 200));
+    if (document.readyState === "complete") go();
+    else window.addEventListener("load", go, { once: true });
+  }
+
+  function startRobot() {
+    if (!window.lottie) return;
     try {
       const animation = window.lottie.loadAnimation({
         container: orb,
@@ -237,14 +258,19 @@
     }
   }
 
+  if (orb && root.dataset.lottie) whenIdle(() => loadLottie().then(startRobot, () => {}));
+
   // ---------- "Ask me anything" ----------
 
   // a speech bubble that pops out of the robot a few seconds after the page loads, stays a moment,
-  // goes back in, then comes out again every 10 seconds. Waits while the chat is open or the tab is
-  // in the background, and stops for the rest of the visit once they've opened the chat (they've found it)
+  // goes back in, then comes out again every 10 seconds, up to NUDGE_MAX times per visit (counted
+  // across pages) so it doesn't nag. Waits while the chat is open or the tab is in the background,
+  // and stops for the rest of the visit once they've opened the chat (they've found it)
   const NUDGE_FIRST = 3000;   // ms after the page loads
   const NUDGE_SHOW = 3000;    // how long it stays out
   const NUDGE_EVERY = 10000;  // from one popping out to the next
+  const NUDGE_MAX = 3;        // times per visit
+  const COUNT_KEY = "assistant-nudges";
   const USED_KEY = "assistant-used";
   const CHIMED_KEY = "assistant-chimed";
   const nudge = root.querySelector(".assistant-nudge");
@@ -263,8 +289,15 @@
     nudgeTimer = setTimeout(showNudge, delay);
   }
 
+  function nudgesSoFar() {
+    try { return Number(sessionStorage.getItem(COUNT_KEY)) || 0; } catch (e) { return NUDGE_MAX; }
+  }
+
   function showNudge() {
     if (root.classList.contains("is-open") || document.hidden) return scheduleNudge(gap());
+    const shown = nudgesSoFar();
+    if (shown >= NUDGE_MAX) return;
+    try { sessionStorage.setItem(COUNT_KEY, String(shown + 1)); } catch (e) {}
     nudge.classList.add("is-shown");
     chime();
     nudgeTimer = setTimeout(() => {
@@ -362,5 +395,5 @@
   }
 
   root.hidden = false;
-  if (nudge && !remembered(USED_KEY)) scheduleNudge(NUDGE_FIRST);
+  if (nudge && !remembered(USED_KEY) && nudgesSoFar() < NUDGE_MAX) scheduleNudge(NUDGE_FIRST);
 })();
