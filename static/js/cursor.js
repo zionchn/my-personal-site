@@ -1,10 +1,10 @@
-// The site's own cursor is set in style.css ("Cursor"). This adds what happens when it clicks:
-// the arrow presses down and springs back, a few short rays flick out from its tip, and there's a soft tick.
+// The site's own cursor is set in style.css ("Cursor"): an arrow, or a hand over anything clickable.
+// This adds what happens when it clicks: it presses down and springs back, a few short rays flick out from its tip, and there's a bubbly pop.
 // A real cursor can't be animated, so for a moment it's hidden and a copy of it takes its place.
-// Mouse only: a finger has no cursor. Visitors who asked for less motion just get the tick
+// Mouse only: a finger has no cursor. Visitors who asked for less motion just get the pop
 (function () {
-  const VOLUME = 0.06;      // of the tick, from 0 (silent) to 1
-  const PRESS_TIME = 70;    // the arrow going down, in ms
+  const VOLUME = 0.15;      // of the pop, from 0 (silent) to 1
+  const PRESS_TIME = 70;    // the cursor going down, in ms
   const RELEASE_TIME = 220; // and springing back
   const PRESSED = 0.78;     // how small it gets
   const RAYS_TIME = 380;
@@ -12,26 +12,27 @@
   const root = document.documentElement;
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  // ---------- the arrow ----------
+  // ---------- the arrow (or hand) ----------
 
-  const arrow = document.createElement("span");
-  arrow.className = "cursor-arrow"; // hidden until a click, but its picture is loaded and ready
-  arrow.setAttribute("aria-hidden", "true");
-  document.body.append(arrow);
+  const copy = document.createElement("span");
+  copy.className = "cursor-copy"; // hidden until a click, but its pictures are loaded and ready
+  copy.setAttribute("aria-hidden", "true");
+  document.body.append(copy);
 
   let pressing = null; // the press-down animation, while the button is held
   let run = 0;         // goes up on every click, so an older one knows it's been replaced
 
   function follow(event) {
-    arrow.style.translate = `${event.clientX}px ${event.clientY}px`;
+    copy.style.translate = `${event.clientX}px ${event.clientY}px`;
   }
 
   function press(event) {
     run++;
     follow(event);
+    copy.classList.toggle("is-hand", getComputedStyle(event.target).cursor.includes("clicker")); // whichever is showing
     root.classList.add("is-clicking"); // swaps the real cursor for the copy
-    arrow.getAnimations().forEach((animation) => animation.cancel());
-    pressing = arrow.animate({ scale: [1, PRESSED] }, { duration: PRESS_TIME, easing: "ease-out", fill: "forwards" });
+    copy.getAnimations().forEach((animation) => animation.cancel());
+    pressing = copy.animate({ scale: [1, PRESSED] }, { duration: PRESS_TIME, easing: "ease-out", fill: "forwards" });
   }
 
   async function release() {
@@ -41,7 +42,7 @@
     pressing = null;
     await down.finished.catch(() => {}); // a quick click still goes all the way down first
     if (mine !== run) return;
-    const up = arrow.animate({ scale: [PRESSED, 1.08, 1] }, { duration: RELEASE_TIME, easing: "ease-out" });
+    const up = copy.animate({ scale: [PRESSED, 1.08, 1] }, { duration: RELEASE_TIME, easing: "ease-out" });
     down.cancel();
     await up.finished.catch(() => {});
     if (mine === run) stop();
@@ -52,12 +53,12 @@
     run++;
     pressing = null;
     root.classList.remove("is-clicking");
-    arrow.getAnimations().forEach((animation) => animation.cancel());
+    copy.getAnimations().forEach((animation) => animation.cancel());
   }
 
   // ---------- the rays ----------
 
-  // short lines around the tip, everywhere but under the arrow itself
+  // short lines around the tip, everywhere but under the cursor itself
   const RAYS = '<svg viewBox="-24 -24 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">'
     + [-30, -75, -120, -165, -210].map((angle) => `<path d="M10 0h5.6" transform="rotate(${angle - 15})"/>`).join("") + "</svg>";
 
@@ -77,53 +78,44 @@
 
   // ---------- the sound ----------
 
-  // a small, dry tick, made in the browser so there's no sound file: a tone that drops very fast
-  // for the body of the click, and a speck of hiss for the snap. Over in about 1/25 of a second.
+  // a bubble popping, made in the browser so there's no sound file: a short, round tone whose pitch
+  // rises a little (that's what makes it sound like a bubble: the further it rises, the bubblier).
+  // Add another line to BUBBLES for a second droplet behind it.
+  // Every click is pitched a little differently, so a few in a row sound like bubbles, not a machine.
   // It plays as the button goes down, so it's heard even when the click leaves the page
+  const BUBBLES = [
+    { start: 0, from: 520, to: 820, length: 0.055, loudness: 1 },
+  ];
   let audio = null;
-  let hiss = null;
 
-  function playTick() {
-    const now = audio.currentTime;
-
-    const tone = audio.createOscillator();
-    const toneVolume = audio.createGain();
-    tone.type = "triangle";
-    tone.frequency.setValueAtTime(1300, now);
-    tone.frequency.exponentialRampToValueAtTime(380, now + 0.02);
-    toneVolume.gain.setValueAtTime(0, now);
-    toneVolume.gain.linearRampToValueAtTime(VOLUME, now + 0.002); // eased in, so it doesn't snap
-    toneVolume.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
-    tone.connect(toneVolume).connect(audio.destination);
-    tone.start(now);
-    tone.stop(now + 0.045);
-
-    if (!hiss) {
-      hiss = audio.createBuffer(1, Math.ceil(audio.sampleRate * 0.012), audio.sampleRate);
-      const samples = hiss.getChannelData(0);
-      for (let i = 0; i < samples.length; i++) samples[i] = (Math.random() * 2 - 1) * (1 - i / samples.length);
+  function playPop() {
+    const pitch = 0.9 + Math.random() * 0.25;
+    for (const { start, from, to, length, loudness } of BUBBLES) {
+      const at = audio.currentTime + start;
+      const tone = audio.createOscillator();
+      const volume = audio.createGain();
+      tone.type = "sine";
+      tone.frequency.setValueAtTime(from * pitch, at);
+      tone.frequency.exponentialRampToValueAtTime(to * pitch, at + length * 0.7);
+      volume.gain.setValueAtTime(0, at);
+      volume.gain.linearRampToValueAtTime(VOLUME * loudness, at + 0.006); // eased in, so it's round, not clicky
+      volume.gain.exponentialRampToValueAtTime(0.0001, at + length);
+      tone.connect(volume).connect(audio.destination);
+      tone.start(at);
+      tone.stop(at + length + 0.01);
     }
-    const snap = audio.createBufferSource();
-    const highOnly = audio.createBiquadFilter();
-    const snapVolume = audio.createGain();
-    snap.buffer = hiss;
-    highOnly.type = "highpass";
-    highOnly.frequency.value = 2600;
-    snapVolume.gain.value = VOLUME * 0.3;
-    snap.connect(highOnly).connect(snapVolume).connect(audio.destination);
-    snap.start(now);
   }
 
-  function tick() {
+  function pop() {
     if (root.dataset.sound === "off") return; // the speaker button (sound.js)
     try {
       audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-      if (audio.state === "running") playTick();
-      else audio.resume().then(playTick).catch(() => {}); // the first click on a page wakes the sound up
+      if (audio.state === "running") playPop();
+      else audio.resume().then(playPop).catch(() => {}); // the first click on a page wakes the sound up
     } catch (e) {} // no sound here: the rest still works
   }
 
-  document.addEventListener("sound:on", tick); // so they hear what they just turned on
+  document.addEventListener("sound:on", pop); // so they hear what they just turned on
 
   // ---------- clicks ----------
 
@@ -137,10 +129,10 @@
 
   window.addEventListener("pointerdown", (event) => {
     if (event.pointerType !== "mouse" || event.button !== 0 || onScrollbar(event)) return;
-    tick();
+    pop();
     if (calm.matches) return;
     flick(event);
-    // where the cursor isn't the arrow (typing, or a busy button), it shouldn't turn into one
+    // where the cursor isn't mine (typing, or a busy button), it shouldn't turn into it
     if (!event.target.closest("input, textarea, [contenteditable], :disabled")) press(event);
   }, { capture: true });
 

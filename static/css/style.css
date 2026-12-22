@@ -103,9 +103,15 @@
     white-space: nowrap;
   }
   
-  /* 1000px content width = 1440 - 220 - 220 from the Figma layout guide */
+  /* the space on each side is half of what a 1000px column would leave: 110px on a 1440px screen.
+     It never goes past --page-edge, which is where the robot in the corner begins, and it stops
+     growing at 1600px so it doesn't get stretched on huge screens */
+  :root {
+    --page-edge: 82px;            /* 24px on phones, further down */
+  }
+
   .container {
-    width: min(100% - 48px, 1000px);
+    width: min(100% - 2 * var(--page-edge), 50% + 500px, 1600px);
     margin-inline: auto;
   }
   
@@ -113,7 +119,8 @@
   /* ==========================================================================
      Cursor
      My own arrow: white in dark mode, black in light mode, each with a thin edge of the other colour so
-     it shows up on any background. Made from cursor.png, which is too big for browsers to use as it is.
+     it shows up on any background. Over anything clickable it turns into a hand. Made from cursor.png and
+     clicker.png, which are too big for browsers to use as they are.
      The numbers after each picture are where its tip is. cursor.js adds the click
      ========================================================================== */
 
@@ -127,10 +134,16 @@
     cursor: image-set(url("../assets/icons/cursor-black.png") 1x, url("../assets/icons/cursor-black-2x.png") 2x) 2 2, auto;
   }
 
-  /* the arrow on everything you can click too, instead of the system's hand. !important because every
-     button's own style asks for the hand */
-  :is(a, button, label, .assistant-nudge):not(:disabled) {
-    cursor: inherit !important;
+  /* my hand on everything you can click, instead of the system's. !important because every button's
+     own style asks for the system's */
+  :is(a, button, .assistant-nudge):not(:disabled) {
+    cursor: url("../assets/icons/clicker-white.png") 4 2, pointer !important;
+    cursor: image-set(url("../assets/icons/clicker-white.png") 1x, url("../assets/icons/clicker-white-2x.png") 2x) 4 2, pointer !important;
+  }
+
+  [data-theme="light"] :is(a, button, .assistant-nudge):not(:disabled) {
+    cursor: url("../assets/icons/clicker-black.png") 4 2, pointer !important;
+    cursor: image-set(url("../assets/icons/clicker-black.png") 1x, url("../assets/icons/clicker-black-2x.png") 2x) 4 2, pointer !important;
   }
 
   [contenteditable] {
@@ -138,12 +151,12 @@
   }
 
   /* the click (cursor.js): the real cursor hides while a copy of it presses down and springs back */
-  .is-clicking,
-  .is-clicking * {
+  html.is-clicking,
+  html.is-clicking :not(#hand) {   /* the #hand is only there to make this outrank the hand above */
     cursor: none !important;
   }
 
-  .cursor-arrow,
+  .cursor-copy,
   .cursor-rays {
     position: fixed;
     top: 0;
@@ -152,21 +165,51 @@
     pointer-events: none;
   }
 
-  .cursor-arrow {
-    width: 24px;
-    height: 24px;
-    margin: -2px 0 0 -2px;        /* the tip, not the corner of the picture, goes on the pointer... */
-    transform-origin: 2px 2px;    /* ...and stays there while it shrinks */
-    background: image-set(url("../assets/icons/cursor-white.png") 1x, url("../assets/icons/cursor-white-2x.png") 2x) 0 0 / 24px no-repeat;
+  /* the copy: both pictures are in here from the start, so neither has to load when it's needed.
+     It has no size of its own and sits right on the pointer, so shrinking it leaves the tip where it is */
+  .cursor-copy {
+    transform-origin: 0 0;
     visibility: hidden;
   }
 
-  [data-theme="light"] .cursor-arrow {
+  .is-clicking .cursor-copy {
+    visibility: visible;
+  }
+
+  .cursor-copy::before,           /* the arrow */
+  .cursor-copy::after {           /* the hand */
+    content: "";
+    position: absolute;
+    background: 0 0 / 100% no-repeat;
+  }
+
+  .cursor-copy::before {
+    top: -2px;                    /* the tip, not the corner of the picture, goes on the pointer */
+    left: -2px;
+    width: 24px;
+    height: 24px;
+    background-image: image-set(url("../assets/icons/cursor-white.png") 1x, url("../assets/icons/cursor-white-2x.png") 2x);
+  }
+
+  .cursor-copy::after {
+    top: -2px;
+    left: -4px;
+    width: 26px;
+    height: 26px;
+    background-image: image-set(url("../assets/icons/clicker-white.png") 1x, url("../assets/icons/clicker-white-2x.png") 2x);
+  }
+
+  [data-theme="light"] .cursor-copy::before {
     background-image: image-set(url("../assets/icons/cursor-black.png") 1x, url("../assets/icons/cursor-black-2x.png") 2x);
   }
 
-  .is-clicking .cursor-arrow {
-    visibility: visible;
+  [data-theme="light"] .cursor-copy::after {
+    background-image: image-set(url("../assets/icons/clicker-black.png") 1x, url("../assets/icons/clicker-black-2x.png") 2x);
+  }
+
+  .cursor-copy.is-hand::before,
+  .cursor-copy:not(.is-hand)::after {
+    opacity: 0;
   }
 
   .cursor-rays {
@@ -207,11 +250,14 @@
     backdrop-filter: blur(14px);
   }
   
+  /* logo on the left, links in the middle, buttons on the right, ending where the robot begins. The side columns
+     are equal, so the links are in the middle of the page whatever is next to them */
   .nav-inner {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
     gap: 2rem;
-    padding-block: 24px;
+    padding: 24px var(--page-edge);
     transition: padding-block 0.3s ease;
   }
 
@@ -219,9 +265,29 @@
     padding-block: 14px;          /* a little slimmer once you scroll */
   }
   
+  .header-logo {
+    width: 26px;
+    height: 26px;
+  }
+
+  /* the logo and buttons are small, so each gets an invisible area around it that's easier to tap */
+  .logo-link,
+  .sound-toggle,
+  .theme-toggle {
+    position: relative;
+  }
+
+  .logo-link::before,
+  .sound-toggle::before,
+  .theme-toggle::before {
+    content: "";
+    position: absolute;
+    inset: -10px -5px;            /* 5px at the sides, so the two buttons' areas meet but don't overlap */
+  }
+
   .logo-link {
     display: flex;                /* no gap under the image, so the logo lines up with the links */
-    margin-right: auto;           /* pushes everything after the logo to the right */
+    justify-self: start;          /* only the logo itself is clickable, not the whole column */
   }
   
   .nav-menu {
@@ -234,7 +300,9 @@
     position: relative;
     color: var(--text);
     text-decoration: none;
-    font-size: 1rem;
+    font-size: 0.9375rem;
+    opacity: 0.8;
+    transition: opacity 0.2s ease;
   }
   
   /* sliding underline */
@@ -252,8 +320,9 @@
   }
   
   .nav-links:hover,
-  .nav-links:focus-visible {
-    opacity: 0.8;
+  .nav-links:focus-visible,
+  .nav-links[aria-current="page"] {
+    opacity: 1;
   }
   
   .nav-links:hover::after,
@@ -262,32 +331,45 @@
     transform: scaleX(1);
   }
   
-  /* sounds on / off, and dark / light */
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  /* sounds on / off, and dark / light: each in a faint circle that fills in a little on hover */
   .sound-toggle,
   .theme-toggle {
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
-    margin-right: -10px;          /* icon sits flush with the container edge */
+    width: 24px;
+    height: 24px;
     padding: 0;
-    border: 0;
+    border: 1px solid rgba(var(--text-rgb), 0.15);
+    border-radius: 50%;
     background: transparent;
     color: var(--text);
-    opacity: 0.8;
     cursor: pointer;
-    transition: opacity 0.2s ease;
-  }
-  
-  .sound-toggle:hover,
-  .sound-toggle:focus-visible,
-  .theme-toggle:hover,
-  .theme-toggle:focus-visible {
-    opacity: 1;
+    transition: background-color 0.2s ease;
   }
 
-  .sound-toggle {
-    margin-right: -1.75rem;       /* closer to the theme toggle than the nav's usual gap, so they read as a pair */
+  .sound-toggle:hover,
+  .theme-toggle:hover {
+    background: rgba(var(--text-rgb), 0.05);
+  }
+
+  /* on the icons, not the buttons, so the circles keep their own strength */
+  .sound-toggle svg,
+  .theme-toggle svg {
+    width: 11px;
+    height: 11px;
+    opacity: 0.8;
+  }
+
+  .sound-toggle:is(:hover, :focus-visible) svg,
+  .theme-toggle:is(:hover, :focus-visible) svg {
+    opacity: 1;
   }
 
   /* sound icon: the waves shrink into the speaker as the X comes out, and back again */
@@ -533,10 +615,10 @@
   
   .hero-role {
     margin: 0 0 8px;
-    font-size: 1.5rem;
+    font-size: 1.275rem;
     font-weight: 600;
     letter-spacing: 0.05em;
-    opacity: 0.85;
+    opacity: 0.8;
   }
   
   /* intro (home-hero.js): hidden until it's their turn */
@@ -610,10 +692,10 @@
   .hero-summary {
     max-width: 640px;
     margin: 0 0 40px;
-    font-size: 1.375rem;
+    font-size: 1.17rem;
     font-weight: 400;
     line-height: 1.4;
-    opacity: 0.85;
+    opacity: 0.8;
   }
   
   .scroll-down {
@@ -948,10 +1030,15 @@
   
   /* Mobile */
   @media (max-width: 768px) {
+    :root {
+      --page-edge: 24px;
+    }
+
   
     /* --- navigation: links become a dropdown, hamburger appears --- */
     .nav-inner {
-      gap: 0.5rem;
+      display: flex;              /* the links are out of the row now, in the dropdown */
+      justify-content: space-between;
     }
   
     .nav-toggle {
@@ -959,10 +1046,6 @@
       margin-right: -10px;        /* lines sit flush with the container edge */
     }
   
-    .sound-toggle,
-    .theme-toggle {
-      margin-right: 0;            /* the hamburger is now the last item */
-    }
   
     /* a card under the hamburger that pops out of it: it grows from the button's corner,
        overshooting a little, and the links drift in one after another */
@@ -1059,7 +1142,7 @@
     }
   
     .hero-summary {
-      font-size: 1.125rem;
+      font-size: 1rem;
     }
   
     /* --- portfolio: one column --- */

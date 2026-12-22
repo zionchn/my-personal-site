@@ -44,14 +44,15 @@
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <nav>
-        <div class="container nav-inner">
+        <div class="nav-inner">
             <a href="{{ url_for('home') }}" class="logo-link"><img src="{{ url_for('static', filename='assets/images/logo.svg') }}" alt="Zion Chukwunelo, home" class="header-logo"></a>
             <div class="nav-menu" id="nav-menu">
-                {% for page, label in [("portfolio", "Portfolio"), ("about", "About"), ("contact", "Contact")] %}
+                {% for page, label in [("portfolio", "Works"), ("about", "About"), ("contact", "Contact")] %}
                 <a href="{{ url_for(page) }}" class="nav-links"{% if request.endpoint == page %} aria-current="page"{% endif %}>{{ label }}</a>
                 {% endfor %}
             </div>
 
+            <div class="nav-actions">
             <button id="sound-toggle" class="sound-toggle" type="button" aria-label="Turn sounds off">
                 <!-- a speaker: its waves turn into an X when the sounds are off (see "sound icon" in style.css) -->
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -79,6 +80,7 @@
             aria-label="Open menu" aria-expanded="false" aria-controls="nav-menu">
             <span></span><span></span><span></span>
             </button>
+            </div>
         </div>
     </nav>
 

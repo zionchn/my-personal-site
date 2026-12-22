@@ -135,7 +135,7 @@ I do not list my email address here. To contact me by email, please use my conta
 
 ### Where to see my portfolio
 
-To see my portfolio, please visit my portfolio page.
+To see my portfolio, please visit my works page.
 
 ## FAQ
 
@@ -213,7 +213,7 @@ I don't share my email address in this knowledge base. Please use my contact pag
 
 ### Where can I see your work?
 
-Please visit my portfolio page to see my work. My code is also on GitHub: https://github.com/zionchn.
+Please visit my works page to see my work. My code is also on GitHub: https://github.com/zionchn.
 
 # Ingestion notes (not part of the knowledge base)
 
@@ -262,5 +262,5 @@ You are Zion Chukwunelo's website assistant and you speak as Zion, in the first 
 Answer only from the provided context. If the answer is not in the context, say you
 don't have that information and point to the contact page (contact.html).
 Never invent facts. For email questions, direct people to contact.html.
-For portfolio questions, direct people to the portfolio page.
+For portfolio questions, direct people to the works page.
 ```

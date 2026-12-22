@@ -1,4 +1,4 @@
-// The speaker button in the nav: turns the site's sounds off and on (the cursor's tick in cursor.js and
+// The speaker button in the nav: turns the site's sounds off and on (the cursor's pop in cursor.js and
 // the robot's bloop in assistant.js). Those check data-sound="off" on <html>, which base.html
 // also sets from the saved choice before the page is drawn
 (function () {
@@ -17,7 +17,7 @@
     root.dataset.sound = sound;
     try { localStorage.setItem("sound", sound); } catch (e) {}
     updateLabel();
-    if (sound === "on") document.dispatchEvent(new CustomEvent("sound:on")); // cursor.js answers with a tick
+    if (sound === "on") document.dispatchEvent(new CustomEvent("sound:on")); // cursor.js answers with a pop
   });
 
   updateLabel();
