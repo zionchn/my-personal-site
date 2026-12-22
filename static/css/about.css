@@ -29,7 +29,7 @@
   font-size: 1rem;
   line-height: 1.55;
   text-align: center;
-  opacity: 0.6;
+  color: var(--text-muted);
 }
 
 /* without JavaScript the chat can't work, so this shows instead */
@@ -58,7 +58,7 @@
   display: block;
 }
 
-/* on a first visit it keeps its space but stays invisible until the intro is typed, so nothing
+/* on a first visit it keeps its space but stays invisible until the scripts have loaded, so nothing
    below it jumps. Its animations wait too, so they play when it shows */
 .about-waiting .ask:not(.is-shown) {
   visibility: hidden;
@@ -88,7 +88,7 @@
 }
 
 .ask-pair + .ask-pair {
-  opacity: 0.55;
+  opacity: 0.72;               /* still readable: any fainter and light mode falls below 4.5:1 */
 }
 
 /* every message is a bordered box (same look as the corner assistant): mine on the page's colour,
@@ -336,7 +336,7 @@
 }
 
 .ask-input::placeholder {
-  color: rgba(var(--text-rgb), 0.45);
+  color: var(--text-muted);
 }
 
 .ask-send {
@@ -416,7 +416,7 @@
   border-top: 1px solid var(--ask-border);
   background: var(--ask-fill);
   font-size: 0.8125rem;
-  color: rgba(var(--text-rgb), 0.55);
+  color: var(--text-muted);
   white-space: nowrap;
 }
 
@@ -434,9 +434,9 @@
 
 /* ---------- intro (about-intro.js) ---------- */
 
-/* not typed in yet. Opacity, so screen readers still get it */
+/* not faded in yet. Opacity, so screen readers still get it */
 @media (prefers-reduced-motion: no-preference) {
-  .about-waiting :is(.about-title, .about-intro):not(.is-typing) {
+  .about-waiting :is(.about-title, .about-intro) {
     opacity: 0;
   }
 }

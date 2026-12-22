@@ -42,4 +42,12 @@ btn.addEventListener("click", () => {
   }).catch(() => {});
 });
 
+// until they've picked one here, the page follows their system, even if it changes while it's open
+window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", (e) => {
+  try { if (localStorage.getItem("theme")) return; } catch (err) {}
+  wanted = e.matches ? "light" : "dark";
+  root.setAttribute("data-theme", wanted);
+  updateLabel();
+});
+
 updateLabel();

@@ -218,15 +218,20 @@
     else window.addEventListener("load", go, { once: true });
   }
 
-  function startRobot() {
+  async function startRobot() {
     if (!window.lottie) return;
+    // downloaded once and used twice: the button and the chat's portrait
+    const response = await fetch(orb.dataset.src);
+    if (!response.ok) return;
+    const robot = await response.json();
+    const portrait = structuredClone(robot);   // lottie changes the data it's given, so each gets its own
     try {
       const animation = window.lottie.loadAnimation({
         container: orb,
         renderer: "svg",
         loop: true,
         autoplay: !calm,
-        path: orb.dataset.src,
+        animationData: robot,
         rendererSettings: { preserveAspectRatio: "xMidYMid meet" },
       });
       animation.addEventListener("DOMLoaded", () => {
@@ -247,7 +252,7 @@
           renderer: "svg",
           loop: false,
           autoplay: false,
-          path: orb.dataset.src,
+          animationData: portrait,
           rendererSettings: { preserveAspectRatio: "xMidYMin meet" },
         });
         still.addEventListener("DOMLoaded", () => {
@@ -258,7 +263,7 @@
     }
   }
 
-  if (orb && root.dataset.lottie) whenIdle(() => loadLottie().then(startRobot, () => {}));
+  if (orb && root.dataset.lottie) whenIdle(() => loadLottie().then(startRobot).catch(() => {}));
 
   // ---------- "Ask me anything" ----------
 
@@ -321,6 +326,7 @@
   let audio = null;
   function chime() {
     if (remembered(CHIMED_KEY)) return;
+    if (document.documentElement.dataset.sound === "off") return; // the speaker button (sound.js)
     if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
     try {
       audio = audio || new (window.AudioContext || window.webkitAudioContext)();

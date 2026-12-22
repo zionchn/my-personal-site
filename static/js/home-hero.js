@@ -1,19 +1,22 @@
 // Home hero: types "Hi!", deletes it, and types "I'm Zion Chukwunelo", where the "I'm"
-// fades away during the last name. On phones there's no room for that, so it's "Hi", then
-// "I am", then the name, each replacing the one before. The role and the summary come next. Then the caret drops
-// down, stretches open into the button, and the button's label is typed in.
+// fades away during the last name. Phones have no room for both, so there the name pushes the "I'm"
+// out to the left, letter by letter, as it's typed.
+// The role and the summary fade in, then the caret drops down, stretches open into the button, and
+// the button's label is typed in. About 4 seconds in all, and clicking, scrolling or pressing a key
+// skips to the end.
 // index.html adds "home-intro" to <html> to hide them until it's their turn,
 // and leaves it off for visitors who asked for less motion or already saw it this session
 (function () {
-  const NAME_SPEED = 75;    // average time per letter, in ms
-  const DELETE_SPEED = 60;
-  const HI_HOLD = 700;      // how long "Hi!" (and "I am" on phones) stays up
-  const GLIDE_TIME = 700;   // how long "I'm" takes to fade while the name moves to the middle
-  const ROLE_SPEED = 55;
-  const SUMMARY_SPEED = 25; // it's long, so it goes faster
-  const LABEL_SPEED = 45;
-  const PAUSE = 250;        // between one line and the next
-  const OPEN_TIME = 550;    // how long the caret takes to become the button
+  const NAME_SPEED = 65;    // average time per letter, in ms
+  const DELETE_SPEED = 45;
+  const HI_HOLD = 550;      // how long "Hi!" stays up
+  const GLIDE_TIME = 650;   // how long "I'm" takes to fade while the name moves to the middle
+  const PUSH_TIME = 140;    // phones: how long one letter's push on the "I'm" takes
+  const LABEL_SPEED = 38;
+  const PAUSE = 130;        // between one step and the next
+  const FADE_TIME = 550;    // the role and the summary
+  const BLINK_TIME = 300;   // the caret blinks once where the button will be...
+  const OPEN_TIME = 520;    // ...and takes this long to become the button
 
   const root = document.documentElement;
   const hero = document.querySelector(".hero");
@@ -22,13 +25,33 @@
   try { sessionStorage.setItem("homeIntroPlayed", "yes"); } catch (e) {}
 
   const button = hero.querySelector(".btn");
-  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-  async function typeLine(el, speed) {
-    const finish = await typeText(el, { speed });
-    await wait(PAUSE);
-    finish();
+  // ---------- skipping ----------
+
+  // once skipped, every wait is over at once and every animation jumps to its end, so the rest of
+  // the intro runs through before the next frame is drawn
+  const SKIP_ON = ["pointerdown", "keydown", "wheel", "touchmove"];
+  const running = [];
+  let isSkipped = false;
+  let endWaits;
+  const skipped = new Promise((resolve) => { endWaits = resolve; });
+
+  function skip() {
+    isSkipped = true;
+    endWaits();
+    running.forEach((animation) => animation.finish());
   }
+
+  const wait = (ms) => Promise.race([new Promise((resolve) => setTimeout(resolve, ms)), skipped]);
+
+  function animate(el, keyframes, options) {
+    const animation = el.animate(keyframes, options);
+    if (isSkipped) animation.finish();
+    else running.push(animation);
+    return animation.finished;
+  }
+
+  // ---------- the steps ----------
 
   function addSpan(parent, className, text) {
     const span = document.createElement("span");
@@ -41,7 +64,7 @@
   async function typeAndDelete(name, text) {
     const word = addSpan(name, "intro-word", text);
     word.setAttribute("aria-hidden", "true");
-    await typeText(word, { speed: NAME_SPEED * 1.5 });
+    await typeText(word, { speed: NAME_SPEED * 1.5, skip: skipped });
     await wait(HI_HOLD);
 
     // backspace: the caret moves to the letter before
@@ -53,6 +76,38 @@
     }
     word.remove();
     await wait(PAUSE);
+  }
+
+  // phones: "I'm" is typed in the middle, then each letter of the name shoves it to the left, until
+  // it's gone and the name is in the middle. Returns false if the name doesn't fit on one line
+  async function pushIn(name, fullName) {
+    const line = addSpan(name, "intro-name", "");
+    line.setAttribute("aria-hidden", "true");
+    const im = addSpan(line, "intro-im", "I’m ");
+    const whole = addSpan(line, "intro-part", fullName);
+    const width = whole.offsetWidth;
+    if (width > name.offsetWidth + 1) {
+      line.remove();
+      return false;
+    }
+
+    const start = (width + im.offsetWidth) / 2; // puts "I'm" in the middle of the screen
+    line.style.translate = `${start}px`;
+    (await typeText(im, { speed: NAME_SPEED, skip: skipped }))();
+
+    line.style.transition = `translate ${PUSH_TIME}ms ease-out`;
+    im.style.transition = `opacity ${PUSH_TIME}ms linear`;
+    await typeText(whole, {
+      speed: NAME_SPEED,
+      skip: skipped,
+      onLetter(letter) {
+        const typed = (letter.offsetLeft + letter.offsetWidth) / width; // from 0 to 1
+        line.style.translate = `${start * (1 - typed)}px`;
+        im.style.opacity = Math.min(1, Math.max(0, 1 - (typed - 0.2) / 0.5)); // gone before the screen's edge
+      },
+    });
+    await wait(PUSH_TIME + PAUSE);
+    return true;
   }
 
   async function typeName(name) {
@@ -68,12 +123,10 @@
     name.classList.add("is-intro");
     name.style.visibility = "visible";
 
-    if (mobile) {
-      await typeAndDelete(name, "Hi");
-      await typeAndDelete(name, "I am");
-    } else {
-      await typeAndDelete(name, "Hi!");
+    await typeAndDelete(name, "Hi!");
 
+    const pushed = mobile && await pushIn(name, fullName);
+    if (!mobile) {
       // "I'm" hangs off the left of the name, so removing it doesn't move anything
       const line = addSpan(name, "intro-name", "");
       line.setAttribute("aria-hidden", "true");
@@ -85,21 +138,31 @@
       const shift = (last.offsetWidth + im.offsetWidth) / 2;
       line.style.translate = `${shift}px`;
 
-      (await typeText(im, { speed: NAME_SPEED }))();
-      (await typeText(first, { speed: NAME_SPEED }))();
+      (await typeText(im, { speed: NAME_SPEED, skip: skipped }))();
+      (await typeText(first, { speed: NAME_SPEED, skip: skipped }))();
 
       im.style.opacity = 0;
-      im.animate({ opacity: [1, 0] }, { duration: GLIDE_TIME * 0.7 });
+      animate(im, { opacity: [1, 0] }, { duration: GLIDE_TIME * 0.7 });
       line.style.translate = "";
-      const glide = line.animate({ translate: [`${shift}px`, "0px"] },
-                                 { duration: GLIDE_TIME, easing: "cubic-bezier(0.4, 0, 0.2, 1)" });
-      await Promise.all([typeText(last, { speed: NAME_SPEED }), glide.finished]);
+      const glide = animate(line, { translate: [`${shift}px`, "0px"] },
+                            { duration: GLIDE_TIME, easing: "cubic-bezier(0.4, 0, 0.2, 1)" });
+      await Promise.all([typeText(last, { speed: NAME_SPEED, skip: skipped }), glide]);
       await wait(PAUSE);
     }
 
     name.classList.remove("is-intro");
     name.replaceChildren(fullName);
-    if (mobile) await typeLine(name, NAME_SPEED);
+    if (mobile && !pushed) { // very narrow phones, where the name takes two lines: just type it
+      const finish = await typeText(name, { speed: NAME_SPEED, skip: skipped });
+      await wait(PAUSE);
+      finish();
+    }
+  }
+
+  function fadeIn(el) {
+    const opacity = getComputedStyle(el).opacity; // some of these are a little see-through
+    el.style.visibility = "visible";
+    return animate(el, { opacity: [0, opacity] }, { duration: FADE_TIME, easing: "ease-out" });
   }
 
   async function openButton() {
@@ -108,15 +171,16 @@
     button.style.clipPath = caret;
 
     // the letters go in before the button shows, so the label isn't there too early
-    const label = typeText(button.querySelector("[data-magnetic-label]"), { speed: LABEL_SPEED, startAfter: 600 + OPEN_TIME });
+    const label = typeText(button.querySelector("[data-magnetic-label]"),
+                           { speed: LABEL_SPEED, startAfter: BLINK_TIME + OPEN_TIME * 0.6, skip: skipped });
     button.style.visibility = "visible";
 
-    await button.animate({ opacity: [1, 0, 1] }, { duration: 300, iterations: 2, easing: "steps(2, jump-none)" }).finished;
+    await animate(button, { opacity: [1, 0, 1] }, { duration: BLINK_TIME, easing: "steps(2, jump-none)" });
     button.style.clipPath = "";
-    button.animate({ clipPath: [caret, "inset(0px 0px round 23px)"] },
-                   { duration: OPEN_TIME, easing: "cubic-bezier(0.7, 0, 0.2, 1)" });
+    animate(button, { clipPath: [caret, "inset(0px 0px round 23px)"] },
+            { duration: OPEN_TIME, easing: "cubic-bezier(0.7, 0, 0.2, 1)" });
     // a tiny bounce once it's open
-    button.animate({ scale: [1, 1, 1.06, 1], offset: [0, 0.6, 0.8, 1] }, { duration: OPEN_TIME * 1.4 });
+    animate(button, { scale: [1, 1, 1.06, 1], offset: [0, 0.6, 0.8, 1] }, { duration: OPEN_TIME * 1.4 });
 
     const finish = await label;
     await wait(PAUSE * 2);
@@ -125,11 +189,17 @@
 
   async function play() {
     await typeName(hero.querySelector(".hero-name"));
-    await typeLine(hero.querySelector(".hero-role"), ROLE_SPEED);
-    await typeLine(hero.querySelector(".hero-summary"), SUMMARY_SPEED);
+    fadeIn(hero.querySelector(".hero-role"));
+    fadeIn(hero.querySelector(".hero-summary"));
+    await wait(PAUSE * 2);
     await openButton();
   }
 
+  SKIP_ON.forEach((type) => window.addEventListener(type, skip, { passive: true }));
+
   // whatever happens, never leave the page with something hidden
-  play().finally(() => root.classList.remove("home-intro"));
+  play().finally(() => {
+    SKIP_ON.forEach((type) => window.removeEventListener(type, skip));
+    root.classList.remove("home-intro");
+  });
 })();

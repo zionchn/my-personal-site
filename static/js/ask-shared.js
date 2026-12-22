@@ -78,8 +78,9 @@ window.Ask = (function () {
   }
 
   // the input's placeholder as a typewriter: "Ask me anything…" types in, waits with a blinking caret,
-  // deletes itself, then each suggested question does the same, round and round.
-  // start() begins (or restarts) the loop, stop() ends it and puts "Ask me anything…" back
+  // deletes itself, then each suggested question does the same. After one round it rests on
+  // "Ask me anything…", so nothing on the page keeps moving forever.
+  // start() begins (or restarts) the round, stop() ends it and puts "Ask me anything…" back
   const HINT_TYPE = 55;      // per letter, in ms
   const HINT_DELETE = 28;
   const HINT_HOLD = 2300;    // how long a whole line stays up
@@ -96,8 +97,7 @@ window.Ask = (function () {
       const mine = ++run;
       const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
       const stopped = () => mine !== run;
-      for (let i = 0; ; i = (i + 1) % hints.length) {
-        const text = hints[i];
+      for (const text of hints) {
         for (let n = 1; n <= text.length; n++) {
           if (stopped()) return;
           input.placeholder = text.slice(0, n) + CARET;
@@ -118,6 +118,7 @@ window.Ask = (function () {
         input.placeholder = "";
         await pause(HINT_GAP);
       }
+      if (!stopped()) input.placeholder = firstHint;
     }
 
     function stop() {

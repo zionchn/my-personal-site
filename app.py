@@ -46,13 +46,14 @@ def ask_payload():
 
 
 # Processes the year and then my name, instead of hardcoding it in base.html.
-# Every page but About also gets the corner assistant (templates/_assistant.html), which needs the answers
+# Every page but About (it has the full chat) and Contact (a chat of its own, and on phones the robot
+# covered the message box) also gets the corner assistant (templates/_assistant.html), which needs the answers
 @app.context_processor
 def inject_globals():
     data = {
         "current_year": datetime.now().year,
         "site_owner": "Zion Chukwunelo",
-        "show_assistant": request.endpoint not in ("about", None),   # None: error pages
+        "show_assistant": request.endpoint not in ("about", "contact", None),   # None: error pages
         "absolute": absolute,
     }
     if data["show_assistant"]:

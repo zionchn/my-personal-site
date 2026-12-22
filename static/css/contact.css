@@ -11,7 +11,7 @@
     --accent-ring: rgba(var(--text-rgb), 0.06);
     --field-bg: rgba(var(--text-rgb), 0.04);
     --field-border: rgba(var(--text-rgb), 0.18);
-    --field-placeholder: rgba(var(--text-rgb), 0.45);
+    --field-placeholder: var(--text-muted);
     --error: #f97066;
     --success: #47cd89;
     padding: 140px 0 120px;       /* the nav sits on top of the page, so leave room for it */
@@ -199,13 +199,12 @@
     margin-top: 6px;
     margin-left: auto;
     font-size: 0.8125rem;
-    opacity: 0.55;
+    color: var(--text-muted);
     white-space: nowrap;
   }
   
   .char-count.is-over {
     color: var(--error);
-    opacity: 1;
   }
   
   /* ---------- honeypot ---------- */
@@ -417,7 +416,14 @@
 
   .chat-hint {
     font-size: 0.8125rem;
-    opacity: 0.5;
+    color: var(--text-muted);
+  }
+
+  /* touch screens have no Ctrl or ⌘ to press */
+  @media (hover: none) {
+    .chat-hint {
+      display: none;
+    }
   }
 
   .chat-next,

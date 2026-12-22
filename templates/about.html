@@ -6,7 +6,7 @@
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/about.css') }}">
 
-<!--Hides the heading and intro before about-intro.js types them in. Plays once per session-->
+<!--Hides the heading and intro before about-intro.js fades them in. Plays once per session-->
 <script>
     (function () {
         document.documentElement.classList.add("about-js"); // shows the "Ask me" chat, which needs JavaScript
@@ -16,7 +16,6 @@
         if (!played) document.documentElement.classList.add("about-waiting");
     })();
 </script>
-<script src="{{ url_for('static', filename='js/typing.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/about-intro.js') }}" defer onerror="document.documentElement.classList.remove('about-waiting')"></script>
 <script src="{{ url_for('static', filename='js/ask-shared.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/about-ask.js') }}" defer></script>

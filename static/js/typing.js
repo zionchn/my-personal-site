@@ -1,9 +1,11 @@
-// Types out the text that's already inside an element. Used by home-hero.js, section-intros.js,
-// about-intro.js and contact-chat.js.
+// Types out the text that's already inside an element. Used by home-hero.js and contact-chat.js.
 // Every letter is in place from the start, just invisible, so nothing shifts while typing.
-// Resolves when the last letter is in, with a function that takes the caret away
-window.typeText = async function (el, { speed = 75, linePause = 300, startAfter = 0 } = {}) {
-  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// Resolves when the last letter is in, with a function that takes the caret away.
+// skip: a promise. Once it resolves, the rest of the letters come in at once.
+// onLetter: called with each letter as it comes in
+window.typeText = async function (el, { speed = 75, linePause = 300, startAfter = 0, skip = null, onLetter = null } = {}) {
+  const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const wait = (ms) => (skip ? Promise.race([pause(ms), skip]) : pause(ms));
   const original = [...el.childNodes];
 
   const letters = document.createElement("span");
@@ -38,6 +40,7 @@ window.typeText = async function (el, { speed = 75, linePause = 300, startAfter 
     await wait(speed * (0.6 + Math.random() * 0.8) + (newLine ? linePause : 0));
     if (last) last.classList.remove("has-caret");
     span.classList.add("is-typed", "has-caret");
+    onLetter?.(span);
     last = span;
   }
 

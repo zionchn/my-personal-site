@@ -141,6 +141,33 @@
     // A <label for> can't target a contenteditable, so focus it by hand.
     document.getElementById("message-label").addEventListener("click", () => editor.focus());
   
+    /* ---------------------------------------------------------------- draft */
+
+    // What they've typed is kept for the tab until it's sent, so a refresh or a look at another
+    // page doesn't lose it. contact-chat.js remembers which questions were already answered
+    const DRAFT_KEY = "contact-draft";
+
+    function saveDraft() {
+      const draft = { name: nameInput.value, email: emailInput.value, message: editor.innerHTML };
+      try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch {}
+    }
+
+    function clearDraft() {
+      try { sessionStorage.removeItem(DRAFT_KEY); } catch {}
+    }
+
+    try {
+      const draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY));
+      if (draft) {
+        nameInput.value = draft.name;
+        emailInput.value = draft.email;
+        editor.innerHTML = draft.message;
+        updateCount();
+      }
+    } catch {}
+
+    form.addEventListener("input", saveDraft);   // the toolbar's changes count as input too
+
     /* ---------------------------------------------------------- errors/status */
   
     function setError(field, message) {
@@ -218,6 +245,7 @@
           }));
           form.reset();
           editor.innerHTML = "";
+          clearDraft();
           updateCount();
           setStatus("Thanks! Your message is on its way.", "success");
         } else if (data.errors) {

@@ -2,7 +2,6 @@
 // a moment, then my answer comes in.
 // Every question, tapped or typed, goes to the AI (ask_ai.py: RAG over Knowledge-base/about.md).
 // Only if it can't answer do the manual answers in about_data.py (ASK) step in.
-// On a first visit it waits for about-intro.js to finish typing the intro, so the two don't play over each other.
 // The matching, links and AI call live in ask-shared.js, shared with the corner assistant (assistant.js)
 (function () {
   const THINK_MIN = 600;      // shortest time the "…" shows, in ms
@@ -18,7 +17,6 @@
   const chips = ask.querySelector(".ask-chips");
   const form = ask.querySelector(".ask-form");
   const input = ask.querySelector(".ask-input");
-  const root = document.documentElement;
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, calm ? 0 : ms));
   let busy = false;
@@ -145,15 +143,5 @@
     if (!calm && document.activeElement !== input) cycleHints();
   }
 
-  // first visit: about-intro.js says when the intro is typed. Otherwise, or if it never says, show it now
-  if (root.classList.contains("about-waiting")) {
-    document.addEventListener("about:typed", show, { once: true });
-    new MutationObserver((changes, observer) => {
-      if (root.classList.contains("about-waiting")) return;
-      observer.disconnect();
-      show();
-    }).observe(root, { attributes: true, attributeFilter: ["class"] });
-  } else {
-    show();
-  }
+  show();
 })();

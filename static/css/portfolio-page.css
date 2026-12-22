@@ -2,8 +2,8 @@
     padding: 140px 0 120px;                       /* the nav sits on top of the page, so leave room for it */
   }
   
-  /* intro (portfolio-page.js): hidden until typed or thrown in. Opacity, so screen readers still get it */
-  .portfolio-page-intro :is(.page-title, .page-intro):not(.is-typing),
+  /* intro (portfolio-page.js): hidden until faded or thrown in. Opacity, so screen readers still get it */
+  .portfolio-page-intro :is(.page-title, .page-intro):not(.is-shown),
   .portfolio-page-intro :is(.filter-chip, .portfolio-card):not(.is-thrown) {
     opacity: 0;
   }

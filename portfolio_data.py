@@ -19,12 +19,12 @@ CATEGORIES = [
 PROJECTS = [
     {
         "title": "My Portfolio Website",
-        "description": "Developed my portfolio website using HTML, CSS, JavaScript and Python. "
-                       "The purpose of this website is to display relevant information about myself.",
+        "description": "The site you’re on, and the AI assistant that answers for me: a RAG system built with "
+                       "LangChain over a knowledge base I wrote. Claude answers, and OpenAI steps in if it can’t.",
         "url": "https://github.com/zionchn/my-personal-site",
         "image": "assets/images/portfolio-website.webp",
-        "alt": "Screenshot of my portfolio website",
-        "categories": ["fullstack", "python-backend"],
+        "alt": "The AI assistant on my portfolio website, answering a question",
+        "categories": ["ai-ml", "fullstack", "python-backend"],
     },
     {
         "title": "Synthetic Data Generator",
@@ -101,15 +101,21 @@ PROJECTS = [
     },
 ]
 
-# The five pictures on the home page, in the order they're laid out: three on top, two below.
-# title:      has to match a project above, which is where the link comes from
-# dark_image: True makes the arrow in the corner white
+# The five projects on the home page, in the order they're laid out: two on top, three below.
+# Phones only show the first three.
+# title: has to match a project above, which is where the link comes from
+# line:  one short sentence under the title
 FEATURED = [
-    {"title": "My Portfolio Website",     "image": "assets/images/portfolio-website-home.webp"},
-    {"title": "Synthetic Data Generator", "image": "assets/images/synthetic-data-generator.webp"},
-    {"title": "Price Prediction Model",   "image": "assets/images/boston-house-survey.webp"},
-    {"title": "Injective Lounge Website", "image": "assets/images/injective-lounge.webp", "dark_image": True},
-    {"title": "Watermark Placer",         "image": "assets/images/watermark-placer.webp"},
+    {"title": "My Portfolio Website",     "image": "assets/images/portfolio-website-home.webp",
+     "line": "This site, and the RAG assistant that answers for me."},
+    {"title": "Synthetic Data Generator", "image": "assets/images/synthetic-data-generator.webp",
+     "line": "Describe a company and get sample data for it, as CSV or Excel."},
+    {"title": "Price Prediction Model",   "image": "assets/images/boston-house-survey.webp",
+     "line": "Regression models that predict house prices."},
+    {"title": "Injective Lounge Website", "image": "assets/images/injective-lounge.webp",
+     "line": "The official website for Injective Lounge."},
+    {"title": "Watermark Placer",         "image": "assets/images/watermark-placer.webp",
+     "line": "A desktop app that puts your text or logo on photos."},
 ]
 
 _URLS = {p["title"]: p["url"] for p in PROJECTS}

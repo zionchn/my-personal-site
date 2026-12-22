@@ -1,12 +1,10 @@
-// Portfolio page: types the title and the line under it, then throws the filter chips and the
+// Portfolio page: fades the title and the line under it in, and throws the filter chips and the
 // cards in from below the screen. Cards further down are thrown in when they're scrolled to.
 // portfolio.html adds "portfolio-page-intro" to <html> to hide all of it before it's drawn,
 // and leaves it off for visitors who asked for less motion or already saw it this session
 (function () {
-  const TITLE_SPEED = 65;   // average time per letter, in ms
-  const INTRO_SPEED = 18;   // the sentence is long, so it goes faster
-  const PAUSE = 250;        // between the title and the sentence
-  const CARET_LINGER = 900; // the caret keeps blinking this long while things fly in
+  const FADE_TIME = 450;    // the title and the line under it, in ms
+  const LEAD = 180;         // how long they have to themselves before things fly in
 
   const THROW_TIME = 950;   // how long one throw takes, in ms
   const CHIP_GAP = 55;      // time between one chip and the next
@@ -25,10 +23,9 @@
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const random = (min, max) => min + Math.random() * (max - min);
 
-  async function typeLine(el, speed) {
-    const typing = typeText(el, { speed });
-    el.classList.add("is-typing"); // the letters are hidden one by one now, so show the line
-    return typing;
+  function fadeIn(el) {
+    el.classList.add("is-shown");
+    el.animate({ opacity: [0, getComputedStyle(el).opacity] }, { duration: FADE_TIME, easing: "ease-out" });
   }
 
   // flies up from below the bottom of the screen, overshoots a little and settles
@@ -83,11 +80,9 @@
   async function play() {
     try { sessionStorage.setItem("portfolioPageIntroPlayed", "yes"); } catch (e) {}
 
-    const finishTitle = await typeLine(title, TITLE_SPEED);
-    await wait(PAUSE);
-    finishTitle();
-    const finishIntro = await typeLine(intro, INTRO_SPEED);
-    setTimeout(finishIntro, CARET_LINGER);
+    fadeIn(title);
+    fadeIn(intro);
+    await wait(LEAD);
 
     chips.forEach((chip, i) => throwIn(chip, i * CHIP_GAP, 0));
 
@@ -101,7 +96,7 @@
     if (!cards.length) root.classList.remove(CLASS);
     if (waiting.length) {
       window.addEventListener("scroll", queueCheck, { passive: true });
-      queueCheck(); // in case the page was scrolled while the title was typing
+      queueCheck(); // in case the page was scrolled in the meantime
     }
   }
 

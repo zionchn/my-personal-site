@@ -1,7 +1,8 @@
 // Contact page:
 // 1. a live line with my local time and when I'm likely to reply
 // 2. the form as a chat: each question types in, the visitor answers, the answer becomes a bubble
-//    (click it to change it). contact.js still checks and sends the form, this only changes how it looks
+//    (click it to change it). contact.js still checks and sends the form, this only changes how it looks.
+//    After a refresh, the questions already answered are back as bubbles and it carries on from there
 // 3. once sent, the answers break apart and blow away, then a thank-you types in
 (function () {
   const TIMEZONE = "Africa/Lagos"; // my time zone (all of Nigeria, including Abuja, uses this one)
@@ -127,7 +128,7 @@
   }
 
   let readyTyped = false;
-  async function showReady() {
+  async function showReady(focus = true) {
     form.classList.add("is-ready");
     if (!readyTyped) {
       readyTyped = true;
@@ -135,7 +136,7 @@
     } else {
       ready.hidden = false;
     }
-    form.querySelector(".submit").focus({ preventScroll: true });
+    if (focus) form.querySelector(".submit").focus({ preventScroll: true });
     scrollTo(form.querySelector(".submit"));
   }
 
@@ -144,12 +145,15 @@
     ready.hidden = true;
   }
 
-  function answer(s) {
-    const problem = problemWith(s);
-    if (problem) {
-      showProblem(s, problem);
-      return;
-    }
+  // which questions have been answered, for the tab, to go with the draft contact.js keeps
+  const ANSWERED_KEY = "contact-answered";
+  function saveAnswered() {
+    const keys = steps.filter((s) => s.answered).map((s) => s.key);
+    try { sessionStorage.setItem(ANSWERED_KEY, JSON.stringify(keys)); } catch (e) {}
+  }
+
+  // swaps a question's field for a bubble with their answer
+  function settle(s) {
     // read the answer before its field is hidden: a hidden message loses its line breaks
     const value = valueOf(s);
     s.answered = true;
@@ -158,6 +162,16 @@
     s.answerBubble.textContent = value;
     s.answerBubble.setAttribute("aria-label", `Edit your ${s.key}: ${value.slice(0, 80)}`);
     s.answerBubble.hidden = false;
+  }
+
+  function answer(s) {
+    const problem = problemWith(s);
+    if (problem) {
+      showProblem(s, problem);
+      return;
+    }
+    settle(s);
+    saveAnswered();
     if (s.key === "name" && step("message").asked) personalise();
 
     const next = steps.find((other) => !other.answered);
@@ -170,6 +184,7 @@
     s.answered = false;
     s.answerBubble.hidden = true;
     s.el.classList.remove("is-answered");
+    saveAnswered();
     hideReady();
     open(s);
   }
@@ -245,6 +260,7 @@
 
   form.addEventListener("contact:sent", async (e) => {
     const { name, email } = e.detail;
+    try { sessionStorage.removeItem(ANSWERED_KEY); } catch (err) {}
     await blowAway();
     form.classList.add("is-sent");
     doneText.textContent = `Sent! Thanks, ${name}. I’ll reply to ${email} soon.`;
@@ -272,7 +288,25 @@
     ask(steps[0]);
   });
 
-  // start: the first question types in (the name field isn't focused, so the page doesn't jump)
+  // start: bring back what was answered before a refresh, without typing it all again
+  let before = [];
+  try { before = JSON.parse(sessionStorage.getItem(ANSWERED_KEY)) || []; } catch (e) {}
+  for (const s of steps) {
+    if (!before.includes(s.key)) continue;
+    if (s.key === "message") personalise();
+    s.el.classList.add("is-asked", "is-open"); // its field has to be on screen to be read
+    if (problemWith(s)) {
+      s.el.classList.remove("is-asked", "is-open");
+      continue;
+    }
+    s.asked = true;
+    s.question.hidden = false;
+    settle(s);
+  }
+
+  // then the next question types in (its field isn't focused, so the page doesn't jump)
   again.hidden = true;
-  ask(steps[0], false);
+  const first = steps.find((s) => !s.answered);
+  if (first) ask(first, false);
+  else showReady(false);
 })();

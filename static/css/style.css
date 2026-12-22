@@ -6,6 +6,7 @@
     --bg: #171717;
     --text: #f8f8f8;
     --text-rgb: 248, 248, 248;    /* same colour as --text, for rgba() */
+    --text-muted: rgba(var(--text-rgb), 0.66);   /* small print and placeholders: the faintest that's still easy to read in both themes */
     color-scheme: dark;
   }
   
@@ -13,6 +14,7 @@
     --bg: #f8f8f8;
     --text: #171717;
     --text-rgb: 23, 23, 23;
+    --text-muted: rgba(var(--text-rgb), 0.7);
     color-scheme: light;
   }
   
@@ -62,6 +64,34 @@
   main {
     flex: 1;
   }
+
+  main:focus {
+    outline: none;                /* the skip link lands here; it isn't a control */
+  }
+
+  /* one focus ring for the whole site. :where() keeps it weak, so a component can have its own */
+  :where(a, button):focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  /* first thing Tab reaches: jumps past the nav. Off screen until then */
+  .skip-link {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 20;
+    padding: 12px 18px;
+    border-radius: 999px;
+    background: var(--text);
+    color: var(--bg);
+    text-decoration: none;
+  }
+
+  .skip-link:not(:focus) {
+    translate: 0 -200%;
+  }
   
   /* read out by screen readers, but not shown */
   .sr-only {
@@ -77,6 +107,78 @@
   .container {
     width: min(100% - 48px, 1000px);
     margin-inline: auto;
+  }
+  
+  
+  /* ==========================================================================
+     Cursor
+     My own arrow: white in dark mode, black in light mode, each with a thin edge of the other colour so
+     it shows up on any background. Made from cursor.png, which is too big for browsers to use as it is.
+     The numbers after each picture are where its tip is. cursor.js adds the click
+     ========================================================================== */
+
+  html {
+    cursor: url("../assets/icons/cursor-white.png") 2 2, auto;            /* browsers without image-set() here */
+    cursor: image-set(url("../assets/icons/cursor-white.png") 1x, url("../assets/icons/cursor-white-2x.png") 2x) 2 2, auto;
+  }
+
+  html[data-theme="light"] {
+    cursor: url("../assets/icons/cursor-black.png") 2 2, auto;
+    cursor: image-set(url("../assets/icons/cursor-black.png") 1x, url("../assets/icons/cursor-black-2x.png") 2x) 2 2, auto;
+  }
+
+  /* the arrow on everything you can click too, instead of the system's hand. !important because every
+     button's own style asks for the hand */
+  :is(a, button, label, .assistant-nudge):not(:disabled) {
+    cursor: inherit !important;
+  }
+
+  [contenteditable] {
+    cursor: text;                 /* like any other box you type in */
+  }
+
+  /* the click (cursor.js): the real cursor hides while a copy of it presses down and springs back */
+  .is-clicking,
+  .is-clicking * {
+    cursor: none !important;
+  }
+
+  .cursor-arrow,
+  .cursor-rays {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 100;                 /* over everything, like a cursor */
+    pointer-events: none;
+  }
+
+  .cursor-arrow {
+    width: 24px;
+    height: 24px;
+    margin: -2px 0 0 -2px;        /* the tip, not the corner of the picture, goes on the pointer... */
+    transform-origin: 2px 2px;    /* ...and stays there while it shrinks */
+    background: image-set(url("../assets/icons/cursor-white.png") 1x, url("../assets/icons/cursor-white-2x.png") 2x) 0 0 / 24px no-repeat;
+    visibility: hidden;
+  }
+
+  [data-theme="light"] .cursor-arrow {
+    background-image: image-set(url("../assets/icons/cursor-black.png") 1x, url("../assets/icons/cursor-black-2x.png") 2x);
+  }
+
+  .is-clicking .cursor-arrow {
+    visibility: visible;
+  }
+
+  .cursor-rays {
+    width: 48px;
+    height: 48px;
+    margin: -24px 0 0 -24px;
+    color: #fff;
+    mix-blend-mode: difference;   /* dark on light and light on dark, even across the edge of a button */
+  }
+
+  .cursor-rays svg {
+    display: block;
   }
   
   
@@ -118,6 +220,7 @@
   }
   
   .logo-link {
+    display: flex;                /* no gap under the image, so the logo lines up with the links */
     margin-right: auto;           /* pushes everything after the logo to the right */
   }
   
@@ -154,11 +257,13 @@
   }
   
   .nav-links:hover::after,
-  .nav-links:focus-visible::after {
+  .nav-links:focus-visible::after,
+  .nav-links[aria-current="page"]::after {      /* the page you're on keeps its underline */
     transform: scaleX(1);
   }
   
-  /* dark / light toggle */
+  /* sounds on / off, and dark / light */
+  .sound-toggle,
   .theme-toggle {
     display: grid;
     place-items: center;
@@ -174,9 +279,34 @@
     transition: opacity 0.2s ease;
   }
   
+  .sound-toggle:hover,
+  .sound-toggle:focus-visible,
   .theme-toggle:hover,
   .theme-toggle:focus-visible {
     opacity: 1;
+  }
+
+  .sound-toggle {
+    margin-right: -1.75rem;       /* closer to the theme toggle than the nav's usual gap, so they read as a pair */
+  }
+
+  /* sound icon: the waves shrink into the speaker as the X comes out, and back again */
+  .sound-icon-waves,
+  .sound-icon-off {
+    transform-box: view-box;
+    transform-origin: 12px 12px;
+    transition: opacity 0.2s ease, scale 0.3s cubic-bezier(0.5, 1.4, 0.5, 1);
+  }
+
+  .sound-icon-off,
+  :root[data-sound="off"] .sound-icon-waves {
+    opacity: 0;
+    scale: 0.5;
+  }
+
+  :root[data-sound="off"] .sound-icon-off {
+    opacity: 1;
+    scale: 1;
   }
   
   /* theme icon: a sun in dark mode that morphs into a moon in light mode. The sun's rays
@@ -242,7 +372,9 @@
     .theme-icon,
     .theme-icon-body,
     .theme-icon-bite,
-    .theme-icon-rays {
+    .theme-icon-rays,
+    .sound-icon-waves,
+    .sound-icon-off {
       transition: none;
     }
   }
@@ -261,14 +393,14 @@
   }
   
   /* Turns into an X like the LottieFiles "Burger menu" animation: the three lines slide together
-     into one, then two of them spin at different speeds (315° and 225°) and land crossed.
+     into one, then two of them spin by different amounts (135° and 45°) and land crossed.
      Closing plays it backwards: unspin, then slide apart. Slide and spin are separate
      properties (translate, rotate) so each one can wait for the other */
   .nav-toggle {
-    --burger-slide: 0.24s;        /* the two add up to 1.1s */
-    --burger-spin: 0.86s;
+    --burger-slide: 0.11s;        /* the two add up to 0.35s */
+    --burger-spin: 0.24s;
     --burger-slide-ease: cubic-bezier(0.76, 0, 0.83, 1);
-    --burger-spin-ease: cubic-bezier(0.33, 0, 0.67, 1);
+    --burger-spin-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
   }
 
   .nav-toggle span {
@@ -297,8 +429,8 @@
       opacity 0s linear var(--burger-slide);
   }
 
-  .nav-toggle[aria-expanded="true"] span:nth-child(1) { translate: 0 6px; rotate: 315deg; }
-  .nav-toggle[aria-expanded="true"] span:nth-child(2) { rotate: 225deg; }
+  .nav-toggle[aria-expanded="true"] span:nth-child(1) { translate: 0 6px; rotate: 135deg; }
+  .nav-toggle[aria-expanded="true"] span:nth-child(2) { rotate: 45deg; }
   .nav-toggle[aria-expanded="true"] span:nth-child(3) { translate: 0 -6px; opacity: 0; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -368,13 +500,13 @@
   
   .portfolio-heading,
   .tech-stacks-heading {
-    margin: 186px 0 0;            /* 186px below the divider */
+    margin: 104px 0 0;            /* below the divider */
   }
   
-  /* not typed in yet (section-intros.js). Opacity, so screen readers still get it */
-  .portfolio-waiting .portfolio-heading:not(.is-typing),
-  .tech-stacks-waiting .tech-stacks-heading:not(.is-typing),
-  .lets-work-waiting .lets-work-heading:not(.is-typing) {
+  /* not faded in yet (section-intros.js). Opacity, so screen readers still get it */
+  .portfolio-waiting .portfolio-heading,
+  .tech-stacks-waiting .tech-stacks-heading,
+  .lets-work-waiting .lets-work-heading {
     opacity: 0;
   }
   
@@ -412,7 +544,12 @@
     visibility: hidden;
   }
   
-  /* "Hi!" and "I'm Zion Chukwunelo" (or "I am" on phones) are laid over the real name while they play */
+  /* on phones the name starts off to the right and pushes its way in, so don't let the page scroll sideways */
+  .home-intro .hero {
+    overflow-x: clip;
+  }
+  
+  /* "Hi!" and "I'm Zion Chukwunelo" are laid over the real name while they play */
   .hero-name.is-intro {
     position: relative;
   }
@@ -438,7 +575,7 @@
     visibility: hidden;           /* typing.js shows each one when it starts */
   }
   
-  /* letters and caret (typing.js), shared with the about page */
+  /* letters and caret (typing.js), shared with the contact page */
   .type-letter {
     position: relative;
     opacity: 0;
@@ -525,37 +662,61 @@
   
   .portfolio,
   .tech-stacks {
-    padding-bottom: 120px;
+    padding-bottom: 104px;
   }
   
-  /* column widths are the pixel sizes from the 1000px wide Figma layout:
-     528 | 222 | 180 on top, 528 | 444 below (the last one spans the 7px column too) */
+  /* two on top, three below. The top row is 528 | 444 from the 1000px wide Figma layout, the bottom one
+     three equal columns. Both rows share these lines: 1–4 and 5–8 on top, 1–2, 3–6 and 7–8 below */
   .project-collage {
     display: grid;
     grid-template-columns:
-      minmax(0, 528fr) minmax(0, 28fr) minmax(0, 7fr)
-      minmax(0, 222fr) minmax(0, 35fr) minmax(0, 180fr);
-    grid-template-rows: 276fr 35fr 276fr;
-    aspect-ratio: 1000 / 587;
-    margin-top: 101px;
+      minmax(0, 314.67fr) minmax(0, 28fr) minmax(0, 185.33fr) minmax(0, 28fr)
+      minmax(0, 101.33fr) minmax(0, 28fr) minmax(0, 314.67fr);
+    row-gap: 48px;
+    align-items: start;
+    margin-top: 56px;
   }
   
   .portfolio {
     overflow-x: clip;             /* pictures can drift past the edge on phones (project-tiles.js) */
   }
   
+  /* the picture, then the title and its line, with the arrow on their right */
   .project-tile {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 16px;
+    border-radius: 7px;
+    color: inherit;
+    text-decoration: none;
+  }
+  
+  .project-tile:nth-child(1) { grid-area: 1 / 1 / auto / 4; }
+  .project-tile:nth-child(2) { grid-area: 1 / 5 / auto / -1; }
+  .project-tile:nth-child(3) { grid-area: 2 / 1; }
+  .project-tile:nth-child(4) { grid-area: 2 / 3 / auto / 6; }
+  .project-tile:nth-child(5) { grid-area: 2 / 7; }
+  
+  .project-tile-frame {
     position: relative;
-    grid-column: 1;
+    grid-column: 1 / -1;
+    aspect-ratio: 16 / 10;
     overflow: hidden;                             /* the zoom stays inside the frame */
     border-radius: 7px;
     background: rgba(var(--text-rgb), 0.06);      /* placeholder while the image loads */
   }
   
-  .project-tile:nth-child(2) { grid-area: 1 / 4; }
-  .project-tile:nth-child(3) { grid-area: 1 / 6; }
-  .project-tile:nth-child(4) { grid-area: 3 / 1; }
-  .project-tile:nth-child(5) { grid-area: 3 / 3 / auto / -1; }
+  .project-tile:nth-child(1) .project-tile-frame { aspect-ratio: 528 / 276; }
+  .project-tile:nth-child(2) .project-tile-frame { aspect-ratio: 444 / 276; }
+  
+  /* thin outline, so a white screenshot doesn't blend into the light page, or a black one into the dark */
+  .project-tile-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgba(var(--text-rgb), 0.17);
+    border-radius: inherit;
+  }
   
   .project-tile-img {
     display: block;
@@ -564,55 +725,71 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: top;
     transition: transform 0.5s cubic-bezier(0.2, 0, 0.2, 1);
   }
   
-  /* keeps the light strip at the top of this picture behind its arrow */
-  .project-tile:nth-child(5) .project-tile-img {
-    object-position: top;
+  .project-tile-title {
+    margin: 16px 0 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.3;
   }
   
-  /* thin outline: the two small pictures in Figma, and all of them in light mode,
-     where a white screenshot would blend into the page */
-  .project-tile:is(:nth-child(2), :nth-child(3))::after,
-  :root[data-theme="light"] .project-tile::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border: 1px solid rgba(var(--text-rgb), 0.17);
-    border-radius: inherit;
+  .project-tile-line {
+    grid-column: 1;
+    margin: 4px 0 0;
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1.4;
+    text-wrap: balance;           /* no single word left on the second line */
   }
   
   .project-tile-arrow {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    transform: rotate(-135deg);                   /* the icon points down, this makes it ↗ */
+    grid-area: 2 / 2;
+    width: 20px;
+    height: 20px;
+    margin-top: 18px;
+    transition: transform 0.2s ease;
   }
   
-  .project-tile-dark .project-tile-arrow {
-    filter: invert(1);
+  /* while the pictures are still joined in one block, their titles wait (project-tiles.js) */
+  .project-tile :is(.project-tile-title, .project-tile-line, .project-tile-arrow) {
+    transition: opacity 0.4s ease 0.7s, transform 0.2s ease;
+  }
+  
+  .project-collage.is-joined :is(.project-tile-title, .project-tile-line, .project-tile-arrow) {
+    opacity: 0;
+    transition: none;
   }
   
   .project-tile:focus-visible {
     outline: 2px solid var(--text);
-    outline-offset: 3px;
+    outline-offset: 6px;
   }
   
   .project-tile:focus-visible .project-tile-img {
-    transform: scale(1.08);
+    transform: scale(1.04);
+  }
+  
+  .project-tile:focus-visible .project-tile-arrow {
+    transform: translate(3px, -3px);
   }
   
   @media (hover: hover) {
     .project-tile:hover .project-tile-img {
-      transform: scale(1.08);
+      transform: scale(1.04);
+    }
+
+    .project-tile:hover .project-tile-arrow {
+      transform: translate(3px, -3px);
     }
   }
   
 /* "See more" button: the shared .btn pill, centred under the collage */
 .portfolio-more {
   display: flex;
-  margin: 80px auto 0;
+  margin: 72px auto 0;
 }
 
   
@@ -623,7 +800,7 @@
   
   /* one long row; it moves left by exactly one copy of the list, then starts over */
   .tools-marquee {
-    margin-top: 120px;
+    margin-top: 64px;
     overflow: hidden;
     /* the logos fade in and out at the edges */
     mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
@@ -766,16 +943,8 @@
   
   /* ==========================================================================
      Responsive
-     Keep these last, and keep the wider breakpoint above the narrower one.
+     Keep these last.
      ========================================================================== */
-  
-  /* Tablet */
-  @media (max-width: 900px) {
-    .portfolio-heading,
-    .tech-stacks-heading {
-      margin-top: 120px;
-    }
-  }
   
   /* Mobile */
   @media (max-width: 768px) {
@@ -790,6 +959,7 @@
       margin-right: -10px;        /* lines sit flush with the container edge */
     }
   
+    .sound-toggle,
     .theme-toggle {
       margin-right: 0;            /* the hamburger is now the last item */
     }
@@ -864,7 +1034,8 @@
       transition: opacity 0.15s ease, translate 0.15s ease, background-color 0.2s ease;
     }
 
-    .nav-menu .nav-links:hover {
+    .nav-menu .nav-links:hover,
+    .nav-menu .nav-links[aria-current="page"] {
       background: rgba(var(--text-rgb), 0.06);
     }
 
@@ -891,43 +1062,34 @@
       font-size: 1.125rem;
     }
   
-    /* --- portfolio: one column, with the two small pictures side by side --- */
+    /* --- portfolio: one column --- */
     .portfolio-heading,
     .tech-stacks-heading {
-      margin-top: 96px;
+      margin-top: 72px;
+    }
+
+    .portfolio,
+    .tech-stacks {
+      padding-bottom: 80px;
     }
   
     .project-collage {
-      grid-template-columns: minmax(0, 222fr) minmax(0, 180fr);
-      grid-template-rows: none;
-      gap: 12px;
-      aspect-ratio: auto;
-      margin-top: 48px;
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 36px;
+      margin-top: 40px;
     }
   
     .project-tile:nth-child(n) {
-      grid-area: auto / 1 / auto / -1;
-      aspect-ratio: 528 / 276;
+      grid-area: auto;
     }
   
-    .project-tile:nth-child(2) {
-      grid-area: 2 / 1;
-      aspect-ratio: 222 / 276;
-    }
-  
-    .project-tile:nth-child(3) {
-      grid-area: 2 / 2;
-      aspect-ratio: auto;
+    .project-tile:nth-child(n) .project-tile-frame {
+      aspect-ratio: 16 / 9;
     }
   
     /* only the first three on phones */
     .project-tile:nth-child(n + 4) {
       display: none;
-    }
-  
-    .project-tile-arrow {
-      top: 12px;
-      right: 12px;
     }
   
     .portfolio-more {
@@ -936,7 +1098,7 @@
   
     /* --- tools: smaller logos, closer together --- */
     .tools-marquee {
-      margin-top: 72px;
+      margin-top: 48px;
     }
 
     .tools-list {
@@ -979,6 +1141,27 @@
   }
   
   
+  /* Short windows, like a phone on its side: tighter, so the text clears the nav and the button fits.
+     There's no room for the arrow */
+  @media (max-height: 560px) {
+    .hero {
+      padding-block: 88px 24px;
+    }
+
+    .hero-name {
+      margin-bottom: 12px;
+    }
+
+    .hero-summary {
+      margin-bottom: 24px;
+    }
+
+    .scroll-down {
+      display: none;
+    }
+  }
+  
+  
   /* ==========================================================================
      Reduced motion
      ========================================================================== */
@@ -990,7 +1173,8 @@
   
     .portfolio-more,
     .portfolio-more::before,
-    .project-tile-img {
+    .project-tile-img,
+    .project-tile :is(.project-tile-title, .project-tile-line, .project-tile-arrow) {
       transition: none;
     }
   }

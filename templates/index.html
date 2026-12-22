@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 
-<!--Hides the text that home-hero.js and section-intros.js type in, before it's drawn. Each plays once per session-->
+<!--Hides the text that home-hero.js types in and section-intros.js fades in, before it's drawn. Each plays once per session-->
 <script>
     (function () {
         if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
@@ -23,7 +23,7 @@
         <p class="hero-role">Applied AI Engineer</p>
         <h1 class="hero-name">Zion Chukwunelo</h1>
         <p class="hero-summary">Applying Python and AI to build solutions people can actually use.</p>
-        <a href="{{ url_for('contact') }}" class="btn" data-magnetic><span data-magnetic-label>Contact Me</span></a>
+        <a href="{{ url_for('portfolio') }}" class="btn" data-magnetic><span data-magnetic-label>See my work</span></a>
 
         <a href="#portfolio" class="scroll-down" aria-label="Scroll down">
             <img src="{{ url_for('static', filename='assets/icons/arrow-down-rounded.svg') }}" alt="">
@@ -42,14 +42,16 @@
     <div class="container portfolio-inner">
         <div class="main-divider-line"></div>
 
-        <h2 class="portfolio-heading">Portfolio Highlight</h2>
+        <h2 class="portfolio-heading">Portfolio Highlights</h2>
 
-        <!--the pictures and links are in FEATURED, in portfolio_data.py-->
+        <!--the pictures, links and the line under each title are in FEATURED, in portfolio_data.py-->
         <div class="project-collage">
             {% for p in featured %}
-            <a href="{{ p.url }}" class="project-tile{% if p.dark_image %} project-tile-dark{% endif %}" aria-label="{{ p.title }}" target="_blank" rel="noopener noreferrer">
-                <img class="project-tile-img" src="{{ url_for('static', filename=p.image) }}" alt="" loading="lazy">
-                <img class="project-tile-arrow" src="{{ url_for('static', filename='assets/icons/arrow-down-dark.svg') }}" alt="" width="24" height="24">
+            <a href="{{ p.url }}" class="project-tile" target="_blank" rel="noopener noreferrer">
+                <span class="project-tile-frame"><img class="project-tile-img" src="{{ url_for('static', filename=p.image) }}" alt="" loading="lazy"></span>
+                <h3 class="project-tile-title">{{ p.title }}</h3>
+                <p class="project-tile-line">{{ p.line }}</p>
+                <svg class="project-tile-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
             </a>
             {% endfor %}
         </div>
@@ -95,7 +97,7 @@
         <div class="main-divider-line"></div>
 
         <h2 class="lets-work-heading">Let’s work together!</h2>
-        <a href="{{ url_for('contact') }}" class="btn" data-magnetic><span data-magnetic-label>Contact Me</span></a>
+        <a href="{{ url_for('contact') }}" class="btn" data-magnetic><span data-magnetic-label>Contact me</span></a>
     </div>
 </section>
 

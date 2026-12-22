@@ -1,5 +1,6 @@
 // Home page: the project pictures start out joined into one block. When the visitor
-// scrolls to them they drift apart, each in its own random way, into their places in the layout.
+// scrolls to them they drift apart, each in its own random way, into their places in the layout,
+// and their titles fade in underneath.
 // Plays once per session, and not for visitors who asked for less motion
 (function () {
   const HOLD = 450;         // how long they stay joined once they're on screen, in ms
@@ -14,14 +15,14 @@
   if (!collage || !window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
   try { if (sessionStorage.getItem(KEY) === "yes") return; } catch (e) {}
 
-  let tiles = [];
+  let tiles = []; // the pictures' frames; the titles under them stay put
   const around = (max) => (Math.random() * 2 - 1) * max; // random, from -max to max
   let joined = []; // for each tile: how to move and stretch it so the gaps close
 
   function join() {
     tiles.forEach((tile) => { tile.style.transform = tile.style.borderRadius = ""; });
     // phones only show the first few, so leave out the hidden ones
-    tiles = [...collage.children].filter((tile) => tile.offsetWidth > 0);
+    tiles = [...collage.querySelectorAll(".project-tile-frame")].filter((tile) => tile.offsetWidth > 0);
     const box = collage.getBoundingClientRect();
     const rects = tiles.map((tile) => tile.getBoundingClientRect());
 
@@ -33,9 +34,9 @@
       else rows.push({ top: rect.top, height: rect.height, items: [i] });
     });
 
-    // stretch every row and tile just enough to fill the collage with no gaps
-    const scaleY = box.height / rows.reduce((sum, row) => sum + row.height, 0);
-    let y = box.top;
+    // stack the rows in the middle of the collage, and stretch the tiles just enough to close the gaps
+    // between them. No stretching downwards: there's a title under each one, so it'd show
+    let y = box.top + (box.height - rows.reduce((sum, row) => sum + row.height, 0)) / 2;
     for (const row of rows) {
       const scaleX = box.width / row.items.reduce((sum, i) => sum + rects[i].width, 0);
       let x = box.left;
@@ -44,14 +45,14 @@
         const width = rect.width * scaleX;
         joined[i] = {
           x: x + width / 2 - (rect.left + rect.width / 2),
-          y: y + (row.height * scaleY) / 2 - (rect.top + rect.height / 2),
+          y: y + row.height / 2 - (rect.top + rect.height / 2),
           // 1px extra, so no hairline shows between them
           scaleX: (width + 1) / rect.width,
-          scaleY: (row.height * scaleY + 1) / rect.height,
+          scaleY: (row.height + 1) / rect.height,
         };
         x += width;
       }
-      y += row.height * scaleY;
+      y += row.height;
     }
     tiles.forEach((tile, i) => {
       tile.style.transform = toTransform(joined[i]);
@@ -64,6 +65,7 @@
   }
 
   function open() {
+    collage.classList.remove("is-joined"); // the titles come in (style.css)
     tiles.forEach((tile, i) => {
       const from = joined[i];
       const detour = {
@@ -89,6 +91,7 @@
 
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+  collage.classList.add("is-joined");
   join();
   window.addEventListener("resize", join);
 
@@ -98,7 +101,7 @@
     try { sessionStorage.setItem(KEY, "yes"); } catch (e) {}
 
     // don't open empty boxes: give the pictures a moment to load
-    const pictures = tiles.map((tile) => tile.querySelector(".project-tile-img"));
+    const pictures = tiles.map((tile) => tile.querySelector("img"));
     await Promise.race([Promise.allSettled(pictures.map((img) => img.decode())), wait(2500)]);
     await wait(HOLD);
 

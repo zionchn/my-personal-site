@@ -31,22 +31,35 @@
     <!--Sets saved theme before page loads, no black flash will be seen by peeps with white mode-->
     <script>
         (function () {
-          var theme = "dark";
-          try { theme = localStorage.getItem("theme") || "dark"; } catch (e) {}
+          var theme = null;
+          try { theme = localStorage.getItem("theme"); } catch (e) {}
+          // nothing chosen yet: go by their system
+          if (!theme) theme = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
           document.documentElement.setAttribute("data-theme", theme);
+          // same for the speaker button, if they've turned the sounds off
+          try { if (localStorage.getItem("sound") === "off") document.documentElement.dataset.sound = "off"; } catch (e) {}
         })();
       </script>
 </head>
 <body>
+    <a class="skip-link" href="#main">Skip to content</a>
     <nav>
         <div class="container nav-inner">
             <a href="{{ url_for('home') }}" class="logo-link"><img src="{{ url_for('static', filename='assets/images/logo.svg') }}" alt="Zion Chukwunelo, home" class="header-logo"></a>
             <div class="nav-menu" id="nav-menu">
-                <a href="{{ url_for('portfolio') }}" class="nav-links">Portfolio</a>
-                <a href="{{ url_for('about') }}" class="nav-links">About</a>
-                <a href="{{ url_for('contact') }}" class="nav-links">Contact</a>
+                {% for page, label in [("portfolio", "Portfolio"), ("about", "About"), ("contact", "Contact")] %}
+                <a href="{{ url_for(page) }}" class="nav-links"{% if request.endpoint == page %} aria-current="page"{% endif %}>{{ label }}</a>
+                {% endfor %}
             </div>
 
+            <button id="sound-toggle" class="sound-toggle" type="button" aria-label="Turn sounds off">
+                <!-- a speaker: its waves turn into an X when the sounds are off (see "sound icon" in style.css) -->
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M11 5 6.5 8.5H3v7h3.5L11 19z" fill="currentColor"/>
+                    <g class="sound-icon-waves"><path d="M15 9a4.2 4.2 0 0 1 0 6"/><path d="M18 6a8.5 8.5 0 0 1 0 12"/></g>
+                    <g class="sound-icon-off"><path d="m15.5 9.5 5 5"/><path d="m20.5 9.5-5 5"/></g>
+                </svg>
+            </button>
             <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to light mode">
                 <!-- one icon that morphs: a sun in dark mode, a moon in light mode (see "theme icon" in style.css) -->
                 <svg class="theme-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
@@ -69,7 +82,7 @@
         </div>
     </nav>
 
-    <main>
+    <main id="main" tabindex="-1">
         {% block content %}{% endblock %}
     </main>
 
@@ -85,11 +98,13 @@
         </div>
     </footer>
 
-    <!--corner assistant: every page except About, which has the full chat-->
+    <!--corner assistant: not on About, which has the full chat, or Contact, which is a chat of its own-->
     {% if show_assistant %}{% include "_assistant.html" %}{% endif %}
 
     <script src="{{ url_for('static', filename='js/theme.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/nav.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/sound.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/cursor.js') }}" defer></script>
     {% if show_assistant %}
     <script src="{{ url_for('static', filename='js/ask-shared.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/assistant.js') }}" defer></script>

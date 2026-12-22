@@ -4,11 +4,11 @@ My personal site: who I am, what I've built, and a way to reach me. It's a small
 
 **Pages**
 
-- **Home:** a typed-in intro, a collage of featured projects that drift into place as you scroll, and a looping row of the tools I use.
+- **Home:** a short typed-in intro, featured projects whose pictures drift into place as you scroll, and a looping row of the tools I use.
 - **Portfolio:** every project and certificate, with filters by category.
 - **About:** a short intro and a full "Ask me anything" chat that answers as me.
 - **Contact:** the contact form, presented as a chat, with my local time and when I'm likely to reply.
-- **Everywhere else:** a robot in the corner opens the same AI chat in a small panel.
+- **Home and Portfolio:** a robot in the corner opens the same AI chat in a small panel.
 
 ---
 
@@ -47,16 +47,16 @@ My personal site: who I am, what I've built, and a way to reach me. It's a small
 | **View Transitions API** | The animated switch between light and dark mode. |
 | **IntersectionObserver** | Starts section animations when they scroll into view. |
 | **Web Speech API** | Voice input in both chats: speak a question and it's typed and sent. |
-| **Web Audio API** | The soft "bloop" when the assistant first says "Ask me anything", generated in the browser with no sound file. |
+| **Web Audio API** | The tick when the cursor clicks, and the soft "bloop" when the assistant first says "Ask me anything". Both are generated in the browser, with no sound files. |
 | **lottie-web** (5.13, SVG build) | Plays the animated robot in the corner. |
-| **sessionStorage** | Remembers the corner chat between pages, and which intros have already played this visit. |
+| **sessionStorage** | Remembers the corner chat between pages, a half-written contact message, and which intros have already played this visit. |
 | **Cabin** (Google Fonts) | The site's typeface. |
 
 ### Assets and design
 
 | Tool | What it's used for |
 | --- | --- |
-| **Figma** | Laying out the pages. The home collage keeps the exact column widths from the Figma file. |
+| **Figma** | Laying out the pages. The top row of the home collage keeps the column widths from the Figma file. |
 | **LottieFiles** | The robot animation, "Ai Robot Vector Art" by Abdul Latif (Lottie Simple License). |
 | **Simple Icons** | The logos in the tools row. |
 | **WebP** | Every project image: resized to at most 1200px wide and compressed. |
@@ -135,7 +135,7 @@ Projects are in `portfolio_data.py` and the chat's manual answers are in `about_
 
 ### Two chats, one brain
 
-The About page has the full chat, and every other page has a robot in the corner that opens a smaller one. Both send every question to the same endpoint and share the same code, so they always answer the same way. The corner chat keeps the conversation as you move between pages, and a refresh starts it fresh.
+The About page has the full chat, and the home and portfolio pages have a robot in the corner that opens a smaller one. The contact page has neither: it's a chat of its own, and on phones the robot covered the message box. Both send every question to the same endpoint and share the same code, so they always answer the same way. The corner chat keeps the conversation as you move between pages, and a refresh starts it fresh.
 
 ### The contact form
 
@@ -143,17 +143,21 @@ The About page has the full chat, and every other page has a robot in the corner
 - **Spam protection.** A hidden honeypot field catches bots, and there's a limit of 5 messages per 10 minutes per visitor.
 - **Safe formatting.** The message editor allows bold, lists and links. On the server, nh3 strips everything else before it's emailed.
 - **Reply goes to them.** The email's reply-to is the visitor, so hitting Reply answers them directly.
+- **Nothing lost.** A half-written message survives a refresh or a look at another page. It's kept in the visitor's own tab and cleared once it's sent.
 
 ### Motion that respects people
 
-- **Typing without jumps.** Every typed-in heading has its letters in place from the start, just invisible, so nothing shifts while it types.
+- **One big moment.** Only the home intro types itself in. It takes about 4 seconds, and a click, a scroll or a key press skips it. Other headings just fade in.
+- **A cursor of its own.** The arrow follows the theme, presses down when it clicks and flicks a few rays from its tip, with a soft tick. It's still the browser's own cursor the rest of the time, so it never lags behind the mouse.
+- **Sound is optional.** The speaker button in the nav turns every sound off, and the choice is remembered.
+- **Typing without jumps.** Typed-in text has its letters in place from the start, just invisible, so nothing shifts while it types.
 - **Once per visit.** Intros play once per session. Coming back to a page shows it straight away.
-- **Reduced motion.** Visitors who ask their system for less motion get no intros, no drifting collage and a still robot.
+- **Reduced motion.** Visitors who ask their system for less motion get no intros, no drifting collage, no click animation and a still robot.
 - **A gentle nudge.** "Ask me anything" pops out of the robot every 10 seconds, at most 3 times per visit, and stops once the chat has been opened.
 
 ### Light and dark mode
 
-Dark is the default. The saved theme is applied by a tiny script in the `<head>` before anything is drawn, so light-mode visitors never see a dark flash. Colours come from a few CSS variables, so both themes stay black and white and every component follows automatically.
+The site follows the visitor's system until they pick a theme with the button, and then remembers their choice. The theme is applied by a tiny script in the `<head>` before anything is drawn, so light-mode visitors never see a dark flash. Colours come from a few CSS variables, so both themes stay black and white and every component follows automatically.
 
 ### Performance
 
