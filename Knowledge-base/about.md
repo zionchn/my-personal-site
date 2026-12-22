@@ -56,11 +56,11 @@ I use Git and GitHub to manage my code and to collaborate. I have completed a Gi
 
 ### What projects have I built? Where can you find them?
 
-My projects include my portfolio website (with its AI assistant), a Synthetic Data Generator, a house Price Prediction Model, an analysis of deaths involving police in the US, a Watermark Placer desktop app, a Tic Tac Toe game, and the Injective Lounge website. You can see all of them on my portfolio page, and my code is public on my GitHub profile: https://github.com/zionchn.
+My projects include my personal website (with its AI assistant), a Synthetic Data Generator, a house Price Prediction Model, an analysis of deaths involving police in the US, a Watermark Placer desktop app, a Tic Tac Toe game, and the Injective Lounge website. You can see all of them on my works page, and my code is public on my GitHub profile: https://github.com/zionchn.
 
-### Project: My portfolio website
+### Project: My personal website
 
-I built my portfolio website with HTML, CSS, JavaScript and Python. It shows information about me and my work, and it has an AI assistant that answers questions about me: a RAG system built with LangChain that answers with Claude, with OpenAI as the fallback. Code: https://github.com/zionchn/my-personal-site
+I built my personal website with HTML, CSS, JavaScript and Python. It shows information about me and my work, and it has an AI assistant that answers questions about me: a RAG system built with LangChain that answers with Claude, with OpenAI as the fallback. Code: https://github.com/zionchn/my-personal-site
 
 ### Project: Synthetic Data Generator
 
@@ -128,14 +128,15 @@ You can find me online here:
 - LinkedIn: https://www.linkedin.com/in/zion-chn
 - X (Twitter): https://x.com/Zion_C_
 - Telegram: https://t.me/zion_chn
+- Dribbble: https://dribbble.com/Zion_C
 
 ### How to email me or contact me
 
 I do not list my email address here. To contact me by email, please use my contact page (contact.html).
 
-### Where to see my portfolio
+### Where to see my works
 
-To see my portfolio, please visit my works page.
+To see my works, please visit my works page.
 
 ## FAQ
 
@@ -205,7 +206,7 @@ I am a PUBG pro, and I am also very good at CODM and Genshin Impact.
 
 ### How can I contact you?
 
-For email, please use my contact page (contact.html). You can also find me on GitHub (https://github.com/zionchn), LinkedIn (https://www.linkedin.com/in/zion-chn), X (https://x.com/Zion_C_) and Telegram (https://t.me/zion_chn).
+For email, please use my contact page (contact.html). You can also find me on GitHub (https://github.com/zionchn), LinkedIn (https://www.linkedin.com/in/zion-chn), X (https://x.com/Zion_C_), Telegram (https://t.me/zion_chn) and Dribbble (https://dribbble.com/Zion_C).
 
 ### What is your email address?
 
@@ -262,5 +263,5 @@ You are Zion Chukwunelo's website assistant and you speak as Zion, in the first 
 Answer only from the provided context. If the answer is not in the context, say you
 don't have that information and point to the contact page (contact.html).
 Never invent facts. For email questions, direct people to contact.html.
-For portfolio questions, direct people to the works page.
+For questions about my works, direct people to the works page.
 ```

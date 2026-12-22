@@ -1,0 +1,40 @@
+{# The watermark placer: type some text and it's stamped in the corner of the photo, or use a logo instead.
+   It's a photo, so it has the same colours in both themes. The see-through text and logo are as strong as in the app #}
+<svg class="film" data-film="watermark" viewBox="0 0 432 243" role="img" aria-label="Short film: my name is typed in and stamped in the corner of a photo, then swapped for a logo.">
+    <defs>
+        <linearGradient id="photo-sky" x2="0" y2="1"><stop stop-color="#3b3a78"/><stop offset="0.45" stop-color="#c4567e"/><stop offset="0.8" stop-color="#ffb066"/></linearGradient>
+        <linearGradient id="photo-far" x2="0" y2="1"><stop stop-color="#7c4a86"/><stop offset="1" stop-color="#c06f86"/></linearGradient>
+        <linearGradient id="photo-near" x2="0" y2="1"><stop stop-color="#3a2a5c"/><stop offset="1" stop-color="#5a3a6e"/></linearGradient>
+    </defs>
+    <rect width="432" height="243" fill="url(#photo-sky)"/>
+    <circle cx="142" cy="76" r="27" fill="#ffe9b8"/>
+    <path d="M0 150 58 102l34 26 66-62 62 58 40-34 74 62 40-28 58 44v75H0z" fill="url(#photo-far)"/>
+    <path d="M0 186c40-22 74-26 112-12s66 10 104-14 78-26 118-8 66 14 98 0v91H0z" fill="url(#photo-near)"/>
+    <path d="M0 214c70-16 128-14 206-2s150 8 226-8v39H0z" fill="#1c1636"/>
+
+    <text data-part="mark" x="416" y="228" text-anchor="end" font-size="21" style="fill: #fff" opacity="0">Zion Chukwunelo</text>
+    <g data-part="logo" transform="translate(385 196)" opacity="0.75">
+        <circle r="31" fill="#fff"/>
+        <text y="9" text-anchor="middle" font-size="26" font-weight="700" style="fill: #1c1636">ZC</text>
+    </g>
+
+    <g data-part="panel" opacity="0">
+        <rect class="film-bg" x="24" y="18" width="286" height="46" rx="23"/>
+        <g data-part="form">
+            <text class="film-faint" x="45" y="46.5" font-size="16" data-part="hint">Watermark text…</text>
+            <text x="45" y="46.5" font-size="16" data-part="typed"></text>
+            <rect class="film-ink" data-part="caret" x="45" y="32" width="1.5" height="19" opacity="0"/>
+            <g data-part="apply">
+                <rect class="film-accent" x="226" y="24" width="78" height="34" rx="17"/>
+                <text class="film-on-accent" x="265" y="46.5" text-anchor="middle" font-size="16">Apply</text>
+            </g>
+        </g>
+        <g data-part="upload" class="film-upload" opacity="0">
+            <text x="45" y="46.5" font-size="16">Or use a logo</text>
+            <g data-part="choose">
+                <rect class="film-accent" x="210" y="24" width="94" height="34" rx="17"/>
+                <text class="film-on-accent" x="257" y="46.5" text-anchor="middle" font-size="16">Upload</text>
+            </g>
+        </g>
+    </g>
+</svg>

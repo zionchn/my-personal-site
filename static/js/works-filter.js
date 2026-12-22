@@ -10,8 +10,8 @@
     const TILT = 2.5;       // most a new card is tilted as it comes in, in degrees
 
     const chips = [...document.querySelectorAll(".filter-chip")];
-    const cards = [...document.querySelectorAll(".portfolio-card")];
-    const empty = document.getElementById("portfolio-empty");
+    const cards = [...document.querySelectorAll(".works-card")];
+    const empty = document.getElementById("works-empty");
     const status = document.getElementById("filter-status");
     if (!chips.length) return;
 
@@ -53,8 +53,8 @@
 
     async function animateTo(key) {
       const myRun = ++run;
-      // during the page intro (portfolio-page.js), cards it hasn't thrown in yet count as new
-      const introOn = document.documentElement.classList.contains("portfolio-page-intro");
+      // during the page intro (works-page.js), cards it hasn't thrown in yet count as new
+      const introOn = document.documentElement.classList.contains("works-page-intro");
       const isOut = (card) => card.hidden || (introOn && !card.classList.contains("is-thrown"));
       const leaving = cards.filter((card) => !isOut(card) && !matches(card, key));
 
@@ -100,7 +100,7 @@
       // 3. the new cards are thrown up into place, overshoot a little and settle
       let batch = 0;
       entering.forEach((card) => {
-        card.classList.add("is-thrown"); // the page intro (portfolio-page.js) may still be hiding it
+        card.classList.add("is-thrown"); // the page intro (works-page.js) may still be hiding it
         if (!onScreen(card)) return;
         const tilt = TILT * (Math.random() < 0.5 ? -1 : 1) * (0.5 + Math.random() * 0.5);
         card.animate([

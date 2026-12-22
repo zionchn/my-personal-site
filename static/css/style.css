@@ -606,7 +606,8 @@
   }
   
   /* section headings: shared look, each section sets its own top margin */
-  .portfolio-heading,
+  .works-heading,
+  .about-brief-heading,
   .tech-stacks-heading,
   .lets-work-heading {
     text-align: center;
@@ -615,13 +616,15 @@
     opacity: 0.8;
   }
   
-  .portfolio-heading,
+  .works-heading,
+  .about-brief-heading,
   .tech-stacks-heading {
     margin: 104px 0 0;            /* below the divider */
   }
   
   /* not faded in yet (section-intros.js). Opacity, so screen readers still get it */
-  .portfolio-waiting .portfolio-heading,
+  .works-waiting .works-heading,
+  .about-brief-waiting .about-brief-heading,
   .tech-stacks-waiting .tech-stacks-heading,
   .lets-work-waiting .lets-work-heading {
     opacity: 0;
@@ -774,141 +777,67 @@
   
   
   /* ==========================================================================
-     Portfolio: project pictures
+     Works: the strip of projects itself is in works-strip.css
      ========================================================================== */
   
-  .portfolio,
+  .works,
+  .about-brief,
   .tech-stacks {
     padding-bottom: 104px;
   }
   
-  /* two on top, three below. The top row is 528 | 444 from the 1000px wide Figma layout, the bottom one
-     three equal columns. Both rows share these lines: 1–4 and 5–8 on top, 1–2, 3–6 and 7–8 below */
-  .project-collage {
-    display: grid;
-    grid-template-columns:
-      minmax(0, 314.67fr) minmax(0, 28fr) minmax(0, 185.33fr) minmax(0, 28fr)
-      minmax(0, 101.33fr) minmax(0, 28fr) minmax(0, 314.67fr);
-    row-gap: 48px;
-    align-items: start;
-    margin-top: 56px;
+  
+  
+  /* ==========================================================================
+     About me, briefly
+     ========================================================================== */
+  
+  .about-brief {
+    text-align: center;           /* the heading, the clock and the button; the text itself reads from the left */
   }
   
-  .portfolio {
-    overflow-x: clip;             /* pictures can drift past the edge on phones (project-tiles.js) */
-  }
-  
-  /* the picture, then the title and its line, with the arrow on their right */
-  .project-tile {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 16px;
-    border-radius: 7px;
-    color: inherit;
-    text-decoration: none;
-  }
-  
-  .project-tile:nth-child(1) { grid-area: 1 / 1 / auto / 4; }
-  .project-tile:nth-child(2) { grid-area: 1 / 5 / auto / -1; }
-  .project-tile:nth-child(3) { grid-area: 2 / 1; }
-  .project-tile:nth-child(4) { grid-area: 2 / 3 / auto / 6; }
-  .project-tile:nth-child(5) { grid-area: 2 / 7; }
-  
-  .project-tile-frame {
-    position: relative;
-    grid-column: 1 / -1;
-    aspect-ratio: 16 / 10;
-    overflow: hidden;                             /* the zoom stays inside the frame */
-    border-radius: 7px;
-    background: rgba(var(--text-rgb), 0.06);      /* placeholder while the image loads */
-  }
-  
-  .project-tile:nth-child(1) .project-tile-frame { aspect-ratio: 528 / 276; }
-  .project-tile:nth-child(2) .project-tile-frame { aspect-ratio: 444 / 276; }
-  
-  /* thin outline, so a white screenshot doesn't blend into the light page, or a black one into the dark */
-  .project-tile-frame::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border: 1px solid rgba(var(--text-rgb), 0.17);
-    border-radius: inherit;
-  }
-  
-  .project-tile-img {
-    display: block;
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: top;
-    transition: transform 0.5s cubic-bezier(0.2, 0, 0.2, 1);
-  }
-  
-  .project-tile-title {
-    margin: 16px 0 0;
-    font-size: 1.125rem;
-    font-weight: 600;
-    line-height: 1.3;
-  }
-  
-  .project-tile-line {
-    grid-column: 1;
-    margin: 4px 0 0;
+  .about-brief-clock:not([hidden]) {
+    justify-content: center;
+    margin: 12px 0 0;
     color: var(--text-muted);
-    font-size: 1rem;
-    line-height: 1.4;
-    text-wrap: balance;           /* no single word left on the second line */
+    font-size: 0.875rem;
   }
   
-  .project-tile-arrow {
-    grid-area: 2 / 2;
-    width: 20px;
-    height: 20px;
-    margin-top: 18px;
-    transition: transform 0.2s ease;
+  .about-brief-text {
+    max-width: 545px;
+    margin: 56px auto 0;
+    text-align: left;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    text-wrap: pretty;
   }
   
-  /* while the pictures are still joined in one block, their titles wait (project-tiles.js) */
-  .project-tile :is(.project-tile-title, .project-tile-line, .project-tile-arrow) {
-    transition: opacity 0.4s ease 0.7s, transform 0.2s ease;
+  .about-brief-text p {
+    margin: 24px 0 0;
   }
   
-  .project-collage.is-joined :is(.project-tile-title, .project-tile-line, .project-tile-arrow) {
-    opacity: 0;
-    transition: none;
+  .about-brief-text .about-brief-lead {
+    margin: 0 0 32px;
+    font-size: 1.375rem;
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
   }
   
-  .project-tile:focus-visible {
-    outline: 2px solid var(--text);
-    outline-offset: 6px;
+  /* about-brief.js: dim until you've scrolled that far */
+  .about-word {
+    opacity: 0.2;
+    transition: opacity 0.35s ease;
   }
   
-  .project-tile:focus-visible .project-tile-img {
-    transform: scale(1.04);
+  .about-word.is-read {
+    opacity: 1;
   }
   
-  .project-tile:focus-visible .project-tile-arrow {
-    transform: translate(3px, -3px);
+  .about-brief .btn {
+    margin-top: 48px;
   }
   
-  @media (hover: hover) {
-    .project-tile:hover .project-tile-img {
-      transform: scale(1.04);
-    }
-
-    .project-tile:hover .project-tile-arrow {
-      transform: translate(3px, -3px);
-    }
-  }
-  
-/* "See more" button: the shared .btn pill, centred under the collage */
-.portfolio-more {
-  display: flex;
-  margin: 72px auto 0;
-}
-
   
   
   /* ==========================================================================
@@ -1022,7 +951,7 @@
      ========================================================================== */
   
   .site-footer {
-    padding-bottom: 64px;
+    padding-bottom: 36px;
   }
   
   .footer-inner {
@@ -1035,19 +964,19 @@
   
   .footer-copy {
     margin: 0;
-    font-size: 1rem;
+    font-size: 0.9375rem;         /* same as the nav links */
     opacity: 0.7;
   }
   
   .footer-links {
     display: flex;
-    gap: 26px;
+    margin-right: -10px;          /* lines the last icon up with the edge of the page, not its padding */
   }
   
   .footer-links a {
+    display: flex;
+    padding: 14px 10px;           /* easy to tap: 36 by 44px with the icon */
     color: inherit;
-    text-decoration: none;
-    font-size: 1rem;
     opacity: 0.7;
     transition: opacity 0.2s ease;
   }
@@ -1262,38 +1191,32 @@
       font-size: 1rem;
     }
   
-    /* --- portfolio: one column --- */
-    .portfolio-heading,
+    /* --- sections: closer together --- */
+    .works-heading,
+    .about-brief-heading,
     .tech-stacks-heading {
       margin-top: 72px;
     }
 
-    .portfolio,
+    .works,
+    .about-brief,
     .tech-stacks {
       padding-bottom: 80px;
     }
-  
-    .project-collage {
-      grid-template-columns: minmax(0, 1fr);
-      row-gap: 36px;
+
+    /* --- about me --- */
+    .about-brief-text {
       margin-top: 40px;
+      font-size: 0.9375rem;
     }
-  
-    .project-tile:nth-child(n) {
-      grid-area: auto;
+
+    .about-brief-text .about-brief-lead {
+      margin-bottom: 28px;
+      font-size: 1.1875rem;
     }
-  
-    .project-tile:nth-child(n) .project-tile-frame {
-      aspect-ratio: 16 / 9;
-    }
-  
-    /* only the first three on phones */
-    .project-tile:nth-child(n + 4) {
-      display: none;
-    }
-  
-    .portfolio-more {
-      margin-top: 48px;
+
+    .about-brief .btn {
+      margin-top: 40px;
     }
   
     /* --- tools: smaller logos, closer together --- */
@@ -1332,11 +1255,7 @@
     }
   
     .footer-links {
-      gap: 20px;
-    }
-  
-    .footer-links a {
-      padding-block: 12px;        /* bigger tap target */
+      margin-right: 0;
     }
   }
   
@@ -1377,13 +1296,6 @@
     .nav-menu.is-open :is(.nav-links, .menu-foot) {
       transform: none;            /* the phone menu just appears */
       translate: none;
-      transition: none;
-    }
-  
-    .portfolio-more,
-    .portfolio-more::before,
-    .project-tile-img,
-    .project-tile :is(.project-tile-title, .project-tile-line, .project-tile-arrow) {
       transition: none;
     }
   }

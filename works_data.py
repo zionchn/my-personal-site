@@ -1,4 +1,4 @@
-"""Projects and filter categories for the portfolio page.
+"""Projects and filter categories for the works page.
 
 To add a project, add a dict to PROJECTS. To add a filter, add a dict to CATEGORIES.
 Each project lists the category keys it belongs to, and the tags on its card are
@@ -18,12 +18,12 @@ CATEGORIES = [
 
 PROJECTS = [
     {
-        "title": "My Portfolio Website",
+        "title": "My Personal Website",
         "description": "The site you’re on, and the AI assistant that answers for me: a RAG system built with "
                        "LangChain over a knowledge base I wrote. Claude answers, and OpenAI steps in if it can’t.",
         "url": "https://github.com/zionchn/my-personal-site",
-        "image": "assets/images/portfolio-website.webp",
-        "alt": "The AI assistant on my portfolio website, answering a question",
+        "image": "assets/images/works-website.webp",
+        "alt": "The AI assistant on my personal website, answering a question",
         "categories": ["ai-ml", "fullstack", "python-backend"],
     },
     {
@@ -101,30 +101,35 @@ PROJECTS = [
     },
 ]
 
-# The five projects on the home page, in the order they're laid out: two on top, three below.
-# Phones only show the first three.
-# title: has to match a project above, which is where the link comes from
-# line:  one short sentence under the title
-FEATURED = [
-    {"title": "My Portfolio Website",     "image": "assets/images/portfolio-website-home.webp",
-     "line": "This site, and the RAG assistant that answers for me."},
-    {"title": "Synthetic Data Generator", "image": "assets/images/synthetic-data-generator.webp",
-     "line": "Describe a company and get sample data for it, as CSV or Excel."},
-    {"title": "Price Prediction Model",   "image": "assets/images/boston-house-survey.webp",
-     "line": "Regression models that predict house prices."},
-    {"title": "Injective Lounge Website", "image": "assets/images/injective-lounge.webp",
-     "line": "The official website for Injective Lounge."},
-    {"title": "Watermark Placer",         "image": "assets/images/watermark-placer.webp",
-     "line": "A desktop app that puts your text or logo on photos."},
-]
-
-_URLS = {p["title"]: p["url"] for p in PROJECTS}
-for _featured in FEATURED:
-    _featured["url"] = _URLS[_featured["title"]]
-
 # A typo like "ai-ml " or "aiml" would silently hide a project from its filter, so fail loudly instead.
 _KEYS = {c["key"] for c in CATEGORIES}
 for _project in PROJECTS:
     _unknown = set(_project["categories"]) - _KEYS
     if _unknown:
         raise ValueError(f"{_project['title']!r} uses unknown categories: {sorted(_unknown)}")
+
+# The projects on the home page, in the order they're in the strip.
+# title: has to match a project above, which is where the link and the tag come from
+# video: the film on the card: a recording of the project running (muted, 16:9, a few seconds long).
+#        A picture with the same name (.webp) shows until it plays
+# film:  a drawn one instead, for a project that can't be recorded: a drawing in templates/films/, moved by static/js/films.js
+FEATURED = [
+    {"title": "My Personal Website",      "video": "assets/films/assistant.mp4"},
+    {"title": "Synthetic Data Generator", "video": "assets/films/data-generator.mp4"},
+    {"title": "Price Prediction Model",   "video": "assets/films/price-model.mp4"},
+    {"title": "Injective Lounge Website", "video": "assets/films/lounge.mp4"},
+    {"title": "Watermark Placer",         "video": "assets/films/watermark.mp4"},
+    {"title": "Tic Tac Toe",              "video": "assets/films/tic-tac-toe.mp4"},
+]
+
+_PROJECTS = {p["title"]: p for p in PROJECTS}
+_TAGS = {c["key"]: c["tag"] for c in CATEGORIES}
+for _featured in FEATURED:
+    _project = _PROJECTS[_featured["title"]]
+    _featured["url"] = _project["url"]
+    _featured["tag"] = _TAGS[_project["categories"][0]]
+    if "video" in _featured:
+        _featured["poster"] = _featured["video"].replace(".mp4", ".webp")
+
+# everything else, for the last card in the strip
+NOT_FEATURED = [p for p in PROJECTS if p["title"] not in {f["title"] for f in FEATURED}]

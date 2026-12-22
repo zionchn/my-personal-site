@@ -1,10 +1,10 @@
-# Zion Chukwunelo: Portfolio Website
+# Zion Chukwunelo: Personal Website
 
 My personal site: who I am, what I've built, and a way to reach me. It's a small Flask app with hand-written HTML, CSS and JavaScript, and an AI assistant that answers questions about me, built as a RAG system over a knowledge base I wrote.
 
 **Pages**
 
-- **Home:** a short typed-in intro, featured projects whose pictures drift into place as you scroll, and a looping row of the tools I use.
+- **Home:** a short typed-in intro, featured projects that each play a film of themselves running, a few words about me that light up as you scroll, and a looping row of the tools I use.
 - **Works:** every project and certificate, with filters by category.
 - **About:** a short intro and a full "Ask me anything" chat that answers as me.
 - **Contact:** the contact form, presented as a chat, with my local time and when I'm likely to reply.
@@ -56,7 +56,7 @@ My personal site: who I am, what I've built, and a way to reach me. It's a small
 
 | Tool | What it's used for |
 | --- | --- |
-| **Figma** | Laying out the pages. The top row of the home collage keeps the column widths from the Figma file. |
+| **Figma** | Laying out the pages. |
 | **LottieFiles** | The robot animation, "Ai Robot Vector Art" by Abdul Latif (Lottie Simple License). |
 | **Simple Icons** | The logos in the tools row. |
 | **WebP** | Every project image: resized to at most 1200px wide and compressed. |
@@ -78,12 +78,13 @@ app.py                  Flask app: pages, robots.txt, sitemap.xml, 404, security
 ask_ai.py               the AI chat: RAG over the knowledge base, Claude then OpenAI
 contact.py              the contact form: validation, cleaning, rate limit, sending with Resend
 about_data.py           the chats' manual answers and suggested questions (the fallback)
-portfolio_data.py       projects, categories and the featured projects on the home page
+works_data.py           projects, categories and the featured projects on the home page
 Knowledge-base/about.md what the AI knows about me
 templates/              base layout, one template per page, the corner assistant, the 404 page
+templates/films/        drawn films, for a project that can't be recorded (none are in use now)
 static/css/             style.css (shared), plus one stylesheet per page and one for the assistant
-static/js/              one script per feature (typing, intros, chats, filters, theme, nav…)
-static/assets/          images (WebP), icons, the robot animation
+static/js/              one script per feature (typing, intros, films, chats, filters, theme, nav…)
+static/assets/          images (WebP), icons, the robot animation, the project films (MP4)
 ```
 
 ## Running it locally
@@ -117,11 +118,11 @@ The `Procfile` starts the app with gunicorn (`web: gunicorn app:app`), which mos
 
 ### No frontend framework
 
-Each page is a template, and each feature is a small script on its own. A portfolio doesn't need React or a build step, and plain HTML loads fast, works without JavaScript for the basics, and is easy to read years later. The scripts that share behaviour (the two chats) share one file, `ask-shared.js`, instead of a framework.
+Each page is a template, and each feature is a small script on its own. A site for my works doesn't need React or a build step, and plain HTML loads fast, works without JavaScript for the basics, and is easy to read years later. The scripts that share behaviour (the two chats) share one file, `ask-shared.js`, instead of a framework.
 
 ### Content lives in Python files, not a database
 
-Projects are in `portfolio_data.py` and the chat's manual answers are in `about_data.py`, so adding a project means adding a dictionary, and the filter buttons and card tags are built from the same list, so they can't drift apart. A typo in a project's category fails loudly when the app starts instead of silently hiding the project.
+Projects are in `works_data.py` and the chat's manual answers are in `about_data.py`, so adding a project means adding a dictionary, and the filter buttons and card tags are built from the same list, so they can't drift apart. A typo in a project's category fails loudly when the app starts instead of silently hiding the project.
 
 ### The AI assistant
 
@@ -145,14 +146,27 @@ The About page has the full chat, and the home and works pages have a robot in t
 - **Reply goes to them.** The email's reply-to is the visitor, so hitting Reply answers them directly.
 - **Nothing lost.** A half-written message survives a refresh or a look at another page. It's kept in the visitor's own tab and cleared once it's sent.
 
+### Project films, recorded from the real thing
+
+The home page shows projects as a strip of cards to swipe through, and each card plays a short film of the project running.
+
+- **Real runs.** Each film is the project's own code from GitHub, running: the assistant's answer comes from Claude, the generator's rows from GPT, the scores and charts from the notebook, and the Impossible game was played by its own AI. Only the mouse pointer and the camera moves were added afterwards, and long waits are shortened.
+- **Small files.** 16:9, no sound, about 0.2 to 1.3 MB each, in `static/assets/films/`. Nothing downloads until its card is on screen; until then the card shows a picture from the film (the `.webp` with the same name).
+- **Only while you look.** A film runs only while it's on screen and its tab is open, and every one has a pause button.
+- **Drawn ones still work.** Give a project a `"film"` instead of a `"video"` in `works_data.py` and its card plays an SVG from `templates/films/`, moved by `films.js`.
+- **Fine without JavaScript.** The strip still swipes, and each card shows its film's picture.
+
+The idea of the strip, and of the short "About me" under it, comes from [adenekan.me](https://adenekan.me); the films, the words, the code and the look are my own.
+
 ### Motion that respects people
 
 - **One big moment.** Only the home intro types itself in. It takes about 4 seconds, and a click, a scroll or a key press skips it. Other headings just fade in.
+- **Read at your own pace.** The words of "About me" light up as you scroll through them (`about-brief.js`), and stay lit.
 - **A cursor of its own.** An arrow that turns into a hand over anything clickable. It follows the theme, presses down when it clicks and flicks a few rays from its tip, with a bubbly pop. It's still the browser's own cursor the rest of the time, so it never lags behind the mouse.
 - **Sound is optional.** The speaker button in the nav turns every sound off, and the choice is remembered.
 - **Typing without jumps.** Typed-in text has its letters in place from the start, just invisible, so nothing shifts while it types.
 - **Once per visit.** Intros play once per session. Coming back to a page shows it straight away.
-- **Reduced motion.** Visitors who ask their system for less motion get no intros, no drifting collage, no click animation and a still robot.
+- **Reduced motion.** Visitors who ask their system for less motion get no intros, films that wait until they press play, no click animation and a still robot.
 - **A gentle nudge.** "Ask me anything" pops out of the robot every 10 seconds, at most 3 times per visit, and stops once the chat has been opened.
 
 ### Light and dark mode

@@ -1,15 +1,15 @@
-.portfolio-page {
+.works-page {
     padding: 140px 0 120px;                       /* the nav sits on top of the page, so leave room for it */
   }
   
-  /* intro (portfolio-page.js): hidden until faded or thrown in. Opacity, so screen readers still get it */
-  .portfolio-page-intro :is(.page-title, .page-intro):not(.is-shown),
-  .portfolio-page-intro :is(.filter-chip, .portfolio-card):not(.is-thrown) {
+  /* intro (works-page.js): hidden until faded or thrown in. Opacity, so screen readers still get it */
+  .works-page-intro :is(.page-title, .page-intro):not(.is-shown),
+  .works-page-intro :is(.filter-chip, .works-card):not(.is-thrown) {
     opacity: 0;
   }
 
   /* things thrown from below the screen would otherwise make the page taller for a moment */
-  .portfolio-page-intro .portfolio-page {
+  .works-page-intro .works-page {
     overflow: clip;
   }
 
@@ -69,14 +69,14 @@
   
   /* ---------- cards ---------- */
   
-  .portfolio-grid {
+  .works-grid {
     display: flex;
     flex-direction: column;
     gap: 24px;
     margin-top: 60px;
   }
   
-  .portfolio-card {
+  .works-card {
     display: flex;
     gap: 2px;                                     /* the thin gap between image and card in the design */
     min-height: 185px;
@@ -84,11 +84,11 @@
     text-decoration: none;
   }
   
-  .portfolio-card[hidden] {                       /* display:flex above would otherwise beat the hidden attribute */
+  .works-card[hidden] {                       /* display:flex above would otherwise beat the hidden attribute */
     display: none;
   }
   
-  .portfolio-card-media {
+  .works-card-media {
     position: relative;
     flex: 0 0 207px;
     overflow: hidden;
@@ -96,7 +96,7 @@
     background: rgba(var(--text-rgb), 0.06);      /* placeholder while the image loads */
   }
   
-  .portfolio-card-media img {
+  .works-card-media img {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -105,7 +105,7 @@
     object-position: top;
   }
   
-  .portfolio-card-body {
+  .works-card-body {
     position: relative;
     display: flex;
     flex: 1;
@@ -119,7 +119,7 @@
     transition: border-color 0.2s ease;
   }
   
-  .portfolio-card-tags {
+  .works-card-tags {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
@@ -128,7 +128,7 @@
     list-style: none;
   }
   
-  .portfolio-card-tags li {
+  .works-card-tags li {
     padding: 4px 12px;
     border: 1px solid rgba(var(--text-rgb), 0.15);
     border-radius: 6px;
@@ -137,14 +137,14 @@
     line-height: 1.5;
   }
   
-  .portfolio-card-title {
+  .works-card-title {
     margin: 22px 0 0;
     font-size: 1.125rem;
     font-weight: 500;
     line-height: 1.2;
   }
   
-  .portfolio-card-desc {
+  .works-card-desc {
     max-width: 620px;
     margin: 10px 0 0;
     font-size: 0.8125rem;
@@ -152,7 +152,7 @@
     opacity: 0.85;
   }
   
-  .portfolio-card-arrow {
+  .works-card-arrow {
     position: absolute;
     top: 35px;
     right: 36px;
@@ -161,29 +161,29 @@
     transition: transform 0.2s ease;
   }
   
-  .portfolio-card:focus-visible {
+  .works-card:focus-visible {
     outline: none;
   }
   
-  .portfolio-card:focus-visible .portfolio-card-body {
+  .works-card:focus-visible .works-card-body {
     border-color: rgba(var(--text-rgb), 0.4);
   }
   
-  .portfolio-card:focus-visible .portfolio-card-arrow {
+  .works-card:focus-visible .works-card-arrow {
     transform: translate(3px, -3px);
   }
   
   @media (hover: hover) {
-    .portfolio-card:hover .portfolio-card-body {
+    .works-card:hover .works-card-body {
       border-color: rgba(var(--text-rgb), 0.25);
     }
   
-    .portfolio-card:hover .portfolio-card-arrow {
+    .works-card:hover .works-card-arrow {
       transform: translate(3px, -3px);
     }
   }
   
-  .portfolio-empty {
+  .works-empty {
     margin: 60px 0 0;
     opacity: 0.7;
   }
@@ -191,7 +191,7 @@
   /* ---------- mobile ---------- */
   
   @media (max-width: 768px) {
-    .portfolio-page {
+    .works-page {
       padding-top: 120px;
     }
   
@@ -204,33 +204,33 @@
       margin-top: 48px;
     }
   
-    .portfolio-grid {
+    .works-grid {
       margin-top: 40px;
     }
   
     /* image on top, text underneath */
-    .portfolio-card {
+    .works-card {
       flex-direction: column;
       min-height: 0;
     }
   
-    .portfolio-card-media {
+    .works-card-media {
       flex: none;
       aspect-ratio: 16 / 9;
     }
   
-    .portfolio-card-body {
+    .works-card-body {
       padding: 24px 56px 24px 20px;               /* right padding keeps text clear of the arrow */
     }
   
-    .portfolio-card-arrow {
+    .works-card-arrow {
       top: 24px;
       right: 20px;
     }
   }
 
 /* outline on the image box: invisible at rest, so the resting design doesn't change */
-.portfolio-card-media::after {
+.works-card-media::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -240,31 +240,31 @@
   transition: border-color 0.2s ease;
 }
 
-.portfolio-card-media img {
+.works-card-media img {
   /* keep your existing properties and add this line */
   transition: transform 0.4s ease;
 }
 
-.portfolio-card:focus-visible .portfolio-card-media::after {
+.works-card:focus-visible .works-card-media::after {
   border-color: rgba(var(--text-rgb), 0.4);
 }
 
 @media (hover: hover) {
-  .portfolio-card:hover .portfolio-card-media::after {
+  .works-card:hover .works-card-media::after {
     border-color: rgba(var(--text-rgb), 0.25);   /* same as the card's hover border */
   }
 
-  .portfolio-card:hover .portfolio-card-media img {
+  .works-card:hover .works-card-media img {
     transform: scale(1.08);
   }
 }
   
 @media (prefers-reduced-motion: reduce) {
   .filter-chip,
-  .portfolio-card-body,
-  .portfolio-card-arrow,
-  .portfolio-card-media::after,
-  .portfolio-card-media img {
+  .works-card-body,
+  .works-card-arrow,
+  .works-card-media::after,
+  .works-card-media img {
     transition: none;
   }
 }

@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/works-strip.css') }}">
 
 <!--Hides the text that home-hero.js types in and section-intros.js fades in, before it's drawn. Each plays once per session-->
 <script>
@@ -11,7 +12,8 @@
             if (!played) document.documentElement.classList.add(className);
         }
         hideUnlessPlayed("homeIntroPlayed", "home-intro");
-        hideUnlessPlayed("portfolioIntroPlayed", "portfolio-waiting");
+        hideUnlessPlayed("worksIntroPlayed", "works-waiting");
+        hideUnlessPlayed("aboutBriefIntroPlayed", "about-brief-waiting");
         hideUnlessPlayed("techStacksIntroPlayed", "tech-stacks-waiting");
         hideUnlessPlayed("letsWorkIntroPlayed", "lets-work-waiting");
     })();
@@ -23,9 +25,9 @@
         <p class="hero-role">Applied AI Engineer</p>
         <h1 class="hero-name">Zion Chukwunelo</h1>
         <p class="hero-summary">Applying Python and AI to build solutions people can actually use.</p>
-        <a href="{{ url_for('portfolio') }}" class="btn" data-magnetic><span data-magnetic-label>See my work</span></a>
+        <a href="{{ url_for('works') }}" class="btn" data-magnetic><span data-magnetic-label>See my work</span></a>
 
-        <a href="#portfolio" class="scroll-down" aria-label="Scroll down">
+        <a href="#works" class="scroll-down" aria-label="Scroll down">
             <img src="{{ url_for('static', filename='assets/icons/arrow-down-rounded.svg') }}" alt="">
         </a>
 
@@ -33,32 +35,91 @@
 </section>
 <script src="{{ url_for('static', filename='js/typing.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/home-hero.js') }}" defer onerror="document.documentElement.classList.remove('home-intro')"></script>
-<script src="{{ url_for('static', filename='js/section-intros.js') }}" defer onerror="document.documentElement.classList.remove('portfolio-waiting', 'tech-stacks-waiting', 'lets-work-waiting')"></script>
-<script src="{{ url_for('static', filename='js/project-tiles.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/section-intros.js') }}" defer onerror="document.documentElement.classList.remove('works-waiting', 'about-brief-waiting', 'tech-stacks-waiting', 'lets-work-waiting')"></script>
+{% if featured|selectattr("film", "defined")|list %}<script src="{{ url_for('static', filename='js/films.js') }}" defer></script>{% endif %}
+<script src="{{ url_for('static', filename='js/works-strip.js') }}" defer></script>
 
 
-<!--portfolio section, links to the main portfolio page-->
-<section class="portfolio" id="portfolio">
-    <div class="container portfolio-inner">
+<!--works section: a strip of projects to swipe through. Each plays a little film.
+    They're in FEATURED, in works_data.py; the films are recordings of the projects, in static/assets/films/-->
+<section class="works" id="works">
+    <div class="container">
         <div class="main-divider-line"></div>
 
-        <h2 class="portfolio-heading">Work Highlights</h2>
+        <h2 class="works-heading">Work Highlights</h2>
+    </div>
 
-        <!--the pictures, links and the line under each title are in FEATURED, in portfolio_data.py-->
-        <div class="project-collage">
-            {% for p in featured %}
-            <a href="{{ p.url }}" class="project-tile" target="_blank" rel="noopener noreferrer">
-                <span class="project-tile-frame"><img class="project-tile-img" src="{{ url_for('static', filename=p.image) }}" alt="" loading="lazy"></span>
-                <h3 class="project-tile-title">{{ p.title }}</h3>
-                <p class="project-tile-line">{{ p.line }}</p>
-                <svg class="project-tile-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
-            </a>
-            {% endfor %}
-        </div>
+    <ul class="works-strip" aria-label="Projects">
+        {% for p in featured %}
+        <li class="film-card">
+            <div class="film-panel">
+                <div class="film-head">
+                    <p class="film-tag">{{ p.tag }}</p>
+                    <h3 class="film-title"><a href="{{ p.url }}" target="_blank" rel="noopener noreferrer">{{ p.title }}</a></h3>
+                </div>
 
-        <a href="{{ url_for('portfolio') }}" class="btn portfolio-more" data-magnetic><span data-magnetic-label>See more</span></a>
+                <div class="film-stage">
+                    {% if p.video %}
+                    <video class="film-video" src="{{ url_for('static', filename=p.video) }}" poster="{{ url_for('static', filename=p.poster) }}" aria-label="Film of {{ p.title }}" muted loop playsinline preload="none"></video>
+                    {% else %}
+                    {% include "films/" ~ p.film ~ ".html" %}
+                    {% endif %}
+                </div>
+
+                <!--works-strip.js shows this; it doesn't do anything without it-->
+                <button type="button" class="film-pause" aria-label="Pause the film of {{ p.title }}" data-title="{{ p.title }}" hidden>
+                    <svg viewBox="0 0 32 32" aria-hidden="true">
+                        <circle cx="16" cy="16" r="13"/>
+                        <circle class="film-ring" cx="16" cy="16" r="13" pathLength="1" transform="rotate(-90 16 16)"/>
+                        <path class="film-icon-pause" d="M12.5 11.5h2.3v9h-2.3zM17.2 11.5h2.3v9h-2.3z" fill="currentColor"/>
+                        <path class="film-icon-play" d="M13.3 11.2v9.6l7.4-4.8z" fill="currentColor"/>
+                    </svg>
+                </button>
+            </div>
+        </li>
+        {% endfor %}
+
+        <li class="film-card">
+            <div class="film-panel">
+                <div class="film-head">
+                    <h3 class="film-title"><a href="{{ url_for('works') }}">See all my works</a></h3>
+                </div>
+
+                <div class="works-fan" style="--count: {{ the_rest|length }}">
+                    {% for p in the_rest %}
+                    <img src="{{ url_for('static', filename=p.image) }}" alt="" loading="lazy" style="--i: {{ loop.index0 }}">
+                    {% endfor %}
+                </div>
+            </div>
+        </li>
+    </ul>
+
+    <div class="works-nav">
+        <a href="{{ url_for('works') }}" class="btn" data-magnetic><span data-magnetic-label>See more</span></a>
     </div>
 </section>
+
+
+<!--About me, briefly. The words light up as you scroll through them (about-brief.js)-->
+<section class="about-brief" id="about-me">
+    <div class="container">
+        <div class="main-divider-line"></div>
+
+        <h2 class="about-brief-heading">About me</h2>
+        <!--my-clock.js fills this in-->
+        <p class="my-clock about-brief-clock" data-time-only hidden></p>
+
+        <div class="about-brief-text">
+            <p class="about-brief-lead">I’m an Applied AI Engineer. I like taking crazy ideas, breaking them into pieces and building something people can actually use.</p>
+            <p>I’m in my final year of Computer Science, and I’ve been in crypto communities since 2019. At Injective I’m a Moderator and the Ambassador Lead currently helping oversee a program of over 100 people.</p>
+            <p>I build with AI tools frequently, but I like knowing what’s going on behind the scenes. If I ship it, I want to understand it fr.</p>
+            <p>For fun, it’s PUBG, anime and Manchester United, who I’ve supported since birth. It’s great training in patience and loyalty.</p>
+        </div>
+
+        <a href="{{ url_for('about') }}" class="btn" data-magnetic><span data-magnetic-label>More about me</span></a>
+    </div>
+</section>
+<script src="{{ url_for('static', filename='js/about-brief.js') }}" defer></script>
 
 
 <!--Tools section: a row of logos that keeps scrolling. Logos are from Simple Icons (simpleicons.org)-->

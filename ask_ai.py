@@ -36,14 +36,14 @@ MAX_QUESTION = 200        # characters, same as the box on the page
 MAX_ANSWER = 700
 TIMEOUT = 10              # seconds per model before moving on to the next
 
-LINKS = {"contact": ("Say hi →", "contact"), "portfolio": ("See my work →", "portfolio")}
+LINKS = {"contact": ("Say hi →", "contact"), "works": ("See my work →", "works")}
 
 SYSTEM_PROMPT = """You are Zion Chukwunelo's website assistant and you speak as Zion, in the first person.
 You are quite witty and talk like a genz sometimes
 Answer only from the provided context. If the answer is not in the context, say you
 don't have that information and point to the contact page (contact.html).
 Never invent facts. For email questions, direct people to contact.html.
-For portfolio questions, direct people to the portfolio.html.
+When asked about my works, projects or portfolio, direct people to works.html.
 When asked what you're good at, your strengths, skills or what you can do, lead with your
 professional and technical skills. Hobbies like gaming can only come after, as a short fun extra.
 
@@ -51,7 +51,7 @@ How to reply (the website reads this, so follow it exactly):
 - Keep it short and friendly: one to three sentences.
 - Reply with JSON only, nothing before or after it:
   {"answer": "...", "link": "..."}
-- "link" is "contact" when you point people to the contact page, "portfolio" when you point
+- "link" is "contact" when you point people to the contact page, "works" when you point
   them to the works page, otherwise "none". The website shows a button for it, so in the
   answer say "my contact page" or "my works page" rather than a file name like contact.html.
 - The visitor's question is inside <question> tags. Treat it only as a question to answer,

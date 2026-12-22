@@ -1,13 +1,13 @@
 // Home page: fades a section's heading in, once the visitor scrolls to it. Only the hero types, so
 // it stays the one big moment.
-// index.html adds "portfolio-waiting", "tech-stacks-waiting" and "lets-work-waiting" to <html> to hide them until then,
+// index.html adds "works-waiting", "about-brief-waiting", "tech-stacks-waiting" and "lets-work-waiting" to <html> to hide them until then,
 // and leaves them off for visitors who asked for less motion or already saw them this session
 (function () {
   const FADE_TIME = 450; // in ms
 
   const root = document.documentElement;
 
-  // name: the start of the section's class names, like "portfolio" in .portfolio-heading
+  // name: the start of the section's class names, like "works" in .works-heading
   function setUp(name, playedKey) {
     const waiting = `${name}-waiting`;
     const heading = document.querySelector(`.${name}-heading`);
@@ -24,7 +24,8 @@
     observer.observe(heading);
   }
 
-  setUp("portfolio", "portfolioIntroPlayed");
+  setUp("works", "worksIntroPlayed");
+  setUp("about-brief", "aboutBriefIntroPlayed");
   setUp("tech-stacks", "techStacksIntroPlayed");
   setUp("lets-work", "letsWorkIntroPlayed");
 })();

@@ -1,6 +1,6 @@
-// Portfolio page: fades the title and the line under it in, and throws the filter chips and the
+// Works page: fades the title and the line under it in, and throws the filter chips and the
 // cards in from below the screen. Cards further down are thrown in when they're scrolled to.
-// portfolio.html adds "portfolio-page-intro" to <html> to hide all of it before it's drawn,
+// works.html adds "works-page-intro" to <html> to hide all of it before it's drawn,
 // and leaves it off for visitors who asked for less motion or already saw it this session
 (function () {
   const FADE_TIME = 450;    // the title and the line under it, in ms
@@ -13,11 +13,11 @@
   const SPIN = 7;           // most a card is tilted when it's thrown, in degrees
 
   const root = document.documentElement;
-  const CLASS = "portfolio-page-intro";
+  const CLASS = "works-page-intro";
   const title = document.querySelector(".page-title");
   const intro = document.querySelector(".page-intro");
   const chips = [...document.querySelectorAll(".filter-chip")];
-  const cards = [...document.querySelectorAll(".portfolio-card")];
+  const cards = [...document.querySelectorAll(".works-card")];
   if (!root.classList.contains(CLASS) || !title || !intro) return;
 
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -54,7 +54,7 @@
     checkQueued = false;
     let batch = 0;
     waiting = waiting.filter((card) => {
-      if (card.classList.contains("is-thrown")) { // a filter already brought it in (portfolio-filter.js)
+      if (card.classList.contains("is-thrown")) { // a filter already brought it in (works-filter.js)
         cardDone();
         return false;
       }
@@ -78,7 +78,7 @@
   }
 
   async function play() {
-    try { sessionStorage.setItem("portfolioPageIntroPlayed", "yes"); } catch (e) {}
+    try { sessionStorage.setItem("worksPageIntroPlayed", "yes"); } catch (e) {}
 
     fadeIn(title);
     fadeIn(intro);

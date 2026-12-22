@@ -34,21 +34,27 @@ window.Ask = (function () {
     return best(false) || best(true);
   }
 
-  // answers can mention links (GitHub, LinkedIn…): those become real links, the rest stays plain text
+  // answers can mention links (GitHub, LinkedIn…): those become real links, the rest stays plain text.
+  // The AI often leaves out the https://, so github.com/zionchn counts too. It needs a common ending and
+  // something after the slash, so contact.html or AI/ML don't turn into links
+  const LINK = /(https:\/\/[^\s<>"')]+|\b(?:[a-z0-9-]+\.)+(?:com|org|net|io|dev|app|ai|me|co|ng)\/[^\s<>"')]+)/i;
+
   function addText(el, text) {
-    for (const part of text.split(/(https:\/\/[^\s<>"')]+)/)) {
-      if (!part.startsWith("https://")) {
+    // split() puts what matched LINK at the odd places
+    text.split(LINK).forEach((part, i, parts) => {
+      if (i % 2 === 0 || /[@/]$/.test(parts[i - 1])) { // after @ or / it's the end of something else, like an email
         el.append(part);
-        continue;
+        return;
       }
       const url = part.replace(/[.,!?;:]+$/, ""); // a full stop after a link isn't part of it
+      const address = url.replace(/^https:\/\//i, "");
       const a = document.createElement("a");
-      a.href = url;
-      a.textContent = url.replace(/^https:\/\/(www\.)?/, "");
+      a.href = `https://${address}`;
+      a.textContent = address.replace(/^www\./i, "");
       a.target = "_blank";
       a.rel = "noopener noreferrer";
       el.append(a, part.slice(url.length));
-    }
+    });
   }
 
   // resolves with {answer, link} like the topics in ASK, or rejects so the keywords can answer

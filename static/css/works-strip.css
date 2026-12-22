@@ -1,0 +1,349 @@
+/* ==========================================================================
+   Home page: the strip of project cards (works-strip.js), and the films on them (films.js)
+   ========================================================================== */
+
+/* starts in line with the rest of the page and runs off the right edge of the screen */
+.works-strip {
+  --gap: 24px;
+  --side: calc((100% - min(100% - 2 * var(--page-edge), 50% + 500px, 1600px)) / 2);   /* the space beside .container */
+  display: flex;
+  gap: var(--gap);
+  margin: 56px 0 0;
+  padding: 8px var(--side);       /* 8px, so focus outlines aren't cut off */
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain; /* swiping past the end doesn't go back a page */
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: var(--side);
+  scrollbar-width: none;
+  /* cards fade out as they leave on the left */
+  mask-image: linear-gradient(to right, transparent calc(var(--side) - 100px), #000 calc(var(--side) - 8px));
+}
+
+.works-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.works-strip.is-waiting .film-card {
+  opacity: 0;                     /* until they slide in */
+}
+
+/* ---------- a card ---------- */
+
+.film-card {
+  position: relative;
+  flex: none;
+  width: min(520px, 100vw - 64px);
+  scroll-snap-align: start;
+}
+
+.film-panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);   /* a long title can't stretch it */
+  place-items: center;
+  aspect-ratio: 1.25;
+  overflow: hidden;
+  border-radius: 22px;
+  background: rgba(var(--text-rgb), 0.05);
+}
+
+/* the category, and the title beside it. In the same grid cell as the film, so the film stays in the middle */
+.film-head {
+  grid-area: 1 / 1;
+  place-self: start;
+  display: flex;
+  max-width: 100%;
+  box-sizing: border-box;
+  gap: 10px;
+  padding: 24px 72px 0 28px;      /* room for the pause button on the right */
+  font-size: 0.9375rem;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.film-tag {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.film-title {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;               /* only on the very smallest phones */
+  text-overflow: ellipsis;
+  font-size: inherit;
+  font-weight: 600;
+  line-height: inherit;
+}
+
+.film-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.film-title a::after {            /* makes the whole card clickable */
+  content: "";
+  position: absolute;
+  z-index: 1;                     /* over the film */
+  inset: 0;
+}
+
+.film-title a:focus-visible {
+  outline: none;
+}
+
+.film-panel:has(.film-title a:focus-visible) {
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
+}
+
+.film-stage {
+  grid-area: 1 / 1;
+  position: relative;
+  width: 83%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+/* thin outline, so a white film doesn't blend into the light page, or a black one into the dark */
+.film-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(var(--text-rgb), 0.15);
+  border-radius: inherit;
+}
+
+.film-stage > :is(video, svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+/* ---------- pause ---------- */
+
+.film-pause {
+  position: absolute;
+  z-index: 2;                     /* over the link that covers the card */
+  top: 20px;
+  right: 22px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+}
+
+.film-pause[hidden] {
+  display: none;
+}
+
+.film-pause svg {
+  position: absolute;
+  inset: 0;
+  width: 32px;
+  height: 32px;
+  margin: auto;
+}
+
+.film-pause circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.film-pause circle:first-child {
+  opacity: 0.15;
+}
+
+.film-ring {                      /* how far along the film is */
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.film-pause:not(.is-paused) .film-icon-play,
+.film-pause.is-paused .film-icon-pause {
+  display: none;
+}
+
+@media (hover: none) {
+  .film-pause {
+    top: 14px;
+    right: 12px;
+    width: 40px;                  /* easier to tap */
+    height: 40px;
+  }
+}
+
+/* ---------- the last card: everything else, fanned out like a hand of cards ---------- */
+
+.works-fan {
+  grid-area: 1 / 1;
+  position: relative;
+  width: 44%;
+  aspect-ratio: 4 / 3;
+}
+
+.works-fan img {
+  --turn: calc((var(--i) - (var(--count) - 1) / 2));      /* …-1, 0, 1…: which side of the middle it's on */
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 1px solid rgba(var(--text-rgb), 0.2);
+  border-radius: 10px;
+  transform-origin: 50% 130%;
+  transform: rotate(calc(var(--turn) * 7deg));
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.film-card:has(a:focus-visible) .works-fan img {
+  transform: rotate(calc(var(--turn) * 13deg));
+}
+
+@media (hover: hover) {
+  .film-card:hover .works-fan img {
+    transform: rotate(calc(var(--turn) * 13deg));
+  }
+}
+
+/* ---------- under the strip: see more ---------- */
+
+.works-nav {
+  display: flex;
+  justify-content: center;
+  margin-top: 56px;
+}
+
+.film-pause:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* ---------- the drawings ---------- */
+
+.film {
+  color: var(--text);
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.film text {
+  fill: currentColor;
+  white-space: pre;
+}
+
+.film .film-ink { fill: var(--text); }
+.film .film-bg { fill: var(--bg); }
+.film .film-faint { fill: rgba(var(--text-rgb), 0.6); }
+.film .film-tint { fill: rgba(var(--text-rgb), 0.09); }
+.film .film-outline { fill: rgba(var(--text-rgb), 0.03); stroke: rgba(var(--text-rgb), 0.18); }
+.film .film-dots { opacity: 0.8; }
+
+/* their colours: the only ones on the page, and each project's own */
+.film .film-accent { fill: var(--accent); }
+.film .film-on-accent { fill: var(--on-accent); }
+.film .film-accent-tint { fill: color-mix(in srgb, var(--accent) 20%, var(--bg)); }
+.film .film-accent-outline { fill: color-mix(in srgb, var(--accent) 7%, var(--bg)); stroke: color-mix(in srgb, var(--accent) 65%, var(--bg)); }
+
+/* my robot's eyes */
+[data-film="assistant"] { --accent: #54e0ef; --on-accent: #06282d; }
+
+/* the app's orange button, and Excel's green for its file */
+[data-film="data-generator"] { --accent: #e77c35; --on-accent: #241003; }
+.film .film-file2 { --accent: #107c41; --on-accent: #fff; }
+
+/* the notebook's charts are indigo for the first model and navy for the second. Lighter in dark mode,
+   where those two would disappear. --second-model goes from 0% to 100% as the dots move (films.js) */
+[data-film="price-model"] { --first: #b388f5; --second: #6f9bff; }
+[data-theme="light"] [data-film="price-model"] { --first: #4b0082; --second: #0a2fb0; }
+.film :is(.film-dots, .film-score) { fill: color-mix(in srgb, var(--second) var(--second-model, 100%), var(--first)); }
+.film[data-film="price-model"] .film-stroke { stroke: rgba(var(--text-rgb), 0.55); }
+
+/* the site's purple, and the colour of each network it can land on */
+[data-film="lounge"] { --accent: #6a5fe8; --on-accent: #fff; }
+.film .chain-ethereum { fill: #7f97f5; }
+.film .chain-base { fill: #4f86ff; }
+.film .chain-stellar { fill: #fdda24; }
+.film .chain-avalanche { fill: #f2585a; }
+.film .chain-arbitrum { fill: #3fb0f7; }
+.film .chain-solana { fill: url(#chain-solana); }
+.chain-solana-1 { stop-color: #a65cff; }
+.chain-solana-2 { stop-color: #14f195; }
+[data-theme="light"] .film .chain-ethereum { fill: #4a66d8; }
+[data-theme="light"] .film .chain-base { fill: #0052ff; }
+[data-theme="light"] .film .chain-stellar { fill: #a67c00; }
+[data-theme="light"] .film .chain-avalanche { fill: #d93436; }
+[data-theme="light"] .film .chain-arbitrum { fill: #0f7cc4; }
+[data-theme="light"] .chain-solana-1 { stop-color: #8a35f2; }
+[data-theme="light"] .chain-solana-2 { stop-color: #0a9a63; }
+
+/* the app's amber "Apply text" and purple "Upload watermark logo" */
+[data-film="watermark"] { --accent: #f59e0b; --on-accent: #241600; }
+.film .film-upload { --accent: #7c4df0; --on-accent: #fff; }
+
+/* the game's coral, blue, and green for a win */
+.film .film-x { stroke: #f47174; }
+.film .film-o { stroke: #4da3ff; }
+.film .film-win { stroke: #22c55e; }
+[data-theme="light"] .film .film-x { stroke: #e2555a; }
+[data-theme="light"] .film .film-o { stroke: #007bff; }
+[data-theme="light"] .film .film-win { stroke: #16a34a; }
+
+.film :is(.film-line, .film-stroke, .film-stroke-on-accent, .film-grid, .film-moves) {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.film .film-line { stroke: rgba(var(--text-rgb), 0.18); stroke-width: 1; }
+.film .film-stroke-on-accent { stroke: var(--on-accent); stroke-width: 2; }
+.film .film-grid { stroke: rgba(var(--text-rgb), 0.25); stroke-width: 2; }
+.film .film-moves { stroke-width: 6; }
+
+/* ---------- phones ---------- */
+
+@media (max-width: 768px) {
+  .works-strip {
+    --gap: 16px;
+    margin-top: 32px;
+    mask-image: none;
+  }
+
+  .film-panel {
+    aspect-ratio: 1.12;
+    border-radius: 18px;
+  }
+
+  .film-head {
+    gap: 8px;
+    padding: 22px 60px 0 20px;
+    font-size: clamp(0.8rem, 3.6vw, 0.9375rem);   /* so the longest title fits beside its category */
+  }
+
+  .film-stage {
+    width: 88%;
+  }
+
+  .works-nav {
+    margin-top: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .works-fan img {
+    transition: none;
+  }
+}

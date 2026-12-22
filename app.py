@@ -1,12 +1,12 @@
 import os
 from datetime import datetime
 from dotenv import load_dotenv
-from flask import Flask, Response, render_template, request, url_for
+from flask import Flask, Response, redirect, render_template, request, url_for
 from werkzeug.middleware.proxy_fix import ProxyFix
 from about_data import ASK, ASK_FALLBACK, ASK_FALLBACK_LINK
 from ask_ai import register_ask
 from contact import register_contact
-from portfolio_data import CATEGORIES, FEATURED, PROJECTS
+from works_data import CATEGORIES, FEATURED, NOT_FEATURED, PROJECTS
 
 load_dotenv() 
 
@@ -64,14 +64,20 @@ def inject_globals():
 # home route
 @app.route("/")
 def home():
-    return render_template("index.html", featured=FEATURED)
+    return render_template("index.html", featured=FEATURED, the_rest=NOT_FEATURED)
 
 
-# portfolio route
-@app.route("/portfolio")
-def portfolio():
+# works route
+@app.route("/works")
+def works():
     tag_for = {c["key"]: c["tag"] for c in CATEGORIES}
-    return render_template("portfolio.html", projects=PROJECTS, categories=CATEGORIES, tag_for=tag_for)
+    return render_template("works.html", projects=PROJECTS, categories=CATEGORIES, tag_for=tag_for)
+
+
+# the works page used to live here, so links people already have still get there (with their filter)
+@app.route("/portfolio")
+def old_works():
+    return redirect(url_for("works", category=request.args.get("category")), 301)
 
 
 # About route
@@ -83,7 +89,7 @@ def about():
 
 
 # robots.txt and sitemap.xml, so search engines find every page
-PAGES = ("home", "portfolio", "about", "contact")
+PAGES = ("home", "works", "about", "contact")
 
 
 @app.route("/robots.txt")

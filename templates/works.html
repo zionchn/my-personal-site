@@ -4,24 +4,24 @@
 {% block description %}Projects and certifications by Zion Chukwunelo across AI, data science and full-stack work.{% endblock %}
 
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/portfolio-page.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/works-page.css') }}">
 
-<!--Hides what portfolio-page.js fades and throws in, before it's drawn. Plays once per session-->
+<!--Hides what works-page.js fades and throws in, before it's drawn. Plays once per session-->
 <script>
     (function () {
         if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
         var played = false;
-        try { played = sessionStorage.getItem("portfolioPageIntroPlayed") === "yes"; } catch (e) {}
-        if (!played) document.documentElement.classList.add("portfolio-page-intro");
+        try { played = sessionStorage.getItem("worksPageIntroPlayed") === "yes"; } catch (e) {}
+        if (!played) document.documentElement.classList.add("works-page-intro");
     })();
 </script>
 
-<section class="portfolio-page">
+<section class="works-page">
     <div class="container">
         <h1 class="page-title">My Works</h1>
         <p class="page-intro">Projects and certifications across AI, data science and full-stack work.</p>
 
-        <!-- filter buttons: built from CATEGORIES in portfolio_data.py -->
+        <!-- filter buttons: built from CATEGORIES in works_data.py -->
         <div class="filters" role="group" aria-label="Filter projects by category">
             <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">All</button>
             {% for c in categories %}
@@ -32,35 +32,35 @@
         <!-- read out by screen readers when the filter changes -->
         <p class="sr-only" id="filter-status" role="status"></p>
 
-        <div class="portfolio-grid">
+        <div class="works-grid">
             {% for p in projects %}
             <!-- the whole card is one link, so the whole thing is clickable -->
-            <a href="{{ p.url or '#' }}" class="portfolio-card" data-categories="{{ p.categories|join(' ') }}"
+            <a href="{{ p.url or '#' }}" class="works-card" data-categories="{{ p.categories|join(' ') }}"
                {%- if p.url.startswith('http') %} target="_blank" rel="noopener noreferrer"{% endif %}>
-                <div class="portfolio-card-media">
+                <div class="works-card-media">
                     <img src="{{ url_for('static', filename=p.image) }}" alt="{{ p.alt }}"
                          width="414" height="370" loading="{{ 'eager' if loop.first else 'lazy' }}">
                 </div>
 
-                <div class="portfolio-card-body">
-                    <ul class="portfolio-card-tags">
+                <div class="works-card-body">
+                    <ul class="works-card-tags">
                         {% for key in p.categories %}
                         <li>{{ tag_for[key] }}</li>
                         {% endfor %}
                     </ul>
-                    <h2 class="portfolio-card-title">{{ p.title }}</h2>
-                    <p class="portfolio-card-desc">{{ p.description }}</p>
+                    <h2 class="works-card-title">{{ p.title }}</h2>
+                    <p class="works-card-desc">{{ p.description }}</p>
 
-                    <svg class="portfolio-card-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+                    <svg class="works-card-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
                 </div>
             </a>
             {% endfor %}
         </div>
 
-        <p class="portfolio-empty" id="portfolio-empty" hidden>No projects in this category yet.</p>
+        <p class="works-empty" id="works-empty" hidden>No projects in this category yet.</p>
     </div>
 </section>
 
-<script src="{{ url_for('static', filename='js/portfolio-filter.js') }}" defer></script>
-<script src="{{ url_for('static', filename='js/portfolio-page.js') }}" defer onerror="document.documentElement.classList.remove('portfolio-page-intro')"></script>
+<script src="{{ url_for('static', filename='js/works-filter.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/works-page.js') }}" defer onerror="document.documentElement.classList.remove('works-page-intro')"></script>
 {% endblock %}

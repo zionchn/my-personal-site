@@ -1,0 +1,38 @@
+{# Tic Tac Toe: a win on Easy, then a draw on Impossible. The Impossible game is a real one: those are the
+   moves the game's own code answers with #}
+<svg class="film" data-film="tic-tac-toe" viewBox="0 0 432 243" role="img" aria-label="Short film: X wins on Easy. On Impossible, the best X can get is a draw.">
+    <g data-part="scene">
+        <rect class="film-tint" data-part="marker" x="18" y="106" width="136" height="38" rx="10"/>
+        {% for level in ["Easy", "Medium", "Impossible"] %}
+        <text x="32" y="{{ 48 + 42 * loop.index0 }}" font-size="20" data-level{% if not loop.last %} opacity="0.45"{% endif %}>{{ level }}</text>
+        {% endfor %}
+        <text x="32" y="212" font-size="22" font-weight="600" data-part="result">It’s a draw</text>
+
+        <g transform="translate(209 22)">
+            <path class="film-grid" d="M67 0v199M132 0v199M0 67h199M0 132h199"/>
+            {# where each move goes, and whose it is: the game on Impossible, in order #}
+            <g data-part="board" class="film-moves">
+                {% for cell in [0, 4, 8, 1, 7, 6, 2, 5, 3] %}
+                {% set x = 33.5 + 66 * (cell % 3) %}{% set y = 33.5 + 66 * (cell // 3) %}
+                {% if loop.index0 % 2 == 0 %}
+                <g data-move class="film-x"><path d="M{{ x - 16 }} {{ y - 16 }}l32 32" pathLength="1" stroke-dasharray="1"/><path d="M{{ x + 16 }} {{ y - 16 }}l-32 32" pathLength="1" stroke-dasharray="1"/></g>
+                {% else %}
+                <g data-move class="film-o"><circle cx="{{ x }}" cy="{{ y }}" r="18" pathLength="1" stroke-dasharray="1" transform="rotate(-90 {{ x }} {{ y }})"/></g>
+                {% endif %}
+                {% endfor %}
+            </g>
+            {# the one on Easy: X in the middle and two corners #}
+            <g data-part="easy" class="film-moves" opacity="0">
+                {% for cell in [4, 1, 0, 5, 8] %}
+                {% set x = 33.5 + 66 * (cell % 3) %}{% set y = 33.5 + 66 * (cell // 3) %}
+                {% if loop.index0 % 2 == 0 %}
+                <g data-move class="film-x"><path d="M{{ x - 16 }} {{ y - 16 }}l32 32" pathLength="1" stroke-dasharray="1"/><path d="M{{ x + 16 }} {{ y - 16 }}l-32 32" pathLength="1" stroke-dasharray="1"/></g>
+                {% else %}
+                <g data-move class="film-o"><circle cx="{{ x }}" cy="{{ y }}" r="18" pathLength="1" stroke-dasharray="1" transform="rotate(-90 {{ x }} {{ y }})"/></g>
+                {% endif %}
+                {% endfor %}
+                <path class="film-win" data-part="strike" d="M3 3l193 193" pathLength="1" stroke-dasharray="1" stroke-width="7"/>
+            </g>
+        </g>
+    </g>
+</svg>

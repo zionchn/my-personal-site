@@ -1,0 +1,31 @@
+{# Injective Lounge: the "Sorting Ceremony". Paste a wallet address, get a random topic to write about #}
+<svg class="film" data-film="lounge" viewBox="0 0 432 243" role="img" aria-label="Short film: a wallet address goes in, the topics spin, and it lands on “Compare Injective to Solana”.">
+    <linearGradient id="chain-solana"><stop class="chain-solana-1"/><stop class="chain-solana-2" offset="1"/></linearGradient>
+    <clipPath id="lounge-reel"><rect x="76" y="136" width="280" height="50"/></clipPath>
+    <g data-part="scene">
+        <g data-part="form" opacity="0">
+            <text x="216" y="58" text-anchor="middle" font-size="26" font-weight="600">Welcome, Ninja</text>
+            <rect class="film-outline" x="86" y="88" width="260" height="42" rx="10"/>
+            <text class="film-faint" x="103" y="114.5" font-size="16" data-part="hint">Wallet address (inj…)</text>
+            <text x="103" y="114.5" font-size="16" data-part="typed"></text>
+            <rect class="film-ink" data-part="caret" x="103" y="99.5" width="1.5" height="19" opacity="0"/>
+            <g data-part="button">
+                <rect class="film-accent" x="86" y="142" width="260" height="42" rx="21"/>
+                <text class="film-on-accent" x="216" y="168.5" text-anchor="middle" font-size="16">Get my topic</text>
+            </g>
+        </g>
+
+        <g data-part="topic">
+            <text class="film-faint" x="216" y="80" text-anchor="middle" font-size="16">Your content topic</text>
+            <text x="216" y="122" text-anchor="middle" font-size="22">Compare Injective to</text>
+            <g clip-path="url(#lounge-reel)">
+                {# films.js rolls through these, and stops on the last one. Each is in its own brand's colour #}
+                <g data-part="reel" transform="translate(0 -528)">
+                    {% for name in ["Ethereum", "Base", "Stellar", "Avalanche", "Arbitrum", "Ethereum", "Stellar", "Base", "Avalanche", "Ethereum", "Arbitrum", "Solana"] %}
+                    <text x="216" y="{{ 173 + 48 * loop.index0 }}" text-anchor="middle" font-size="36" font-weight="600" class="chain-{{ name|lower }}">{{ name }}</text>
+                    {% endfor %}
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

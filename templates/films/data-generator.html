@@ -1,0 +1,38 @@
+{# The synthetic data generator: describe a company, get a table, download it. The rows are ones it really made #}
+<svg class="film" data-film="data-generator" viewBox="0 0 432 243" role="img" aria-label="Short film: “Car spare parts shop” is typed in, a table of made-up stock fills in, and it's ready to download as CSV or Excel.">
+    <g data-part="scene">
+        <rect class="film-outline" x="24" y="18" width="270" height="38" rx="9"/>
+        <text x="39" y="42.5" font-size="16" data-part="typed">Car spare parts shop</text>
+        <rect class="film-ink" data-part="caret" x="39" y="28" width="1.5" height="19" opacity="0"/>
+        <g data-part="button">
+            <rect class="film-accent" x="304" y="18" width="104" height="38" rx="9"/>
+            <text class="film-on-accent" x="356" y="42.5" text-anchor="middle" font-size="16">Generate</text>
+        </g>
+
+        <g data-part="table">
+            <path class="film-accent-tint" d="M24 95V79a9 9 0 0 1 9-9h366a9 9 0 0 1 9 9v16z"/>
+            <rect class="film-outline" x="24" y="70" width="384" height="120" rx="9"/>
+            <path class="film-line" d="M24 95h384M24 119h384M24 143h384M24 167h384"/>
+        </g>
+        {% for row in [
+            ("id", "product_name", "purchase_date", "stock"),
+            ("1", "Tire", "2022-01-15", "10"),
+            ("2", "Air Filter", "2021-07-01", "5"),
+            ("3", "Headlight", "2022-03-20", "8"),
+            ("4", "Spark Plug", "2021-10-01", "12"),
+        ] %}
+        {% set y = 87.5 if loop.first else 88 + 24 * loop.index0 - 0.5 %}
+        {% for cell in row %}
+        <text x="{{ (39, 78, 212, 346)[loop.index0] }}" y="{{ y }}" font-size="14.5" data-cell{% if row[0] == "id" %} font-weight="600"{% endif %}>{{ cell }}</text>
+        {% endfor %}
+        {% endfor %}
+
+        {% for name, x, w in [(".csv", 24, 72), (".xlsx", 104, 76)] %}
+        <g data-part="file{{ loop.index }}" class="film-file{{ loop.index }}">
+            <rect class="film-accent" x="{{ x }}" y="200" width="{{ w }}" height="28" rx="8"/>
+            <path class="film-stroke-on-accent" d="M{{ x + 16 }} 208v9m-4-3.5 4 4 4-4"/>
+            <text class="film-on-accent" x="{{ x + 28 }}" y="219" font-size="14.5">{{ name }}</text>
+        </g>
+        {% endfor %}
+    </g>
+</svg>

@@ -102,7 +102,7 @@ def send_email(msg):
         "</div>"
     )
     return resend.Emails.send({
-        "from": os.environ.get("CONTACT_FROM", "Portfolio contact <onboarding@resend.dev>"),
+        "from": os.environ.get("CONTACT_FROM", "Works contact <onboarding@resend.dev>"),
         "to": [to],
         "reply_to": msg["email"],               # hitting Reply goes straight to the visitor
         "subject": f"New message from {msg['name']}",
