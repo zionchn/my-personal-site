@@ -1,21 +1,9 @@
 // Contact page:
-// 1. a live line with my local time and when I'm likely to reply
-// 2. the form as a chat: each question types in, the visitor answers, the answer becomes a bubble
+// 1. the form as a chat: each question types in, the visitor answers, the answer becomes a bubble
 //    (click it to change it). contact.js still checks and sends the form, this only changes how it looks.
 //    After a refresh, the questions already answered are back as bubbles and it carries on from there
-// 3. once sent, the answers break apart and blow away, then a thank-you types in
+// 2. once sent, the answers break apart and blow away, then a thank-you types in
 (function () {
-  const TIMEZONE = "Africa/Lagos"; // my time zone (all of Nigeria, including Abuja, uses this one)
-  const PLACE = "Abuja";
-  // what the clock line says, by my local hour (from is included, to isn't)
-  const STATUS = [
-    { from: 0, to: 7, awake: false, text: "I’m probably asleep, so I’ll reply in the morning." },
-    { from: 7, to: 9, awake: true, text: "I’m just starting my day, so I’ll reply soon." },
-    { from: 9, to: 18, awake: true, text: "I’m around, so expect a reply within the day." },
-    { from: 18, to: 23, awake: true, text: "I’m winding down, so I’ll likely reply tomorrow." },
-    { from: 23, to: 24, awake: false, text: "I’m probably asleep, so I’ll reply in the morning." },
-  ];
-
   const TYPE_SPEED = 28;   // average time per letter of a question, in ms
   const BLOW_TIME = 1100;  // how long one letter takes to blow away, in ms
   const MAX_MESSAGE = 5000;
@@ -25,31 +13,7 @@
   const random = (min, max) => min + Math.random() * (max - min);
   const reduceMotion = () => !window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
 
-  /* ------------------------------------------------------------- 1. clock */
-
-  const clock = document.getElementById("contact-clock");
-  if (clock) {
-    const timeFormat = new Intl.DateTimeFormat("en-US", { timeZone: TIMEZONE, hour: "numeric", minute: "2-digit" });
-    const hourFormat = new Intl.DateTimeFormat("en-GB", { timeZone: TIMEZONE, hour: "numeric", hourCycle: "h23" });
-    const dot = document.createElement("span");
-    dot.className = "clock-dot";
-    dot.setAttribute("aria-hidden", "true");
-    const text = document.createElement("span");
-    clock.append(dot, text);
-
-    const tick = () => {
-      const now = new Date();
-      const hour = Number(hourFormat.format(now));
-      const status = STATUS.find((s) => hour >= s.from && hour < s.to) || STATUS[0];
-      text.textContent = `It’s ${timeFormat.format(now)} in ${PLACE} for me right now. ${status.text}`;
-      dot.classList.toggle("is-awake", status.awake);
-    };
-    tick();
-    setInterval(tick, 20000);
-    clock.hidden = false;
-  }
-
-  /* -------------------------------------------------------------- 2. chat */
+  /* -------------------------------------------------------------- 1. chat */
 
   const form = document.getElementById("contact-form");
   if (!form || typeof window.typeText !== "function") return; // plain form, still works
@@ -210,7 +174,7 @@
     if (s && s.answered) edit(s);
   });
 
-  /* ------------------------------------------------- 3. sent: blow it away */
+  /* ------------------------------------------------- 2. sent: blow it away */
 
   // splits a bubble's text into letters, keeping words together so the bubble keeps its shape
   function splitLetters(el) {

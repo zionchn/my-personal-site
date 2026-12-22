@@ -43,6 +43,13 @@
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
+    {# name, link, icon: used by the phone menu and the footer #}
+    {% set socials = [
+        ("GitHub", "https://github.com/zionchn", "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"),
+        ("LinkedIn", "https://www.linkedin.com/in/zion-chn/", "M4.98 3.5C4.98 4.881 3.87 6 2.5 6S.02 4.881.02 3.5C.02 2.12 1.13 1 2.5 1s2.48 1.12 2.48 2.5zM5 8H0v16h5V8zm7.982 0H8.014v16h4.969v-8.399c0-4.67 6.029-5.052 6.029 0V24H24V13.869c0-7.88-8.922-7.593-11.018-3.714V8z"),
+        ("Twitter / X", "https://x.com/Zion_C_", "M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"),
+        ("Telegram", "https://t.me/zion_chn", "M21.2 3.3 1.9 10.8c-1.3.5-1.3 1.3-.2 1.6l4.9 1.5 1.9 5.9c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.4-2.3 4.9 3.6c.9.5 1.6.2 1.8-.8l3.2-15.2c.3-1.3-.5-1.9-1.4-1.5zM8 13.6l9.7-6.1c.5-.3.9-.1.5.2l-8 7.3-.3 3.3z"),
+    ] %}
     <nav>
         <div class="nav-inner">
             <a href="{{ url_for('home') }}" class="logo-link"><img src="{{ url_for('static', filename='assets/images/logo.svg') }}" alt="Zion Chukwunelo, home" class="header-logo"></a>
@@ -50,6 +57,21 @@
                 {% for page, label in [("portfolio", "Works"), ("about", "About"), ("contact", "Contact")] %}
                 <a href="{{ url_for(page) }}" class="nav-links"{% if request.endpoint == page %} aria-current="page"{% endif %}>{{ label }}</a>
                 {% endfor %}
+
+                <!--the bottom of the phone menu; hidden on desktop. my-clock.js fills in the time, and
+                    nav.js moves the sound and theme buttons into .menu-buttons on phones-->
+                <div class="menu-foot">
+                    <div class="menu-socials">
+                        {% for name, url, icon in socials %}
+                        <a href="{{ url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ name }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{ icon }}"/></svg></a>
+                        {% endfor %}
+                    </div>
+                    <div class="menu-about">
+                        <p>Applied AI Engineer</p>
+                        <p class="my-clock" data-time-only hidden></p>
+                    </div>
+                    <div class="menu-buttons"></div>
+                </div>
             </div>
 
             <div class="nav-actions">
@@ -92,10 +114,9 @@
         <div class="container footer-inner">
             <p class="footer-copy">&copy; {{ current_year }} {{ site_owner }}.</p>
             <div class="footer-links">
-                <a href="https://github.com/zionchn" target="_blank" rel="noopener noreferrer">GitHub</a>
-                <a href="https://www.linkedin.com/in/zion-chn/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-                <a href="https://x.com/Zion_C_" target="_blank" rel="noopener noreferrer">Twitter / X</a>
-                <a href="https://t.me/zion_chn" target="_blank" rel="noopener noreferrer">Telegram</a>
+                {% for name, url, icon in socials %}
+                <a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ name }}</a>
+                {% endfor %}
             </div>
         </div>
     </footer>
@@ -105,6 +126,7 @@
 
     <script src="{{ url_for('static', filename='js/theme.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/nav.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/my-clock.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/sound.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/cursor.js') }}" defer></script>
     {% if show_assistant %}

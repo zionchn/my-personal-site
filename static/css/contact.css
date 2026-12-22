@@ -258,37 +258,13 @@
   .form-status.is-success { color: var(--success); }
   .form-status.is-error   { color: var(--error); }
   
-  /* ---------- my local time (contact-chat.js) ---------- */
+  /* ---------- my local time (my-clock.js; the dot is in style.css) ---------- */
 
   .contact-clock {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
     margin: 16px 0 0;
     font-size: 0.9375rem;
     line-height: 1.45;
     opacity: 0.75;
-  }
-
-  .clock-dot {
-    flex-shrink: 0;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: rgba(var(--text-rgb), 0.35);
-    transform: translateY(-1px);
-  }
-
-  /* likely awake: green, with a slow pulse */
-  .clock-dot.is-awake {
-    background: var(--success);
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 50%, transparent);
-    animation: clock-pulse 2.4s ease-out infinite;
-  }
-
-  @keyframes clock-pulse {
-    70%  { box-shadow: 0 0 0 7px transparent; }
-    100% { box-shadow: 0 0 0 0 transparent; }
   }
 
   /* ---------- the form as a chat (contact-chat.js adds .chat-mode) ----------
@@ -497,8 +473,7 @@
     .chat-mode .chat-q:not([hidden]),
     .chat-done .chat-q,
     .chat-mode .chat-a:not([hidden]),
-    .chat-mode .chat-field,
-    .clock-dot.is-awake {
+    .chat-mode .chat-field {
       animation: none;
     }
   }
