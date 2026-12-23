@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Home page: the strip of project cards (works-strip.js), and the films on them (films.js)
+   Home page: the strip of project cards (works-strip.js), and the drawn films (films.js)
    ========================================================================== */
 
 /* starts in line with the rest of the page and runs off the right edge of the screen */
@@ -127,59 +127,17 @@
   object-position: top;
 }
 
-/* ---------- pause ---------- */
+/* ---------- pause (the button itself is in style.css) ---------- */
 
 .film-pause {
-  position: absolute;
-  z-index: 2;                     /* over the link that covers the card */
   top: 20px;
   right: 22px;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text);
-}
-
-.film-pause[hidden] {
-  display: none;
-}
-
-.film-pause svg {
-  position: absolute;
-  inset: 0;
-  width: 32px;
-  height: 32px;
-  margin: auto;
-}
-
-.film-pause circle {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-}
-
-.film-pause circle:first-child {
-  opacity: 0.15;
-}
-
-.film-ring {                      /* how far along the film is */
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-}
-
-.film-pause:not(.is-paused) .film-icon-play,
-.film-pause.is-paused .film-icon-pause {
-  display: none;
 }
 
 @media (hover: none) {
   .film-pause {
     top: 14px;
     right: 12px;
-    width: 40px;                  /* easier to tap */
-    height: 40px;
   }
 }
 
@@ -222,11 +180,6 @@
   display: flex;
   justify-content: center;
   margin-top: 56px;
-}
-
-.film-pause:focus-visible {
-  outline: 2px solid var(--text);
-  outline-offset: 2px;
 }
 
 /* ---------- the drawings ---------- */

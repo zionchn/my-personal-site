@@ -4,6 +4,7 @@
 {% block description %}Projects and certifications by Zion Chukwunelo across AI, data science and full-stack work.{% endblock %}
 
 {% block content %}
+{% import "_film.html" as film %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/works-page.css') }}">
 
 <!--Hides what works-page.js fades and throws in, before it's drawn. Plays once per session-->
@@ -34,26 +35,30 @@
 
         <div class="works-grid">
             {% for p in projects %}
-            <!-- the whole card is one link, so the whole thing is clickable -->
-            <a href="{{ p.url or '#' }}" class="works-card" data-categories="{{ p.categories|join(' ') }}"
-               {%- if p.url.startswith('http') %} target="_blank" rel="noopener noreferrer"{% endif %}>
+            <!-- the title's link covers the whole card, so all of it is clickable -->
+            <article class="works-card" data-categories="{{ p.categories|join(' ') }}">
                 <div class="works-card-media">
-                    <img src="{{ url_for('static', filename=p.image) }}" alt="{{ p.alt }}"
-                         width="414" height="370" loading="{{ 'eager' if loop.first else 'lazy' }}">
+                    {% if p.video %}
+                    {{ film.video(p) }}
+                    {{ film.pause_button(p) }}
+                    {% else %}
+                    <img src="{{ url_for('static', filename=p.image) }}" alt="{{ p.alt }}" width="340" height="191" loading="lazy">
+                    {% endif %}
                 </div>
 
                 <div class="works-card-body">
-                    <ul class="works-card-tags">
-                        {% for key in p.categories %}
-                        <li>{{ tag_for[key] }}</li>
-                        {% endfor %}
-                    </ul>
-                    <h2 class="works-card-title">{{ p.title }}</h2>
+                    <div class="works-card-head">
+                        <ul class="works-card-tags">
+                            {% for key in p.categories %}
+                            <li>{{ tag_for[key] }}</li>
+                            {% endfor %}
+                        </ul>
+                        <svg class="works-card-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+                    </div>
+                    <h2 class="works-card-title"><a href="{{ p.url or '#' }}"{% if p.url.startswith('http') %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ p.title }}</a></h2>
                     <p class="works-card-desc">{{ p.description }}</p>
-
-                    <svg class="works-card-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
                 </div>
-            </a>
+            </article>
             {% endfor %}
         </div>
 
@@ -61,6 +66,7 @@
     </div>
 </section>
 
+<script src="{{ url_for('static', filename='js/film-player.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/works-filter.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/works-page.js') }}" defer onerror="document.documentElement.classList.remove('works-page-intro')"></script>
 {% endblock %}

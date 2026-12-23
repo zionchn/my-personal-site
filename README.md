@@ -5,10 +5,11 @@ My personal site: who I am, what I've built, and a way to reach me. It's a small
 **Pages**
 
 - **Home:** a short typed-in intro, featured projects that each play a film of themselves running, a few words about me that light up as you scroll, and a looping row of the tools I use.
-- **Works:** every project and certificate, with filters by category.
+- **Works:** every project, with its film, and every certificate, with filters by category.
 - **About:** a short intro and a full "Ask me anything" chat that answers as me.
 - **Contact:** the contact form, presented as a chat, with my local time and when I'm likely to reply.
 - **Home and Works:** a robot in the corner opens the same AI chat in a small panel.
+- **Every page but Home:** a back link at the top that names the page you came from and takes you back to it, the way you left it.
 
 ---
 
@@ -45,6 +46,7 @@ My personal site: who I am, what I've built, and a way to reach me. It's a small
 | **HTML, CSS, JavaScript** | All hand-written. No framework, no build step. |
 | **CSS custom properties** | The light and dark themes: every colour comes from a few variables like `--text`, `--bg` and `--text-rgb`. |
 | **View Transitions API** | The animated switch between light and dark mode. |
+| **Navigation API** | Makes the back link a real step back in the browser's history, with the same scroll position and filter. |
 | **IntersectionObserver** | Starts section animations when they scroll into view. |
 | **Web Speech API** | Voice input in both chats: speak a question and it's typed and sent. |
 | **Web Audio API** | The bubble pop when the cursor clicks, and the soft "bloop" when the assistant first says "Ask me anything". Both are generated in the browser, with no sound files. |
@@ -59,7 +61,7 @@ My personal site: who I am, what I've built, and a way to reach me. It's a small
 | **Figma** | Laying out the pages. |
 | **LottieFiles** | The robot animation, "Ai Robot Vector Art" by Abdul Latif (Lottie Simple License). |
 | **Simple Icons** | The logos in the tools row. |
-| **WebP** | Every project image: resized to at most 1200px wide and compressed. |
+| **WebP** | The certificates, the other pictures and each film's first frame: at most 1280px wide and compressed. |
 
 ### Development
 
@@ -148,11 +150,11 @@ The About page has the full chat, and the home and works pages have a robot in t
 
 ### Project films, recorded from the real thing
 
-The home page shows projects as a strip of cards to swipe through, and each card plays a short film of the project running.
+Every project has a short film of itself running. The home page plays them in a strip of cards to swipe through, and the Works page beside each project's description.
 
-- **Real runs.** Each film is the project's own code from GitHub, running: the assistant's answer comes from Claude, the generator's rows from GPT, the scores and charts from the notebook, and the Impossible game was played by its own AI. Only the mouse pointer and the camera moves were added afterwards, and long waits are shortened.
+- **Real runs.** Each film is the project's own code from GitHub, running: the assistant's answer comes from Claude, the generator's rows from GPT, the scores and charts from the notebooks, and the Impossible game was played by its own AI. Only the mouse pointer and the camera moves were added afterwards, and long waits are shortened.
 - **Small files.** 16:9, no sound, about 0.2 to 1.3 MB each, in `static/assets/films/`. Nothing downloads until its card is on screen; until then the card shows a picture from the film (the `.webp` with the same name).
-- **Only while you look.** A film runs only while it's on screen and its tab is open, and every one has a pause button.
+- **Only while you look.** A film runs only while it's on screen and its tab is open, and every one has a pause button. Both pages share the player (`film-player.js`).
 - **Drawn ones still work.** Give a project a `"film"` instead of a `"video"` in `works_data.py` and its card plays an SVG from `templates/films/`, moved by `films.js`.
 - **Fine without JavaScript.** The strip still swipes, and each card shows its film's picture.
 
@@ -162,6 +164,7 @@ The idea of the strip, and of the short "About me" under it, comes from [adeneka
 
 - **One big moment.** Only the home intro types itself in. It takes about 4 seconds, and a click, a scroll or a key press skips it. Other headings just fade in.
 - **Read at your own pace.** The words of "About me" light up as you scroll through them (`about-brief.js`), and stay lit.
+- **Lines that notice you.** Each section starts with a row of ruler marks that rise around the mouse like a wave (`dividers.js`).
 - **A cursor of its own.** An arrow that turns into a hand over anything clickable. It follows the theme, presses down when it clicks and flicks a few rays from its tip, with a bubbly pop. It's still the browser's own cursor the rest of the time, so it never lags behind the mouse.
 - **Sound is optional.** The speaker button in the nav turns every sound off, and the choice is remembered.
 - **Typing without jumps.** Typed-in text has its letters in place from the start, just invisible, so nothing shifts while it types.

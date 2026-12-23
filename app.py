@@ -1,5 +1,6 @@
 import os
 from datetime import datetime
+from urllib.parse import urlsplit
 from dotenv import load_dotenv
 from flask import Flask, Response, redirect, render_template, request, url_for
 from werkzeug.middleware.proxy_fix import ProxyFix
@@ -32,6 +33,28 @@ def absolute(endpoint, **values):
     return url_for(endpoint, _external=True, **values)
 
 
+# Every page, and the name the back link shows for it. Also used by the sitemap
+PAGES = {"home": "Home", "works": "Works", "about": "About", "contact": "Contact"}
+
+
+def back_link():
+    """The link at the top of every page but Home. It goes one step back, to the page they came from
+    (with its filter, if it had one). Anyone who came from outside the site gets Home."""
+    if request.endpoint in ("home", None):   # None: error pages, which have their own button
+        return None
+    try:
+        came_from = urlsplit(request.referrer or "")
+    except ValueError:                       # not a real address
+        came_from = urlsplit("")
+    page = None
+    if came_from.netloc in (request.host, urlsplit(SITE_URL).netloc):
+        page = {url_for(p): p for p in PAGES}.get(came_from.path)
+    if page in (None, request.endpoint):
+        return {"name": PAGES["home"], "url": url_for("home")}
+    query = f"?{came_from.query}" if came_from.query else ""
+    return {"name": PAGES[page], "url": url_for(page) + query}
+
+
 register_contact(app)
 register_ask(app)          # the About page's "Ask me" chat, answered by AI
 
@@ -55,6 +78,7 @@ def inject_globals():
         "site_owner": "Zion Chukwunelo",
         "show_assistant": request.endpoint not in ("about", "contact", None),   # None: error pages
         "absolute": absolute,
+        "back": back_link(),
     }
     if data["show_assistant"]:
         topics, fallback = ask_payload()
@@ -89,8 +113,6 @@ def about():
 
 
 # robots.txt and sitemap.xml, so search engines find every page
-PAGES = ("home", "works", "about", "contact")
-
 
 @app.route("/robots.txt")
 def robots():
@@ -133,6 +155,8 @@ CSP = "; ".join([
 def security_headers(response):
     response.headers.setdefault("Content-Security-Policy", CSP)
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    if response.mimetype == "text/html":
+        response.vary.add("Referer")   # the back link depends on it, so a saved copy can't show the wrong page
     response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     # the chats' voice input needs the mic; nothing else is used

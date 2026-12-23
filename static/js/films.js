@@ -1,6 +1,6 @@
 // The little films on the home page's project cards. Each one is an SVG (templates/films/), and a function
 // here that says how it looks at any moment: draw(3.2) is the film 3.2 seconds in. So pausing, looping and
-// the ring around the pause button come for free. works-strip.js plays them
+// the ring around the pause button come for free. film-player.js plays them
 //
 // To add one: draw templates/films/<name>.html, add <name> below, and set "film" in works_data.py.
 // Each function gets the film's parts (whatever has data-part) and returns:

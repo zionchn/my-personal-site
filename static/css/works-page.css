@@ -76,12 +76,15 @@
     margin-top: 60px;
   }
   
+  /* one box: the film (or picture) on the left, the text on the right */
   .works-card {
+    position: relative;                           /* the title's link covers all of it */
     display: flex;
-    gap: 2px;                                     /* the thin gap between image and card in the design */
-    min-height: 185px;
-    color: inherit;
-    text-decoration: none;
+    overflow: hidden;
+    border: 1px solid rgba(var(--text-rgb), 0.15);
+    border-radius: 8px;
+    background: rgba(var(--text-rgb), 0.02);
+    transition: border-color 0.2s ease;
   }
   
   .works-card[hidden] {                       /* display:flex above would otherwise beat the hidden attribute */
@@ -90,13 +93,14 @@
   
   .works-card-media {
     position: relative;
-    flex: 0 0 207px;
+    flex: 0 0 340px;
+    aspect-ratio: 16 / 9;                         /* the shape of the films */
     overflow: hidden;
-    border-radius: 8px;
+    border-right: 1px solid rgba(var(--text-rgb), 0.15);
     background: rgba(var(--text-rgb), 0.06);      /* placeholder while the image loads */
   }
   
-  .works-card-media img {
+  .works-card-media > :is(video, img) {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -105,18 +109,30 @@
     object-position: top;
   }
   
+  .works-card-media img {
+    transition: transform 0.4s ease;
+  }
+  
+  /* on a disc of its own, so it shows on any film */
+  .works-card .film-pause {
+    right: 10px;
+    bottom: 10px;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+  }
+  
   .works-card-body {
-    position: relative;
     display: flex;
     flex: 1;
     flex-direction: column;
     justify-content: center;
     min-width: 0;
-    padding: 35px 44px;
-    border: 1px solid rgba(var(--text-rgb), 0.15);
-    border-radius: 8px;
-    background: rgba(var(--text-rgb), 0.02);
-    transition: border-color 0.2s ease;
+    padding: 28px 36px 28px 40px;
+  }
+  
+  .works-card-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
   }
   
   .works-card-tags {
@@ -138,10 +154,22 @@
   }
   
   .works-card-title {
-    margin: 22px 0 0;
+    margin: 20px 0 0;
     font-size: 1.125rem;
     font-weight: 500;
     line-height: 1.2;
+  }
+  
+  .works-card-title a {
+    color: inherit;
+    text-decoration: none;
+  }
+  
+  .works-card-title a::after {                    /* makes the whole card clickable */
+    content: "";
+    position: absolute;
+    z-index: 1;                                   /* over the film, under its pause button */
+    inset: 0;
   }
   
   .works-card-desc {
@@ -153,33 +181,36 @@
   }
   
   .works-card-arrow {
-    position: absolute;
-    top: 35px;
-    right: 36px;
+    flex: none;
     width: 18px;
     height: 18px;
     transition: transform 0.2s ease;
   }
   
-  .works-card:focus-visible {
+  .works-card-title a:focus-visible {
     outline: none;
   }
   
-  .works-card:focus-visible .works-card-body {
-    border-color: rgba(var(--text-rgb), 0.4);
+  .works-card:has(.works-card-title a:focus-visible) {
+    outline: 2px solid var(--text);
+    outline-offset: 4px;
   }
   
-  .works-card:focus-visible .works-card-arrow {
+  .works-card:has(.works-card-title a:focus-visible) .works-card-arrow {
     transform: translate(3px, -3px);
   }
   
   @media (hover: hover) {
-    .works-card:hover .works-card-body {
-      border-color: rgba(var(--text-rgb), 0.25);
+    .works-card:hover {
+      border-color: rgba(var(--text-rgb), 0.3);
     }
   
     .works-card:hover .works-card-arrow {
       transform: translate(3px, -3px);
+    }
+  
+    .works-card:hover .works-card-media img {
+      transform: scale(1.08);
     }
   }
   
@@ -192,7 +223,7 @@
   
   @media (max-width: 768px) {
     .works-page {
-      padding-top: 120px;
+      padding-top: 144px;         /* the back link needs a little more room than on desktop */
     }
   
     .page-title {
@@ -208,62 +239,28 @@
       margin-top: 40px;
     }
   
-    /* image on top, text underneath */
+    .works-card-body {
+      padding: 22px 20px 24px;
+    }
+  }
+  
+  /* not enough room side by side: the film on top, the text underneath */
+  @media (max-width: 900px) {
     .works-card {
       flex-direction: column;
-      min-height: 0;
     }
   
     .works-card-media {
       flex: none;
-      aspect-ratio: 16 / 9;
-    }
-  
-    .works-card-body {
-      padding: 24px 56px 24px 20px;               /* right padding keeps text clear of the arrow */
-    }
-  
-    .works-card-arrow {
-      top: 24px;
-      right: 20px;
+      border-right: 0;
+      border-bottom: 1px solid rgba(var(--text-rgb), 0.15);
     }
   }
 
-/* outline on the image box: invisible at rest, so the resting design doesn't change */
-.works-card-media::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border: 1px solid transparent;
-  border-radius: inherit;
-  pointer-events: none;
-  transition: border-color 0.2s ease;
-}
-
-.works-card-media img {
-  /* keep your existing properties and add this line */
-  transition: transform 0.4s ease;
-}
-
-.works-card:focus-visible .works-card-media::after {
-  border-color: rgba(var(--text-rgb), 0.4);
-}
-
-@media (hover: hover) {
-  .works-card:hover .works-card-media::after {
-    border-color: rgba(var(--text-rgb), 0.25);   /* same as the card's hover border */
-  }
-
-  .works-card:hover .works-card-media img {
-    transform: scale(1.08);
-  }
-}
-  
 @media (prefers-reduced-motion: reduce) {
   .filter-chip,
-  .works-card-body,
+  .works-card,
   .works-card-arrow,
-  .works-card-media::after,
   .works-card-media img {
     transition: none;
   }

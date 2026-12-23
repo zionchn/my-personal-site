@@ -3,6 +3,10 @@
 To add a project, add a dict to PROJECTS. To add a filter, add a dict to CATEGORIES.
 Each project lists the category keys it belongs to, and the tags on its card are
 built from those same categories, so the filter buttons and the tags can't drift apart.
+
+video: a film of the project running (muted, 16:9, a few seconds long), shown on both pages
+image: the picture on its card when there's no video, like the certificates. The last card on the home page
+       uses it too, for anything not in FEATURED (or the first frame of its video, if there's no image)
 """
 
 # key:   used in the URL (?category=ai-ml) and to match projects to filters
@@ -22,8 +26,7 @@ PROJECTS = [
         "description": "The site you’re on, and the AI assistant that answers for me: a RAG system built with "
                        "LangChain over a knowledge base I wrote. Claude answers, and OpenAI steps in if it can’t.",
         "url": "https://github.com/zionchn/my-personal-site",
-        "image": "assets/images/works-website.webp",
-        "alt": "The AI assistant on my personal website, answering a question",
+        "video": "assets/films/assistant.mp4",
         "categories": ["ai-ml", "fullstack", "python-backend"],
     },
     {
@@ -31,46 +34,42 @@ PROJECTS = [
         "description": "I developed a tool that anyone can use to generate synthetic data for a company "
                        "of their preference. This gives you data in both .csv and .xlsx. Built with python.",
         "url": "https://github.com/zionchn/llm-engineering-projects/tree/main/synthetic-data-generator",
-        "image": "assets/images/synthetic-data-generator.webp",
-        "alt": "Screenshot of the synthetic data generator",
+        "video": "assets/films/data-generator.mp4",
         "categories": ["ai-ml", "python-backend"],
     },
     {
         "title": "Price Prediction Model",
         "description": "Regression models that predict prices, with plots of how well each one fits.",
         "url": "https://github.com/zionchn/data-science-projects/tree/main/predict-house-prices",
-        "image": "assets/images/boston.webp",
-        "alt": "Charts comparing actual and predicted prices",
+        "video": "assets/films/price-model.mp4",
         "categories": ["data-science", "python-backend"],
     },
     {
         "title": "Watermark Placer",
         "description": "A desktop application that helps add the custom watermarks (both text and image) to your uploaded photos.",
         "url": "https://github.com/zionchn/watermark_placer",
-        "image": "assets/images/watermark-placer.webp",
-        "alt": "Picture of the watermark placer app",
+        "video": "assets/films/watermark.mp4",
         "categories": ["python-backend"],
     },
     {
         "title": "Tic Tac Toe",
         "description": "A tic-tac-toe game with a clean UI and functionality. It has 3 difficulty levels: Easy, Medium and Impossible.",
         "url": "https://github.com/zionchn/Tic-Tac-Toe-game",
-        "image": "assets/images/tic-tac-toe.webp",
-        "alt": "Picture of the tic tac toe game",
+        "video": "assets/films/tic-tac-toe.mp4",
         "categories": ["python-backend"],
     },
     {
         "title": "Injective Lounge Website",
         "description": "The official website for Injective lounge.",
         "url": "https://github.com/zionchn/Injective-lounge",
-        "image": "assets/images/injective-lounge.webp",
-        "alt": "Picture of Injective lounge's website",
+        "video": "assets/films/lounge.mp4",
         "categories": ["fullstack", "python-backend"],
     },
     {
         "title": "Deaths Involving Police in US",
         "description": "Exploratory analysis of 10,430 fatal police shooting records from The Washington Post's Fatal Force database, combined with U.S. Census population and socioeconomic data.",
         "url": "https://github.com/zionchn/data-science-projects/tree/main/deaths-involving-police-in-US",
+        "video": "assets/films/police-data.mp4",
         "image": "assets/images/police.webp",
         "alt": "Picture of police officers",
         "categories": ["data-science", "python-backend"],
@@ -108,18 +107,21 @@ for _project in PROJECTS:
     if _unknown:
         raise ValueError(f"{_project['title']!r} uses unknown categories: {sorted(_unknown)}")
 
+# The picture that shows until a film plays has the same name
+for _project in PROJECTS:
+    if "video" in _project:
+        _project["poster"] = _project["video"].replace(".mp4", ".webp")
+
 # The projects on the home page, in the order they're in the strip.
-# title: has to match a project above, which is where the link and the tag come from
-# video: the film on the card: a recording of the project running (muted, 16:9, a few seconds long).
-#        A picture with the same name (.webp) shows until it plays
+# title: has to match a project above, which is where the link, the tag and the film come from
 # film:  a drawn one instead, for a project that can't be recorded: a drawing in templates/films/, moved by static/js/films.js
 FEATURED = [
-    {"title": "My Personal Website",      "video": "assets/films/assistant.mp4"},
-    {"title": "Synthetic Data Generator", "video": "assets/films/data-generator.mp4"},
-    {"title": "Price Prediction Model",   "video": "assets/films/price-model.mp4"},
-    {"title": "Injective Lounge Website", "video": "assets/films/lounge.mp4"},
-    {"title": "Watermark Placer",         "video": "assets/films/watermark.mp4"},
-    {"title": "Tic Tac Toe",              "video": "assets/films/tic-tac-toe.mp4"},
+    {"title": "My Personal Website"},
+    {"title": "Synthetic Data Generator"},
+    {"title": "Price Prediction Model"},
+    {"title": "Injective Lounge Website"},
+    {"title": "Watermark Placer"},
+    {"title": "Tic Tac Toe"},
 ]
 
 _PROJECTS = {p["title"]: p for p in PROJECTS}
@@ -128,8 +130,8 @@ for _featured in FEATURED:
     _project = _PROJECTS[_featured["title"]]
     _featured["url"] = _project["url"]
     _featured["tag"] = _TAGS[_project["categories"][0]]
-    if "video" in _featured:
-        _featured["poster"] = _featured["video"].replace(".mp4", ".webp")
+    if "film" not in _featured:
+        _featured["video"], _featured["poster"] = _project["video"], _project["poster"]
 
 # everything else, for the last card in the strip
 NOT_FEATURED = [p for p in PROJECTS if p["title"] not in {f["title"] for f in FEATURED}]

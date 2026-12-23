@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
+{% import "_film.html" as film %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/works-strip.css') }}">
 
 <!--Hides the text that home-hero.js types in and section-intros.js fades in, before it's drawn. Each plays once per session-->
@@ -37,6 +38,7 @@
 <script src="{{ url_for('static', filename='js/home-hero.js') }}" defer onerror="document.documentElement.classList.remove('home-intro')"></script>
 <script src="{{ url_for('static', filename='js/section-intros.js') }}" defer onerror="document.documentElement.classList.remove('works-waiting', 'about-brief-waiting', 'tech-stacks-waiting', 'lets-work-waiting')"></script>
 {% if featured|selectattr("film", "defined")|list %}<script src="{{ url_for('static', filename='js/films.js') }}" defer></script>{% endif %}
+<script src="{{ url_for('static', filename='js/film-player.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/works-strip.js') }}" defer></script>
 
 
@@ -60,21 +62,13 @@
 
                 <div class="film-stage">
                     {% if p.video %}
-                    <video class="film-video" src="{{ url_for('static', filename=p.video) }}" poster="{{ url_for('static', filename=p.poster) }}" aria-label="Film of {{ p.title }}" muted loop playsinline preload="none"></video>
+                    {{ film.video(p) }}
                     {% else %}
                     {% include "films/" ~ p.film ~ ".html" %}
                     {% endif %}
                 </div>
 
-                <!--works-strip.js shows this; it doesn't do anything without it-->
-                <button type="button" class="film-pause" aria-label="Pause the film of {{ p.title }}" data-title="{{ p.title }}" hidden>
-                    <svg viewBox="0 0 32 32" aria-hidden="true">
-                        <circle cx="16" cy="16" r="13"/>
-                        <circle class="film-ring" cx="16" cy="16" r="13" pathLength="1" transform="rotate(-90 16 16)"/>
-                        <path class="film-icon-pause" d="M12.5 11.5h2.3v9h-2.3zM17.2 11.5h2.3v9h-2.3z" fill="currentColor"/>
-                        <path class="film-icon-play" d="M13.3 11.2v9.6l7.4-4.8z" fill="currentColor"/>
-                    </svg>
-                </button>
+                {{ film.pause_button(p) }}
             </div>
         </li>
         {% endfor %}
@@ -87,7 +81,7 @@
 
                 <div class="works-fan" style="--count: {{ the_rest|length }}">
                     {% for p in the_rest %}
-                    <img src="{{ url_for('static', filename=p.image) }}" alt="" loading="lazy" style="--i: {{ loop.index0 }}">
+                    <img src="{{ url_for('static', filename=p.image or p.poster) }}" alt="" loading="lazy" style="--i: {{ loop.index0 }}">
                     {% endfor %}
                 </div>
             </div>
@@ -162,6 +156,9 @@
     </div>
 </section>
 
+
+<!--the ruler marks at the top of each section-->
+<script src="{{ url_for('static', filename='js/dividers.js') }}" defer></script>
 
 <!--Magnetic buttons js-->
 <script src="{{ url_for('static', filename='js/magnetic.js') }}" defer></script>

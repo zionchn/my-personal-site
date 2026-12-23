@@ -1,0 +1,17 @@
+{# A project's film and its pause button, for the home page's cards and the works page. film-player.js runs them #}
+
+{% macro video(p) %}
+<video class="film-video" src="{{ url_for('static', filename=p.video) }}" poster="{{ url_for('static', filename=p.poster) }}" aria-label="Film of {{ p.title }}" muted loop playsinline preload="none"></video>
+{% endmacro %}
+
+{# hidden until film-player.js shows it; it doesn't do anything without it #}
+{% macro pause_button(p) %}
+<button type="button" class="film-pause" aria-label="Pause the film of {{ p.title }}" data-title="{{ p.title }}" hidden>
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="13"/>
+        <circle class="film-ring" cx="16" cy="16" r="13" pathLength="1" transform="rotate(-90 16 16)"/>
+        <path class="film-icon-pause" d="M12.5 11.5h2.3v9h-2.3zM17.2 11.5h2.3v9h-2.3z" fill="currentColor"/>
+        <path class="film-icon-play" d="M13.3 11.2v9.6l7.4-4.8z" fill="currentColor"/>
+    </svg>
+</button>
+{% endmacro %}
