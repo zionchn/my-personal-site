@@ -62,6 +62,13 @@
         <noscript>
             <p class="about-nojs">Turn on JavaScript to chat with me, or <a href="{{ url_for('contact') }}">say hi on my contact page</a>.</p>
         </noscript>
+
+        <!--same as on the home page (style.css)-->
+        <a href="#story" class="scroll-down" aria-label="Scroll down">
+            <img src="{{ url_for('static', filename='assets/icons/arrow-down-rounded.svg') }}" alt="">
+        </a>
     </div>
 </section>
+
+{% include "_about_story.html" %}
 {% endblock %}

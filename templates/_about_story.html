@@ -1,0 +1,59 @@
+<!--My story, under the chat on the About page. On wide screens a ruler runs beside it, with a mark for each part:
+    the marks around the one being read stand out, and the year on top counts up on the way (about-story.js).
+    The words light up as you scroll through them (about-words.js)-->
+{% set parts = [("2004", 2004), ("2019", 2019), ("2023", 2023), ("2024", 2024), ("Now", current_year), ("Off the clock", current_year)] %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/about-story.css') }}">
+<section class="story" id="story" aria-labelledby="story-title">
+    <div class="container">
+        <div class="main-divider-line"></div>
+        <h2 class="story-title" id="story-title">The longer version</h2>
+
+        <div class="story-columns">
+            <div class="story-rail" hidden>
+                <div class="story-ruler" style="--parts: {{ parts|length }}" role="navigation" aria-label="Parts of my story">
+                    <p class="story-year" aria-hidden="true">2004</p>
+                    <svg class="story-marks" aria-hidden="true"><path fill="none" stroke="currentColor"/></svg>
+                    <ul class="story-parts">
+                        {% for label, year in parts %}
+                        <li><a href="#part-{{ loop.index }}" data-year="{{ year }}">{{ label }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            <div class="story-text">
+                <h3 id="part-1" tabindex="-1">2004</h3>
+                <p>I was born in 2004, and I’ve supported Manchester United ever since. I didn’t get a say in it, and some seasons I’d have liked one.</p>
+
+                <h3 id="part-2" tabindex="-1">2019</h3>
+                <p>I got into crypto in 2019 and started working as an ambassador. I’ve done it for a lot of projects since. Most of the job is people: someone shows up confused, and you stick with them until they aren’t.</p>
+
+                <h3 id="part-3" tabindex="-1">2023</h3>
+                <p>Injective was one of those projects. I became an ambassador there in 2023.</p>
+
+                <h3 id="part-4" tabindex="-1">2024</h3>
+                <p>I became a Moderator and the Ambassador Lead at Injective, and I still do both. As a Moderator, I help people sort out technical problems. As the Ambassador Lead, I work with the Community team to run a program of over 100 ambassadors.</p>
+
+                <h3 id="part-5" tabindex="-1">Now</h3>
+                <p>I’m an Applied AI Engineer in Abuja, and I’m in the final year of a Computer Science degree at the National Open University of Nigeria. I work mostly in Python, with LangChain, Claude, OpenAI and Ollama.</p>
+                <p>The chat at the top of this page is one of the things I’ve built. I wrote down what it should know about me. When you ask it something, it finds the parts that fit your question and Claude turns them into an answer, with OpenAI as the backup. The rest of what I’ve made is on <a href="{{ url_for('works') }}">my works page</a>.</p>
+                <p>I use AI to write code too, but I don’t vibe code. Claude Code makes me faster, and I can write it by hand whenever I need to. Either way, I want to know how it works under the hood.</p>
+                <p>I’m a creator too. I write posts and articles, and I make videos, graphics, motion graphics and 3D.</p>
+
+                <h3 id="part-6" tabindex="-1">Off the clock</h3>
+                <p>Anime, mostly One Piece, Naruto and Bleach. And games: I’m a PUBG pro, and I’m very good at CODM and Genshin Impact too.</p>
+                <p>When I’m away from a screen, I hit the gym or visit the neighbourhood sports center.</p>
+                <p>I also love finding out how things work behind the scenes, which is how most of my projects start.</p>
+
+                <div class="story-end">
+                    <p>Did I leave something out? <a href="#ask">Ask the chat</a>, or ask me yourself.</p>
+                    <a href="{{ url_for('contact') }}" class="btn" data-magnetic><span data-magnetic-label>Say hi</span></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<script src="{{ url_for('static', filename='js/dividers.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/magnetic.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/about-words.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/about-story.js') }}" defer></script>

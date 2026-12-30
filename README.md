@@ -6,9 +6,9 @@ My personal site: who I am, what I've built, and a way to reach me. It's a small
 
 - **Home:** a short typed-in intro, featured projects that each play a film of themselves running, a few words about me that light up as you scroll, and a looping row of the tools I use.
 - **Works:** every project, with its film, and every certificate, with filters by category.
-- **About:** a short intro and a full "Ask me anything" chat that answers as me.
+- **About:** a short intro, a full "Ask me anything" chat that answers as me, and my story under it, which lights up as you scroll, with a ruler beside it that counts up the years.
 - **Contact:** the contact form, presented as a chat, with my local time and when I'm likely to reply.
-- **Home and Works:** a robot in the corner opens the same AI chat in a small panel.
+- **Every page but About:** a robot in the corner opens the same AI chat in a small panel.
 - **Every page but Home:** a back link at the top that names the page you came from and takes you back to it, the way you left it.
 
 ---
@@ -52,7 +52,7 @@ My personal site: who I am, what I've built, and a way to reach me. It's a small
 | **Web Audio API** | The bubble pop when the cursor clicks, and the soft "bloop" when the assistant first says "Ask me anything". Both are generated in the browser, with no sound files. |
 | **lottie-web** (5.13, SVG build) | Plays the animated robot in the corner. |
 | **sessionStorage** | Remembers the corner chat between pages, a half-written contact message, and which intros have already played this visit. |
-| **Cabin** (Google Fonts) | The site's typeface. |
+| **Cabin** (SIL Open Font License) | The site's typeface, served by the site itself. |
 
 ### Assets and design
 
@@ -76,7 +76,7 @@ My personal site: who I am, what I've built, and a way to reach me. It's a small
 ## Project structure
 
 ```
-app.py                  Flask app: pages, robots.txt, sitemap.xml, 404, security headers
+app.py                  Flask app: pages, robots.txt, sitemap.xml, 404, caching, compression, security headers
 ask_ai.py               the AI chat: RAG over the knowledge base, Claude then OpenAI
 contact.py              the contact form: validation, cleaning, rate limit, sending with Resend
 about_data.py           the chats' manual answers and suggested questions (the fallback)
@@ -86,7 +86,7 @@ templates/              base layout, one template per page, the corner assistant
 templates/films/        drawn films, for a project that can't be recorded (none are in use now)
 static/css/             style.css (shared), plus one stylesheet per page and one for the assistant
 static/js/              one script per feature (typing, intros, films, chats, filters, theme, nav…)
-static/assets/          images (WebP), icons, the robot animation, the project films (MP4)
+static/assets/          images (WebP), icons, the font, the robot animation, the project films (MP4)
 ```
 
 ## Running it locally
@@ -138,7 +138,7 @@ Projects are in `works_data.py` and the chat's manual answers are in `about_data
 
 ### Two chats, one brain
 
-The About page has the full chat, and the home and works pages have a robot in the corner that opens a smaller one. The contact page has neither: it's a chat of its own, and on phones the robot covered the message box. Both send every question to the same endpoint and share the same code, so they always answer the same way. The corner chat keeps the conversation as you move between pages, and a refresh starts it fresh.
+The About page has the full chat, and every other page has a robot in the corner that opens a smaller one. On the contact page the robot steps aside when it would cover the form, which happens on phones, and peeks in from the edge until there's room. Both send every question to the same endpoint and share the same code, so they always answer the same way. The corner chat keeps the conversation as you move between pages, and a refresh starts it fresh.
 
 ### The contact form
 
@@ -163,7 +163,7 @@ The idea of the strip, and of the short "About me" under it, comes from [adeneka
 ### Motion that respects people
 
 - **One big moment.** Only the home intro types itself in. It takes about 4 seconds, and a click, a scroll or a key press skips it. Other headings just fade in.
-- **Read at your own pace.** The words of "About me" light up as you scroll through them (`about-brief.js`), and stay lit.
+- **Read at your own pace.** The words of "About me", and of my story on the About page, light up as you scroll through them (`about-words.js`), and stay lit.
 - **Lines that notice you.** Each section starts with a row of ruler marks that rise around the mouse like a wave (`dividers.js`).
 - **A cursor of its own.** An arrow that turns into a hand over anything clickable. It follows the theme, presses down when it clicks and flicks a few rays from its tip, with a bubbly pop. It's still the browser's own cursor the rest of the time, so it never lags behind the mouse.
 - **Sound is optional.** The speaker button in the nav turns every sound off, and the choice is remembered.
@@ -180,11 +180,15 @@ The site follows the visitor's system until they pick a theme with the button, a
 
 - **Small images.** Project images are WebP, at most 1200px wide: 5.7 MB of PNG and JPG became about 375 KB.
 - **Lazy loading.** Images below the fold load as they're needed, and the robot's animation library (about 240 KB) is fetched only after the page has finished loading.
+- **Each file is only downloaded once.** Browsers keep every file for a year. Its link has a version made from its contents (`?v=…`), so when a file changes its link does too, and everyone gets the new one straight away.
+- **Text is compressed.** Pages, CSS, scripts and SVGs are sent gzipped, at about a quarter of their size.
+- **The font comes from the site itself.** Cabin is one 28 KB file that starts loading with the page, instead of waiting for Google Fonts. Letters like ọ and ṣ are in two smaller files that only load if someone types one.
+- **A slow answer holds nobody up.** gunicorn runs with threads (see `Procfile`), so pages still open right away while the AI writes an answer for someone else.
 - **No build step, no framework.** Each page loads only the CSS and scripts it uses.
 
 ### Security
 
-- **Security headers on every response:** a Content Security Policy (scripts, styles and data only from this site and Google Fonts), plus protection against framing and content sniffing. The policy allows inline scripts and styles because the small theme and intro scripts must run before the page draws, and the robot animation writes inline styles.
+- **Security headers on every response:** a Content Security Policy (scripts, styles, fonts and data only from this site), plus protection against framing and content sniffing. The policy allows inline scripts and styles because the small theme and intro scripts must run before the page draws, and the robot animation writes inline styles.
 - **Microphone only.** The Permissions Policy allows the mic (for voice input) and nothing else.
 - **Proxy support is opt-in.** Trusting a proxy's forwarded IP headers when there's no proxy would let anyone fake their IP and get around the rate limits, so it's only turned on with `PROXY_COUNT`.
 - **Secrets stay out of git.** `.env` is ignored.

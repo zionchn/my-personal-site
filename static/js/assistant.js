@@ -300,6 +300,8 @@
 
   function showNudge() {
     if (root.classList.contains("is-open") || document.hidden) return scheduleNudge(gap());
+    // on the contact page, not over the form either
+    if (root.classList.contains("is-aside") || coversForm(placeOf(nudge))) return scheduleNudge(gap());
     const shown = nudgesSoFar();
     if (shown >= NUDGE_MAX) return;
     try { sessionStorage.setItem(COUNT_KEY, String(shown + 1)); } catch (e) {}
@@ -381,13 +383,50 @@
   }
 
   function queueLift() {
-    if (!liftFrame) liftFrame = requestAnimationFrame(updateLift);
+    if (!liftFrame) liftFrame = requestAnimationFrame(() => { updateLift(); updateAside(); });
   }
 
   if (footer) {
     window.addEventListener("scroll", queueLift, { passive: true });
     window.addEventListener("resize", queueLift);
     queueLift();
+  }
+
+  // ---------- out of the contact form's way ----------
+
+  // on phones the form is as wide as the screen, so the robot would sit on its boxes and buttons. When it
+  // would, it steps aside and peeks in from the edge of the screen, and comes back once there's room
+  const keepClear = document.querySelector("[data-keep-clear]");
+
+  function coversForm(box) {
+    if (!keepClear) return false;
+    return [...keepClear.querySelectorAll("input, button, .editor")].some((el) => {
+      const other = el.getBoundingClientRect();
+      return other.width && el.checkVisibility?.({ visibilityProperty: true }) !== false
+        && other.right > box.left && other.left < box.right && other.bottom > box.top && other.top < box.bottom;
+    });
+  }
+
+  // where the robot or its speech bubble goes when it's out, even if it's aside or tucked in right now
+  function placeOf(el) {
+    const corner = root.getBoundingClientRect();
+    const left = corner.left + el.offsetLeft;
+    const top = corner.top + el.offsetTop;
+    return { left, top, right: left + el.offsetWidth, bottom: top + el.offsetHeight };
+  }
+
+  function updateAside() {
+    if (!keepClear) return;
+    const aside = coversForm(placeOf(launcher));
+    root.classList.toggle("is-aside", aside);
+    if (aside) nudge?.classList.remove("is-shown");
+  }
+
+  if (keepClear) {
+    // the form grows with each question and as they type
+    new ResizeObserver(queueLift).observe(keepClear);
+    window.addEventListener("scroll", queueLift, { passive: true });
+    window.addEventListener("resize", queueLift);
   }
 
   // ---------- start ----------

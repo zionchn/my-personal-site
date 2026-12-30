@@ -1,5 +1,9 @@
+import gzip
+import hashlib
 import os
 from datetime import datetime
+from functools import cache
+from pathlib import Path
 from urllib.parse import urlsplit
 from dotenv import load_dotenv
 from flask import Flask, Response, redirect, render_template, request, url_for
@@ -69,14 +73,14 @@ def ask_payload():
 
 
 # Processes the year and then my name, instead of hardcoding it in base.html.
-# Every page but About (it has the full chat) and Contact (a chat of its own, and on phones the robot
-# covered the message box) also gets the corner assistant (templates/_assistant.html), which needs the answers
+# Every page but About, which has the full chat, also gets the corner assistant (templates/_assistant.html),
+# which needs the answers
 @app.context_processor
 def inject_globals():
     data = {
         "current_year": datetime.now().year,
         "site_owner": "Zion Chukwunelo",
-        "show_assistant": request.endpoint not in ("about", "contact", None),   # None: error pages
+        "show_assistant": request.endpoint not in ("about", None),   # None: error pages
         "absolute": absolute,
         "back": back_link(),
     }
@@ -130,18 +134,78 @@ def sitemap():
 
 @app.errorhandler(404)
 def not_found(error):
+    if request.endpoint == "static":    # a missing file, not a page: nobody would see the 404 page
+        return error
     return render_template("404.html"), 404
 
 
+# Speed: browsers keep everything in static/ for a year, so they only ask for each file once. Its link has a
+# version in it (?v=…) made from what's in the file, so when I change one its link changes too, and everyone
+# gets the new one straight away
+
+@cache
+def _version(path, saved):      # saved: when the file last changed, so it's only read again after that
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:8]
+
+
+def file_version(filename):
+    path = Path(app.root_path, "static", filename)
+    return _version(path, path.stat().st_mtime_ns)
+
+
+@app.url_defaults
+def add_version(endpoint, values):
+    if endpoint == "static":
+        try:
+            values["v"] = file_version(values["filename"])
+        except OSError:         # no such file: leave the link alone, and it's a 404 like any other
+            pass
+
+
+@app.after_request
+def cache_static_files(response):
+    if request.endpoint == "static" and response.status_code < 400:
+        version = request.args.get("v")
+        if version is None:     # the cursors: style.css links to those, and can't add a version. Kept for a day
+            response.headers["Cache-Control"] = "public, max-age=86400"
+        elif version == file_version((request.view_args or {})["filename"]):
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    return response
+
+
+# Speed: text is sent compressed, at about a quarter of its size. Pictures, films and fonts already are
+COMPRESSED = {"text/html", "text/css", "text/javascript", "application/javascript", "application/json", "image/svg+xml"}
+
+
+@app.after_request
+def compress(response):
+    if response.mimetype not in COMPRESSED:
+        return response
+    response.vary.add("Accept-Encoding")
+    if response.status_code not in (200, 404) or not request.accept_encodings["gzip"]:
+        return response
+    response.direct_passthrough = False     # files normally go straight from the disk to the visitor
+    body = response.get_data()
+    if len(body) < 500:                     # too small to be worth it
+        return response
+    response.set_data(gzip.compress(body))
+    response.headers["Content-Encoding"] = "gzip"
+    response.headers["Accept-Ranges"] = "none"      # half a compressed file is no use to anyone
+    etag, _ = response.get_etag()
+    if etag:
+        response.set_etag(etag, weak=True)          # weak: the same file, but not the same bytes
+    return response
+
+
 # Security headers on every response.
-# CSP: scripts, styles and data only from this site (plus Google Fonts). 'unsafe-inline' is needed for
+# CSP: scripts, styles, fonts and data only from this site. 'unsafe-inline' is needed for
 # the small inline scripts that set the theme and the intros before the page draws, and for the inline
 # styles the robot animation writes. frame-ancestors stops other sites from framing this one
 CSP = "; ".join([
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline'",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' https://fonts.gstatic.com",
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self'",
     "img-src 'self' data:",
     "connect-src 'self'",
     "object-src 'none'",

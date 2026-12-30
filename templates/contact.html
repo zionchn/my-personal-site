@@ -12,7 +12,8 @@
         <!--filled in by my-clock.js: my local time and when I'm likely to reply-->
         <p class="my-clock contact-clock" hidden></p>
 
-        <form id="contact-form" class="contact-form" data-endpoint="{{ url_for('contact') }}" novalidate>
+        <!--data-keep-clear: the robot in the corner steps aside instead of covering it (assistant.js)-->
+        <form id="contact-form" class="contact-form" data-keep-clear data-endpoint="{{ url_for('contact') }}" novalidate>
             <!--contact-chat.js turns these into a chat: each question types in, the answer becomes a bubble.
                 Without JavaScript they're plain fields. The questions are hidden from screen readers,
                 which read the labels instead-->

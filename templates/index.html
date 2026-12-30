@@ -68,6 +68,8 @@
                     {% endif %}
                 </div>
 
+                <p class="film-caption">{{ p.line }}</p>
+
                 {{ film.pause_button(p) }}
             </div>
         </li>
@@ -84,6 +86,8 @@
                     <img src="{{ url_for('static', filename=p.image or p.poster) }}" alt="" loading="lazy" style="--i: {{ loop.index0 }}">
                     {% endfor %}
                 </div>
+
+                <p class="film-caption">Every project, and my certificates.</p>
             </div>
         </li>
     </ul>
@@ -94,7 +98,7 @@
 </section>
 
 
-<!--About me, briefly. The words light up as you scroll through them (about-brief.js)-->
+<!--About me, briefly. The words light up as you scroll through them (about-words.js)-->
 <section class="about-brief" id="about-me">
     <div class="container">
         <div class="main-divider-line"></div>
@@ -107,13 +111,14 @@
             <p class="about-brief-lead">I’m an Applied AI Engineer. I like taking crazy ideas, breaking them into pieces and building something people can actually use.</p>
             <p>I’m in my final year of Computer Science, and I’ve been in crypto communities since 2019. At Injective I’m a Moderator and the Ambassador Lead currently helping oversee a program of over 100 people.</p>
             <p>I build with AI tools frequently, but I like knowing what’s going on behind the scenes. If I ship it, I want to understand it fr.</p>
-            <p>For fun, it’s PUBG, anime and Manchester United, who I’ve supported since birth. It’s great training in patience and loyalty.</p>
+            <p>I’m a creator too. I write posts and articles, and I make videos, graphics, motion graphics and 3D.</p>
+            <p>In my leisure time, I love to watch anime, play video games, visit the neighbourhood sports center and hit the gym. I’m also a huge Manchester United fan!</p>
         </div>
 
         <a href="{{ url_for('about') }}" class="btn" data-magnetic><span data-magnetic-label>More about me</span></a>
     </div>
 </section>
-<script src="{{ url_for('static', filename='js/about-brief.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/about-words.js') }}" defer></script>
 
 
 <!--Tools section: a row of logos that keeps scrolling. Logos are from Simple Icons (simpleicons.org)-->

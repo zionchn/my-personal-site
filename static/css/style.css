@@ -375,6 +375,7 @@
   .back-row {
     position: absolute;
     inset: 98px 0 auto;
+    z-index: 1;                   /* over the page's first section, which starts at the very top */
     display: flex;                /* only the link itself is clickable, not the whole row */
   }
 
@@ -949,7 +950,7 @@
     letter-spacing: -0.01em;
   }
   
-  /* about-brief.js: dim until you've scrolled that far */
+  /* about-words.js: dim until you've scrolled that far. My story on the About page uses it too */
   .about-word {
     opacity: 0.2;
     transition: opacity 0.35s ease;

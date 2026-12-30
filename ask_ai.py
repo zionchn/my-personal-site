@@ -81,7 +81,11 @@ def _sections():
         if _index["mtime"] != mtime:
             docs = _load_sections()
             try:
-                store = InMemoryVectorStore.from_documents(docs, OpenAIEmbeddings(model=EMBEDDING_MODEL))
+                # without a timeout, one stuck request would hold up every question after it. The length check
+                # is off because it downloads a 1.6 MB file first, and the sections are far too short to need it
+                embeddings = OpenAIEmbeddings(model=EMBEDDING_MODEL, timeout=TIMEOUT, max_retries=1,
+                                              check_embedding_ctx_length=False)
+                store = InMemoryVectorStore.from_documents(docs, embeddings)
             except Exception:
                 log.exception("Couldn't embed about.md; answering from the whole file instead")
                 store = None

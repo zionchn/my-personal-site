@@ -1,6 +1,7 @@
 import html
 import os
 import re
+import threading
 import time
 from collections import defaultdict, deque
 
@@ -24,20 +25,22 @@ EMAIL_RE = re.compile(r"^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$")
 RATE_LIMIT = 5
 RATE_WINDOW = 600
 _hits = defaultdict(deque)
+_hits_lock = threading.Lock()        # visitors are answered at the same time (threads, see Procfile)
 
 
 def rate_limited(ip):
     now = time.monotonic()
-    if len(_hits) > 2000:                       # forget visitors we haven't seen in a while
-        for key in [k for k, v in _hits.items() if not v or now - v[-1] > RATE_WINDOW]:
-            del _hits[key]
-    hits = _hits[ip]
-    while hits and now - hits[0] > RATE_WINDOW:
-        hits.popleft()
-    if len(hits) >= RATE_LIMIT:
-        return True
-    hits.append(now)
-    return False
+    with _hits_lock:
+        if len(_hits) > 2000:                   # forget visitors we haven't seen in a while
+            for key in [k for k, v in _hits.items() if not v or now - v[-1] > RATE_WINDOW]:
+                del _hits[key]
+        hits = _hits[ip]
+        while hits and now - hits[0] > RATE_WINDOW:
+            hits.popleft()
+        if len(hits) >= RATE_LIMIT:
+            return True
+        hits.append(now)
+        return False
 
 
 def html_to_text(clean_html):

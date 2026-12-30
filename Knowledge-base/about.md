@@ -6,11 +6,11 @@
 
 ### Who I am
 
-My name is Zion Chukwunelo. I am based in Abuja, Nigeria, and I was born in 2004. I am an Applied AI Engineer, and I am also a computer science student in my final year. Outside of engineering, I have been active in the crypto community since 2019.
+My name is Zion Chukwunelo. I am based in Abuja, Nigeria, and I was born in 2004. I am an Applied AI Engineer, and I am also a computer science student in my final year. I am a content creator too. Outside of engineering, I have been active in the crypto community since 2019.
 
 ### What I do
 
-I am an Applied AI Engineer. My toolkit includes Python, LangChain, Claude, OpenAI and Ollama.
+I am an Applied AI Engineer. My toolkit includes Python, LangChain, Claude, OpenAI and Ollama. I am also a creator: I make written content, articles, videos, graphics, motion graphics and 3D.
 
 ### How I write code
 
@@ -18,7 +18,7 @@ I practice AI-assisted development, not vibe coding. I use AI coding tools such 
 
 ### My background in the crypto community
 
-I have worked as an ambassador for many crypto projects since 2019. Since 2024 I have worked with the Injective team, where I am both a Moderator and the Ambassador Lead.
+I have worked as an ambassador for many crypto projects since 2019. I became an Injective ambassador in 2023. In 2024 I became both a Moderator and the Ambassador Lead at Injective, and I still hold both roles.
 
 ## Work Experience
 
@@ -30,9 +30,13 @@ I am a Moderator at Injective, and I have held this role since 2024. I work clos
 
 I am the Ambassador Lead at Injective, and I have held this role since 2024. I work closely with the Community team to manage the Injective ambassador program, which has over 100 members.
 
+### Injective ambassador (2023)
+
+I became an Injective ambassador in 2023, a year before I became a Moderator and the Ambassador Lead there in 2024.
+
 ### Crypto project ambassador (Since 2019)
 
-I have worked as an ambassador for many crypto projects since 2019.
+I have worked as an ambassador for many crypto projects since 2019. Injective became one of them in 2023.
 
 ## Skills & Tools
 
@@ -47,6 +51,10 @@ For AI work my tools are LangChain, Claude, OpenAI and Ollama. I can also write 
 ### Programming and web
 
 My main programming language is Python. For the web I use HTML and CSS.
+
+### Content creation and design
+
+I am also a creator. I make content of many kinds: text posts, articles, videos, graphics, motion graphics and 3D work.
 
 ### Version control
 
@@ -114,6 +122,10 @@ I love anime. I particularly love One Piece, Naruto and Bleach, and many more.
 
 I am a PUBG pro. I am also very good at CODM (Call of Duty: Mobile) and Genshin Impact.
 
+### Fitness & Sports
+
+In my leisure time, I hit the gym and visit the neighbourhood sports center.
+
 ### Learning
 
 I love learning how to use things, and I also love learning how things work behind the scenes.
@@ -154,7 +166,11 @@ I was born in 2004.
 
 ### What do you do?
 
-I'm an Applied AI Engineer. I work with Python, LangChain, Claude, OpenAI and Ollama.
+I'm an Applied AI Engineer. I work with Python, LangChain, Claude, OpenAI and Ollama. I'm also a creator: I make written content, articles, videos, graphics, motion graphics and 3D.
+
+### Are you a content creator? What kind of content do you make?
+
+Yes, I'm also a creator. I make text posts, articles, videos, graphics, motion graphics and 3D work.
 
 ### What are you good at? What are your strengths?
 
@@ -170,7 +186,11 @@ Both. I can write code manually, and I can also write code with AI.
 
 ### What do you do at Injective?
 
-I have two roles at Injective, both since 2024. As a Moderator, I work closely with the Injective team to help users with their questions and solve their technical issues. As the Ambassador Lead, I work closely with the Community team to manage the ambassador program, which has over 100 members.
+I have two roles at Injective, both since 2024. Before that, I became an Injective ambassador in 2023. As a Moderator, I work closely with the Injective team to help users with their questions and solve their technical issues. As the Ambassador Lead, I work closely with the Community team to manage the ambassador program, which has over 100 members.
+
+### When did you join Injective? How long have you been with Injective?
+
+I became an Injective ambassador in 2023. In 2024 I became a Moderator and the Ambassador Lead, and I still hold both roles.
 
 ### How big is the Injective ambassador program you manage?
 
@@ -190,7 +210,7 @@ I have completed the 100 Days of Code Python Pro Bootcamp, the Git & GitHub Boot
 
 ### What are your hobbies?
 
-I enjoy football (I support Manchester United), anime (One Piece, Naruto and Bleach, among others), gaming (PUBG, CODM and Genshin Impact) and learning how things work.
+I enjoy football (I support Manchester United), anime (One Piece, Naruto and Bleach, among others), gaming (PUBG, CODM and Genshin Impact), hitting the gym, visiting the neighbourhood sports center and learning how things work.
 
 ### Which football team do you support?
 
@@ -203,6 +223,10 @@ I particularly love One Piece, Naruto and Bleach, and many more.
 ### What games do you play?
 
 I am a PUBG pro, and I am also very good at CODM and Genshin Impact.
+
+### Do you work out? Do you go to the gym?
+
+Yes. In my leisure time, I hit the gym and visit the neighbourhood sports center.
 
 ### How can I contact you?
 

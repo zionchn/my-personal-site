@@ -114,14 +114,15 @@ for _project in PROJECTS:
 
 # The projects on the home page, in the order they're in the strip.
 # title: has to match a project above, which is where the link, the tag and the film come from
+# line:  what it is, in a few words, for under the film. Up to about 60 letters fit on one line
 # film:  a drawn one instead, for a project that can't be recorded: a drawing in templates/films/, moved by static/js/films.js
 FEATURED = [
-    {"title": "My Personal Website"},
-    {"title": "Synthetic Data Generator"},
-    {"title": "Price Prediction Model"},
-    {"title": "Injective Lounge Website"},
-    {"title": "Watermark Placer"},
-    {"title": "Tic Tac Toe"},
+    {"title": "My Personal Website",      "line": "The site you’re on, and the AI assistant that answers for me."},
+    {"title": "Synthetic Data Generator", "line": "Made-up data for any company you choose, in .csv and .xlsx."},
+    {"title": "Price Prediction Model",   "line": "Predicts house prices, and plots how well each model fits."},
+    {"title": "Injective Lounge Website", "line": "The official website for Injective Lounge."},
+    {"title": "Watermark Placer",         "line": "A desktop app that puts your text or logo on your photos."},
+    {"title": "Tic Tac Toe",              "line": "Play a friend, or the computer on Easy, Medium or Impossible."},
 ]
 
 _PROJECTS = {p["title"]: p for p in PROJECTS}

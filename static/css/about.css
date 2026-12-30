@@ -6,8 +6,9 @@
 /* the heading and the box sit around the middle of the screen at first. A fixed gap rather than
    flex centring, so the box stays put while answers pile up under it */
 .about-details {
-  min-height: 100svh;
-  padding-block: max(140px, calc(50svh - 190px)) 120px;
+  position: relative;                        /* anchors the scroll-down arrow */
+  min-height: 100svh;                        /* like the home page's hero, so my story starts right below the screen */
+  padding-block: max(140px, calc(50svh - 190px)) 96px;
 }
 
 .about-inner {

@@ -42,7 +42,7 @@
                     {{ film.video(p) }}
                     {{ film.pause_button(p) }}
                     {% else %}
-                    <img src="{{ url_for('static', filename=p.image) }}" alt="{{ p.alt }}" width="340" height="191" loading="lazy">
+                    <img src="{{ url_for('static', filename=p.image) }}" alt="{{ p.alt }}" width="560" height="315" loading="lazy">
                     {% endif %}
                 </div>
 
