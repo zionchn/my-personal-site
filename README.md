@@ -6,7 +6,7 @@ My personal site: who I am, what I've built, and a way to reach me. It's a small
 
 - **Home:** a short typed-in intro, featured projects that each play a film of themselves running, a few words about me that light up as you scroll, and a looping row of the tools I use.
 - **Works:** every project, with its film, and every certificate, with filters by category.
-- **About:** a short intro, a full "Ask me anything" chat that answers as me, and my story under it, which lights up as you scroll, with a ruler beside it that counts up the years.
+- **About:** a short intro, a full "Ask me anything" chat that answers as me, and my story under it, which lights up as you scroll, with a thin bar under the nav that fills as you go down the page.
 - **Contact:** the contact form, presented as a chat, with my local time and when I'm likely to reply.
 - **Every page but About:** a robot in the corner opens the same AI chat in a small panel.
 - **Every page but Home:** a back link at the top that names the page you came from and takes you back to it, the way you left it.
