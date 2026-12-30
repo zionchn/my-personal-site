@@ -9,6 +9,8 @@ import nh3
 import resend
 from flask import current_app, jsonify, render_template, request
 
+from visitors import clean_text, visitor
+
 MAX_NAME = 100
 MAX_EMAIL = 254
 MAX_MESSAGE = 5000      # characters of visible text
@@ -58,9 +60,9 @@ def html_to_text(clean_html):
 def validate(data):
     """Returns (cleaned message dict, errors dict)."""
     errors = {}
-    name = re.sub(r"\s+", " ", str(data.get("name", ""))).strip()   # no newlines in the subject line
-    email = str(data.get("email", "")).strip()
-    raw_html = str(data.get("message_html", ""))
+    name = re.sub(r"\s+", " ", clean_text(data.get("name", ""))).strip()   # no newlines in the subject line
+    email = clean_text(data.get("email", "")).strip()
+    raw_html = clean_text(data.get("message_html", ""))
 
     if not name:
         errors["name"] = "Please enter your name."
@@ -133,7 +135,7 @@ def register_contact(app):
         if errors:
             return jsonify(ok=False, errors=errors), 400
 
-        if rate_limited(request.remote_addr or "unknown"):
+        if rate_limited(visitor()):
             return jsonify(ok=False, message="Too many messages. Please try again in a few minutes."), 429
 
         try:

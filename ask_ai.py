@@ -23,6 +23,8 @@ from langchain_core.vectorstores import InMemoryVectorStore
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from langchain_text_splitters import MarkdownHeaderTextSplitter
 
+from visitors import clean_text, visitor
+
 log = logging.getLogger(__name__)
 
 KB_PATH = Path(__file__).parent / "Knowledge-base" / "about.md"
@@ -184,6 +186,32 @@ def _too_many(ip):
         return False
 
 
+# ---------- limits for everyone together ----------
+
+# Both are per process, and the Procfile starts two, so the whole site gets up to twice this.
+# Past either one the page answers from its own keywords, like when the AI is down
+DAILY_LIMIT = 250         # AI answers a day, so nobody can run up a big bill
+AT_ONCE = 4               # AI answers at the same time. A process has 8 threads, so the rest still serve pages
+
+_today = {"date": None, "count": 0}
+_today_lock = threading.Lock()
+_slots = threading.BoundedSemaphore(AT_ONCE)
+
+
+def _day_is_full():
+    """Counts one more answer, unless today's are used up."""
+    date = time.strftime("%Y-%m-%d", time.gmtime())
+    with _today_lock:
+        if _today["date"] != date:
+            _today.update(date=date, count=0)
+        if _today["count"] >= DAILY_LIMIT:
+            return True
+        _today["count"] += 1
+        if _today["count"] == DAILY_LIMIT:
+            log.warning("That's the last AI answer for today (DAILY_LIMIT)")
+        return False
+
+
 # ---------- the route ----------
 
 def register_ask(app):
@@ -194,12 +222,19 @@ def register_ask(app):
         question = data.get("question") if isinstance(data, dict) else None
         if not isinstance(question, str) or not question.strip():
             return jsonify(ok=False), 400
-        question = question.strip()[:MAX_QUESTION]
+        question = clean_text(question).strip()[:MAX_QUESTION]
+        if not question:
+            return jsonify(ok=False), 400
 
-        if _too_many(request.remote_addr or "unknown"):
+        if _too_many(visitor()):
             return jsonify(ok=False, message="Too many questions. Try again in a few minutes."), 429
 
-        result = answer(question)
+        if not _slots.acquire(blocking=False):
+            return jsonify(ok=False), 503       # busy: the page answers from its own keywords instead
+        try:
+            result = None if _day_is_full() else answer(question)
+        finally:
+            _slots.release()
         if result is None:
             return jsonify(ok=False), 503       # the page answers from its own keywords instead
 

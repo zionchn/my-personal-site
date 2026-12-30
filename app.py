@@ -6,7 +6,7 @@ from functools import cache
 from pathlib import Path
 from urllib.parse import urlsplit
 from dotenv import load_dotenv
-from flask import Flask, Response, redirect, render_template, request, url_for
+from flask import Flask, Response, jsonify, redirect, render_template, request, url_for
 from werkzeug.middleware.proxy_fix import ProxyFix
 from about_data import ASK, ASK_FALLBACK, ASK_FALLBACK_LINK
 from ask_ai import register_ask
@@ -16,6 +16,10 @@ from works_data import CATEGORIES, FEATURED, NOT_FEATURED, PROJECTS
 load_dotenv() 
 
 app = Flask(__name__)
+
+# The most anyone can send at once. The longest contact message fits easily; without a limit, a few huge
+# requests could use up the server's memory
+app.config["MAX_CONTENT_LENGTH"] = 128 * 1024
 
 # Behind a host's proxy (Render, Railway, Nginx…), every request seems to come from the proxy, so the
 # rate limits would lump all visitors together, and links would say http instead of https.
@@ -130,6 +134,11 @@ def sitemap():
     body = ('<?xml version="1.0" encoding="UTF-8"?>'
             f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>')
     return Response(body, mimetype="application/xml")
+
+
+@app.errorhandler(413)
+def too_big(error):         # only the contact form and the chat get sent anything, and both expect JSON
+    return jsonify(ok=False, message="That's too long. Please shorten it and try again."), 413
 
 
 @app.errorhandler(404)

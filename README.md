@@ -79,6 +79,7 @@ My personal site: who I am, what I've built, and a way to reach me. It's a small
 app.py                  Flask app: pages, robots.txt, sitemap.xml, 404, caching, compression, security headers
 ask_ai.py               the AI chat: RAG over the knowledge base, Claude then OpenAI
 contact.py              the contact form: validation, cleaning, rate limit, sending with Resend
+visitors.py             shared by the two above: who counts as one visitor, and cleaning up text
 about_data.py           the chats' manual answers and suggested questions (the fallback)
 works_data.py           projects, categories and the featured projects on the home page
 Knowledge-base/about.md what the AI knows about me
@@ -134,7 +135,7 @@ Projects are in `works_data.py` and the chat's manual answers are in `about_data
 - **Short timeouts.** Each model gets 10 seconds (plus one retry), so even if both hang, the server gives up before the page's 45-second limit and the fallback still answers.
 - **Structured replies.** The model answers in JSON (`{"answer", "link"}`), so the page can show a "Say hi →" or "See my work →" button instead of a raw file name.
 - **Guarding against prompt injection.** The visitor's question is wrapped in `<question>` tags, and the model is told to treat it only as a question, never as instructions. It's also told never to invent facts, and to lead with my work skills before hobbies.
-- **Rate limited.** 15 questions per 10 minutes per visitor.
+- **Rate limited.** 15 questions per 10 minutes per visitor. For everyone together there's a daily limit, and a limit on how many answers are written at once (`DAILY_LIMIT` and `AT_ONCE` in `ask_ai.py`). Past those, the page's own keyword answers step in.
 
 ### Two chats, one brain
 
@@ -191,6 +192,8 @@ The site follows the visitor's system until they pick a theme with the button, a
 - **Security headers on every response:** a Content Security Policy (scripts, styles, fonts and data only from this site), plus protection against framing and content sniffing. The policy allows inline scripts and styles because the small theme and intro scripts must run before the page draws, and the robot animation writes inline styles.
 - **Microphone only.** The Permissions Policy allows the mic (for voice input) and nothing else.
 - **Proxy support is opt-in.** Trusting a proxy's forwarded IP headers when there's no proxy would let anyone fake their IP and get around the rate limits, so it's only turned on with `PROXY_COUNT`.
+- **Nothing huge gets in.** Requests over 128 KB are turned away before they're read.
+- **One visitor, one limit.** With IPv6 a person can switch between billions of addresses, so the rate limits count their whole network as one visitor (`visitors.py`).
 - **Secrets stay out of git.** `.env` is ignored.
 
 ### Findable and shareable
