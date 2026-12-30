@@ -20,6 +20,10 @@ I practice AI-assisted development, not vibe coding. I use AI coding tools such 
 
 I have worked as an ambassador for many crypto projects since 2019. I became an Injective ambassador in 2023. In 2024 I became both a Moderator and the Ambassador Lead at Injective, and I still hold both roles.
 
+### Am I open to work?
+
+Yes, I am open to work. The best way to reach me about a job or a project is my contact page (contact.html).
+
 ## Work Experience
 
 ### Moderator at Injective (2024 to Present)
@@ -72,7 +76,7 @@ I built my personal website with HTML, CSS, JavaScript and Python. It shows info
 
 ### Project: Synthetic Data Generator
 
-I built a Python tool that anyone can use to generate synthetic data for a company of their choice. It gives you the data in both .csv and .xlsx formats. Code: https://github.com/zionchn/llm-engineering-projects/tree/main/synthetic-data-generator
+I built a Python tool that anyone can use to generate synthetic data for a company of their choice. It gives you the data in both .csv and .xlsx formats. Code: https://github.com/zionchn/Synthetic-Data-Generator
 
 ### Project: Price Prediction Model
 
@@ -155,6 +159,10 @@ To see my works, please visit my works page.
 ### Who are you?
 
 I'm Zion Chukwunelo, an Applied AI Engineer based in Abuja, Nigeria. I was born in 2004 and I am in my final year of a BSc in Computer Science. I also lead the ambassador program at Injective.
+
+### Are you open to work? Are you available for hire? Can we work together?
+
+Yes, I'm open to work. Tell me about the role or project through my contact page (contact.html).
 
 ### Where are you based?
 

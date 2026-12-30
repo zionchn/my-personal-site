@@ -1,7 +1,7 @@
 // Home hero: types "Hi!", deletes it, and types "I'm Zion Chukwunelo", where the "I'm"
 // fades away during the last name. Phones have no room for both, so there the name pushes the "I'm"
 // out to the left, letter by letter, as it's typed.
-// The role and the summary fade in, then the caret drops down, stretches open into the button, and
+// The role, the summary and "Open to work" fade in, then the caret drops down, stretches open into the button, and
 // the button's label is typed in. About 4 seconds in all, and clicking, scrolling or pressing a key
 // skips to the end.
 // index.html adds "home-intro" to <html> to hide them until it's their turn,
@@ -14,7 +14,7 @@
   const PUSH_TIME = 140;    // phones: how long one letter's push on the "I'm" takes
   const LABEL_SPEED = 38;
   const PAUSE = 130;        // between one step and the next
-  const FADE_TIME = 550;    // the role and the summary
+  const FADE_TIME = 550;    // the role, the summary and "Open to work"
   const BLINK_TIME = 300;   // the caret blinks once where the button will be...
   const OPEN_TIME = 520;    // ...and takes this long to become the button
 
@@ -191,6 +191,7 @@
     await typeName(hero.querySelector(".hero-name"));
     fadeIn(hero.querySelector(".hero-role"));
     fadeIn(hero.querySelector(".hero-summary"));
+    fadeIn(hero.querySelector(".hero-status"));
     await wait(PAUSE * 2);
     await openButton();
   }

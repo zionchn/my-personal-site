@@ -723,7 +723,7 @@
   }
   
   /* intro (home-hero.js): hidden until it's their turn */
-  .home-intro :is(.hero-name, .hero-role, .hero-summary, .hero .btn) {
+  .home-intro :is(.hero-name, .hero-role, .hero-summary, .hero-status, .hero .btn) {
     visibility: hidden;
   }
   
@@ -792,11 +792,29 @@
   
   .hero-summary {
     max-width: 640px;
-    margin: 0 0 40px;
+    margin: 0 0 20px;
     font-size: 1.17rem;
     font-weight: 400;
     line-height: 1.4;
     opacity: 0.8;
+  }
+  
+  /* "Open to work", with a green dot like the one by my local time */
+  .hero-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 36px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  .hero-status::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--awake);
   }
   
   .scroll-down {
@@ -1398,7 +1416,11 @@
     }
 
     .hero-summary {
-      margin-bottom: 24px;
+      margin-bottom: 10px;
+    }
+
+    .hero-status {
+      margin-bottom: 18px;
     }
 
     .scroll-down {

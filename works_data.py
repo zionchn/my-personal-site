@@ -33,7 +33,7 @@ PROJECTS = [
         "title": "Synthetic Data Generator",
         "description": "I developed a tool that anyone can use to generate synthetic data for a company "
                        "of their preference. This gives you data in both .csv and .xlsx. Built with python.",
-        "url": "https://github.com/zionchn/llm-engineering-projects/tree/main/synthetic-data-generator",
+        "url": "https://github.com/zionchn/Synthetic-Data-Generator",
         "video": "assets/films/data-generator.mp4",
         "categories": ["ai-ml", "python-backend"],
     },
