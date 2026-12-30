@@ -799,7 +799,7 @@
     opacity: 0.8;
   }
   
-  /* "Open to work", with a green dot like the one by my local time */
+  /* "Open to work", with the same pulsing green dot as my local time (clock-pulse, further up) */
   .hero-status {
     display: flex;
     align-items: center;
@@ -815,6 +815,14 @@
     height: 8px;
     border-radius: 50%;
     background: var(--awake);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--awake) 50%, transparent);
+    animation: clock-pulse 2.4s ease-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-status::before {
+      animation: none;
+    }
   }
   
   .scroll-down {

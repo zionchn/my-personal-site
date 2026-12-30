@@ -93,7 +93,7 @@
   
   .works-card-media {
     position: relative;
-    flex: 0 0 46%;                                /* big enough to read what's in the film */
+    flex: 0 0 36.8%;                              /* this sets how tall the card is */
     aspect-ratio: 16 / 9;                         /* the shape of the films */
     overflow: hidden;
     border-right: 1px solid rgba(var(--text-rgb), 0.15);
@@ -223,7 +223,7 @@
   /* ---------- smaller screens ---------- */
   
   /* a little tighter, so the text isn't taller than the film beside it, which would cut off the film's sides */
-  @media (max-width: 1180px) {
+  @media (max-width: 1400px) {
     .works-card-body {
       padding: 24px 28px;
     }
@@ -236,6 +236,20 @@
     .works-card-desc {
       margin-top: 10px;
       font-size: 0.9375rem;
+    }
+  }
+  
+  @media (min-width: 1001px) and (max-width: 1180px) {
+    .works-card-body {
+      padding-block: 16px;
+    }
+  
+    .works-card-title {
+      margin-top: 12px;
+    }
+  
+    .works-card-desc {
+      margin-top: 8px;
     }
   }
   
