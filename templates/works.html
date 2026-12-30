@@ -7,7 +7,7 @@
 {% import "_film.html" as film %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/works-page.css') }}">
 
-<!--Hides what works-page.js fades and throws in, before it's drawn. Plays once per session-->
+<!--Hides what works-page.js fades and slides in, before it's drawn. Plays once per session-->
 <script>
     (function () {
         if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;

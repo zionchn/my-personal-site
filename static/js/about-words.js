@@ -1,11 +1,12 @@
 // The words about me light up one after the other as you scroll through them, at your own pace: "About me" on the
-// home page, and my story on the About page. They stay lit, and like the other intros it happens once per session.
+// home page, and my story on the About page. They stay lit. On the home page it happens
+// once per session, like the other intros; my story does it on every visit.
 // Without this file, or for visitors who asked for less motion, the text is just there
 (function () {
-  // the text, what remembers it's been played, and how far down the screen its first and last words light up
+  // the text, what remembers it's been played (null: play it every time), and how far down the screen its first and last words light up
   const TEXTS = [
     [".about-brief-text", "aboutBriefPlayed", 0.88, 0.72],
-    [".story-text", "aboutStoryPlayed", 0.72, 0.72],
+    [".story-text", null, 0.72, 0.72],
   ];
 
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -34,7 +35,7 @@
   function setUp([name, key, start, end]) {
     const text = document.querySelector(name);
     let played = false;
-    try { played = sessionStorage.getItem(key) === "yes"; } catch (e) {}
+    try { played = key !== null && sessionStorage.getItem(key) === "yes"; } catch (e) {}
     if (!text || played) return;
 
     const words = split(text);
@@ -63,7 +64,7 @@
       window.removeEventListener("scroll", wake);
       window.removeEventListener("resize", wake);
       resized.disconnect();
-      try { sessionStorage.setItem(key, "yes"); } catch (e) {}
+      try { if (key !== null) sessionStorage.setItem(key, "yes"); } catch (e) {}
     }
 
     function wake() {

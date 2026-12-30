@@ -1,16 +1,16 @@
-// Works page: fades the title and the line under it in, and throws the filter chips and the
-// cards in from below the screen. Cards further down are thrown in when they're scrolled to.
+// Works page: fades the title and the line under it in, and slides the filter chips and the
+// cards in from the left. Cards further down slide in when they're scrolled to.
 // works.html adds "works-page-intro" to <html> to hide all of it before it's drawn,
 // and leaves it off for visitors who asked for less motion or already saw it this session
 (function () {
   const FADE_TIME = 450;    // the title and the line under it, in ms
-  const LEAD = 180;         // how long they have to themselves before things fly in
+  const LEAD = 180;         // how long they have to themselves before things slide in
 
-  const THROW_TIME = 950;   // how long one throw takes, in ms
+  const SLIDE_TIME = 800;   // how long one slide takes, in ms
   const CHIP_GAP = 55;      // time between one chip and the next
   const CARD_GAP = 130;     // time between one card and the next
-  const MIN_DROP = 220;     // the shortest distance anything is thrown from, in px
-  const SPIN = 7;           // most a card is tilted when it's thrown, in degrees
+  const CHIP_FROM = 120;    // how far to the left they start, in px
+  const CARD_FROM = 400;
 
   const root = document.documentElement;
   const CLASS = "works-page-intro";
@@ -21,30 +21,26 @@
   if (!root.classList.contains(CLASS) || !title || !intro) return;
 
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-  const random = (min, max) => min + Math.random() * (max - min);
 
   function fadeIn(el) {
     el.classList.add("is-shown");
     el.animate({ opacity: [0, getComputedStyle(el).opacity] }, { duration: FADE_TIME, easing: "ease-out" });
   }
 
-  // flies up from below the bottom of the screen, overshoots a little and settles
-  function throwIn(el, delay, spin) {
-    const top = el.getBoundingClientRect().top;
-    const drop = Math.max(window.innerHeight - top, 0) + MIN_DROP;
-    const tilt = spin * (Math.random() < 0.5 ? -1 : 1) * random(0.5, 1);
-    el.classList.add("is-thrown");
+  // from the left, slowing down until it's in place, without going past it
+  function slideIn(el, delay, from) {
+    el.classList.add("is-in");
     return el.animate([
-      { transform: `translateY(${drop}px) rotate(${tilt}deg)`, opacity: 0, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)" },
-      { transform: `translateY(-14px) rotate(${-tilt * 0.15}deg)`, opacity: 1, offset: 0.7, easing: "ease-in-out" },
+      { transform: `translateX(-${from}px)`, opacity: 0 },
+      { opacity: 1, offset: 0.5 },
       { transform: "none", opacity: 1 },
-    ], { duration: THROW_TIME, delay, fill: "backwards" }).finished.catch(() => {});
+    ], { duration: SLIDE_TIME, delay, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)", fill: "backwards" }).finished.catch(() => {});
   }
 
-  let leftToThrow = cards.length;
+  let leftToShow = cards.length;
   function cardDone() {
-    leftToThrow--;
-    if (leftToThrow <= 0) root.classList.remove(CLASS);
+    leftToShow--;
+    if (leftToShow <= 0) root.classList.remove(CLASS);
   }
 
   // cards not on screen yet wait until they're scrolled to
@@ -54,19 +50,19 @@
     checkQueued = false;
     let batch = 0;
     waiting = waiting.filter((card) => {
-      if (card.classList.contains("is-thrown")) { // a filter already brought it in (works-filter.js)
+      if (card.classList.contains("is-in")) { // a filter already brought it in (works-filter.js)
         cardDone();
         return false;
       }
       if (card.hidden) return true;
       const box = card.getBoundingClientRect();
       if (box.bottom <= 0) { // jumped past it in one go, so it was never seen: just show it
-        card.classList.add("is-thrown");
+        card.classList.add("is-in");
         cardDone();
         return false;
       }
       if (box.top > window.innerHeight * 0.9) return true;
-      throwIn(card, batch++ * CARD_GAP, SPIN).then(cardDone);
+      slideIn(card, batch++ * CARD_GAP, CARD_FROM).then(cardDone);
       return false;
     });
     if (!waiting.length) window.removeEventListener("scroll", queueCheck);
@@ -84,13 +80,13 @@
     fadeIn(intro);
     await wait(LEAD);
 
-    chips.forEach((chip, i) => throwIn(chip, i * CHIP_GAP, 0));
+    chips.forEach((chip, i) => slideIn(chip, i * CHIP_GAP, CHIP_FROM));
 
     const start = chips.length * CHIP_GAP * 0.6;
     let shown = 0;
     for (const card of cards) {
       const onScreen = !card.hidden && card.getBoundingClientRect().top < window.innerHeight;
-      if (onScreen) throwIn(card, start + shown++ * CARD_GAP, SPIN).then(cardDone);
+      if (onScreen) slideIn(card, start + shown++ * CARD_GAP, CARD_FROM).then(cardDone);
       else waiting.push(card);
     }
     if (!cards.length) root.classList.remove(CLASS);

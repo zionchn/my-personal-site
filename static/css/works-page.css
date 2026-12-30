@@ -1,16 +1,12 @@
 .works-page {
     padding: 140px 0 120px;                       /* the nav sits on top of the page, so leave room for it */
+    overflow-x: clip;                             /* cards slide out to the right (works-filter.js) */
   }
   
-  /* intro (works-page.js): hidden until faded or thrown in. Opacity, so screen readers still get it */
+  /* intro (works-page.js): hidden until they fade or slide in. Opacity, so screen readers still get it */
   .works-page-intro :is(.page-title, .page-intro):not(.is-shown),
-  .works-page-intro :is(.filter-chip, .works-card):not(.is-thrown) {
+  .works-page-intro :is(.filter-chip, .works-card):not(.is-in) {
     opacity: 0;
-  }
-
-  /* things thrown from below the screen would otherwise make the page taller for a moment */
-  .works-page-intro .works-page {
-    overflow: clip;
   }
 
   .page-title {

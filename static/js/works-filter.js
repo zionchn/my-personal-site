@@ -1,13 +1,12 @@
 (() => {
     "use strict";
 
-    const OUT_TIME = 260;   // cards leaving drop and fade, in ms
+    const OUT_TIME = 220;   // cards leaving slide off to the right and fade, in ms
     const OUT_GAP = 35;     // time between one leaving card and the next
-    const MOVE_TIME = 480;  // cards in both categories slide to their new place
-    const IN_TIME = 650;    // new cards are thrown up from below
+    const OUT_TO = 60;      // how far to the right they go, in px
+    const IN_TIME = 600;    // new cards slide in from the left
     const IN_GAP = 80;      // time between one new card and the next
-    const IN_DROP = 90;     // how far below their place new cards start, in px
-    const TILT = 2.5;       // most a new card is tilted as it comes in, in degrees
+    const IN_FROM = 200;    // how far to the left new cards start, in px
 
     const chips = [...document.querySelectorAll(".filter-chip")];
     const cards = [...document.querySelectorAll(".works-card")];
@@ -53,10 +52,18 @@
 
     async function animateTo(key) {
       const myRun = ++run;
-      // during the page intro (works-page.js), cards it hasn't thrown in yet count as new
+      // during the page intro (works-page.js), cards it hasn't brought in yet count as new
       const introOn = document.documentElement.classList.contains("works-page-intro");
-      const isOut = (card) => card.hidden || (introOn && !card.classList.contains("is-thrown"));
-      const leaving = cards.filter((card) => !isOut(card) && !matches(card, key));
+      const isOut = (card) => card.hidden || (introOn && !card.classList.contains("is-in"));
+      const shownBefore = cards.filter((card) => !isOut(card));
+      const shownAfter = cards.filter((card) => matches(card, key));
+      // a card only stays put if everything above it does too. The others leave, and come back in their new place
+      const stays = (card) => {
+        const above = shownBefore.slice(0, shownBefore.indexOf(card) + 1);
+        return above.every((other, i) => other === shownAfter[i]);
+      };
+      const leaving = shownBefore.filter((card) => !stays(card));
+      const entering = shownAfter.filter((card) => !shownBefore.includes(card) || leaving.includes(card));
 
       // a quicker click cuts the last animation short, but cards already fading out carry on
       cards.forEach((card) => {
@@ -65,14 +72,11 @@
         card.getAnimations().forEach((a) => a.cancel());
       });
 
-      const staying = cards.filter((card) => !isOut(card) && matches(card, key));
-      const entering = cards.filter((card) => isOut(card) && matches(card, key));
-
-      // 1. the cards that don't fit drop a little and fade, one after another
+      // 1. the cards that don't fit, or have to move, slide off to the right, one after another
       const outs = leaving.filter(onScreen).map((card, i) => {
         if (!fading.has(card)) {
           fading.set(card, card.animate(
-            [{ transform: "none", opacity: 1 }, { transform: "translateY(30px) scale(0.97)", opacity: 0 }],
+            [{ transform: "none", opacity: 1 }, { transform: `translateX(${OUT_TO}px)`, opacity: 0 }],
             { duration: OUT_TIME, delay: i * OUT_GAP, easing: "ease-in", fill: "forwards" },
           ));
         }
@@ -81,33 +85,27 @@
       await Promise.all(outs).catch(() => {});
       if (myRun !== run) return;
 
-      // 2. swap which cards are shown, and slide the ones that stayed from their old place
-      const before = new Map(staying.map((card) => [card, card.getBoundingClientRect().top]));
+      // 2. swap which cards are shown
       show(key);
       leaving.forEach((card) => {
         fading.delete(card);
         card.getAnimations().forEach((a) => a.cancel());
       });
-      staying.forEach((card) => {
-        const moved = before.get(card) - card.getBoundingClientRect().top;
-        if (Math.abs(moved) < 1) return;
-        card.animate(
-          [{ transform: `translateY(${moved}px)` }, { transform: "none" }],
-          { duration: MOVE_TIME, easing: "cubic-bezier(0.25, 0.8, 0.25, 1)" },
-        );
-      });
 
-      // 3. the new cards are thrown up into place, overshoot a little and settle
+      // 3. the others slide in from the left
       let batch = 0;
       entering.forEach((card) => {
-        card.classList.add("is-thrown"); // the page intro (works-page.js) may still be hiding it
+        card.classList.add("is-in"); // the page intro (works-page.js) may still be hiding it
         if (!onScreen(card)) return;
-        const tilt = TILT * (Math.random() < 0.5 ? -1 : 1) * (0.5 + Math.random() * 0.5);
         card.animate([
-          { transform: `translateY(${IN_DROP}px) rotate(${tilt}deg)`, opacity: 0, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)" },
-          { transform: `translateY(-8px) rotate(${-tilt * 0.2}deg)`, opacity: 1, offset: 0.7, easing: "ease-in-out" },
+          { transform: `translateX(-${IN_FROM}px)`, opacity: 0 },
           { transform: "none", opacity: 1 },
-        ], { duration: IN_TIME, delay: (staying.length ? MOVE_TIME * 0.4 : 0) + batch++ * IN_GAP, fill: "backwards" });
+        ], {
+          duration: IN_TIME,
+          delay: batch++ * IN_GAP,
+          easing: "cubic-bezier(0.2, 0.7, 0.2, 1)",
+          fill: "backwards",
+        });
       });
     }
 
